@@ -1,10 +1,6 @@
 name: "🤖 Agente Posts AchadoCerto.VIP"
 
 on:
-  schedule:
-    - cron: '0 11 * * *'
-    - cron: '0 15 * * *'
-    - cron: '0 21 * * *'
   workflow_dispatch:
     inputs:
       pilar:
@@ -13,109 +9,28 @@ on:
         default: ''
         type: string
 
+concurrency:
+  group: agente-posts-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   gerar-post:
-    name: "📝 Gerar post (Amazon BR)"
+    name: "🛑 Automação bloqueada (contenção)"
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
 
     permissions:
-      contents: write
+      contents: read
 
     steps:
-      - name: "📥 Checkout"
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: "⚡ Setup Node.js 20"
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: "📦 Instalar dependências"
-        run: npm ci
-
-      - name: "💾 Restaurar histórico de posts"
-        uses: actions/cache@v4
-        with:
-          path: scripts/agent/history.json
-          key: agent-history-${{ github.run_id }}
-          restore-keys: |
-            agent-history-
-
-      - name: "🔐 Montar backend/.env"
+      - name: "🛑 Confirmar bloqueio da automação e publicação"
         run: |
-          mkdir -p backend
-          printf 'GROQ_API_KEY=%s\nGROQ_MODEL=llama-3.3-70b-versatile\nGROQ_TEMPERATURE=0.1\nSERPER_API_KEY=%s\nAMAZON_AFFILIATE_TAG=%s\nAMAZON_CREDENTIAL_ID=%s\nRAPIDAPI_KEY=%s\nRAPIDAPI_HOST=%s\nNODE_ENV=production\n' \
-            "$GROQ_API_KEY" \
-            "$SERPER_API_KEY" \
-            "$AMAZON_AFFILIATE_TAG" \
-            "$AMAZON_CREDENTIAL_ID" \
-            "$RAPIDAPI_KEY" \
-            "mercado-libre7.p.rapidapi.com" > backend/.env
-          echo "✅ backend/.env criado (com RapidAPI ML)"
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
-          AMAZON_AFFILIATE_TAG: ${{ secrets.AMAZON_AFFILIATE_TAG }}
-          AMAZON_CREDENTIAL_ID: ${{ secrets.AMAZON_CREDENTIAL_ID }}
-          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
-
-      - name: "🤖 Rodar agente"
-        run: |
-          PILAR="${{ github.event.inputs.pilar }}"
-          if [ -n "$PILAR" ]; then
-            echo "🏷️  Pilar manual: $PILAR"
-            node scripts/agent/agent.js --now $PILAR
-          else
-            echo "🔄 Rotação automática entre pilares"
-            node scripts/agent/agent.js --now
-          fi
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
-          AMAZON_AFFILIATE_TAG: ${{ secrets.AMAZON_AFFILIATE_TAG }}
-          AMAZON_CREDENTIAL_ID: ${{ secrets.AMAZON_CREDENTIAL_ID }}
-          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
-          RAPIDAPI_HOST: mercado-libre7.p.rapidapi.com
-
-      - name: "📤 Commit + Push do post"
-        run: |
-          git config user.name "Agente AchadoCerto"
-          git config user.email "agente@achadocerto.vip"
-
-          git add src/content/ scripts/agent/history.json 2>/dev/null || true
-          git add -A
-
-          if git diff --staged --quiet; then
-            echo "⚠️  Nenhum post novo gerado nesta execução"
-            exit 0
-          fi
-
-          TIMESTAMP=$(TZ='America/Sao_Paulo' date '+%d/%m/%Y %H:%M BRT')
-          git commit -m "post: artigo Amazon BR gerado pelo agente [$TIMESTAMP]"
-          git push origin main
-          echo "✅ Post publicado"
+          echo "🛑 Contenção configurada neste workflow: a execução automática do agente e a publicação direta em main estão bloqueadas."
+          echo "ℹ️  Nenhuma chamada a scripts/agent/agent.js, APIs externas ou comandos Git de publicação foi executada."
 
       - name: "📊 Resumo"
         if: always()
         run: |
-          echo "## 🤖 Agente AchadoCerto.VIP" >> $GITHUB_STEP_SUMMARY
+          echo "## 🛑 Agente AchadoCerto.VIP — Contenção Ativa" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| | |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| ⏰ Horário | $(TZ='America/Sao_Paulo' date '+%d/%m/%Y %H:%M BRT') |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🏷️  Pilar | ${{ github.event.inputs.pilar || 'automático' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🛠️  Fonte | Amazon BR |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🔥 Trigger | ${{ github.event_name }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🔗 ML Fallback | RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY != '' && 'configurada ✅' || 'ausente ❌' }} |" >> $GITHUB_STEP_SUMMARY
-          if [ -f scripts/agent/agent.log ]; then
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "### 📝 Log do agente" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            tail -30 scripts/agent/agent.log >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-          fi
+          echo "Contenção configurada neste workflow: publicação direta em \`main\` e execução do agente temporariamente bloqueadas até implementação de aprovação humana." >> $GITHUB_STEP_SUMMARY
