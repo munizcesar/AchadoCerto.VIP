@@ -1,0 +1,10 @@
+# Cloudflare Pages Headers Configuration
+# Desindexação de rotas administrativas e de API
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+
+/api/*
+  X-Robots-Tag: noindex, nofollow, noarchive
