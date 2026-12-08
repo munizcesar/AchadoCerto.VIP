@@ -5,6 +5,8 @@ backend:
   base_url: https://achadocerto.vip
   auth_endpoint: "/api/auth"
 
+publish_mode: editorial_workflow
+
 media_library:
   name: cloudinary
   config:
@@ -29,10 +31,9 @@ collections:
       - {label: Tags, name: tags, widget: list, required: false}
       - {label: Descrição, name: description, widget: text, required: false}
       - {label: Imagem de Capa, name: image, widget: image, required: false}
-      - {label: Rascunho, name: draft, widget: boolean, required: false, default: false}
+      - {label: Rascunho, name: draft, widget: boolean, required: false, default: true}
       - {label: URL Afiliado, name: affiliateUrl, widget: string, required: false, hint: "Link de afiliado do produto"}
       - {label: Imagem do Produto, name: productImage, widget: image, required: false}
-      - {label: Preço, name: price, widget: string, required: false, hint: "Ex: R$ 299,90"}
       - label: Conteúdo
         name: body
         widget: markdown
