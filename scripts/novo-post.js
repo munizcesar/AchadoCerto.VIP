@@ -45,6 +45,7 @@ import { normalizeProductData } from './agent/content/normalizer.js';
 import { buildCanonicalProduct } from './agent/content/canonical-product.js';
 import { buildKnowledge } from './agent/content/knowledge-builder.js';
 import { createEditorialPlan } from './agent/content/editorial-planner.js';
+import { acquireLock, releaseLock } from './agent/core/execution.js';
 
 // ── Carrega links de afiliado salvos ───────────────────────────────────────
 function carregarProdutosAfiliados() {
@@ -767,7 +768,7 @@ date: ${today}
 category: ${category}
 image: /images/posts/${imageFile}
 tags: [${tagsFormatted}]
-draft: false
+draft: true
 affiliateUrl: "${affiliateUrl}"
 productImage: /images/posts/${imageFile}
 ---
@@ -841,6 +842,15 @@ async function main() {
 
   let imageFile = `${slug}.webp`;
   const imgPath = path.join(imgDir, imageFile);
+  const mdDirCheck = path.join(process.cwd(), 'src', 'content', 'blog');
+  const mdPathCheck = path.join(mdDirCheck, `${slug}.md`);
+
+  if (fs.existsSync(mdPathCheck)) {
+    throw new Error(`Colisão com artigo preexistente: ${mdPathCheck}`);
+  }
+  if (fs.existsSync(imgPath)) {
+    throw new Error(`Colisão com imagem preexistente: ${imgPath}`);
+  }
 
   if (product.imageUrl) {
     try {
@@ -867,12 +877,7 @@ async function main() {
   const mdPath = path.join(mdDir, `${slug}.md`);
 
   if (fs.existsSync(mdPath)) {
-    // Move backup para pasta .backups/ (não commitada)
-    const backupDir = path.join(process.cwd(), '.backups');
-    if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir, { recursive: true });
-    const bak = path.join(backupDir, `${slug}-bak-${Date.now()}.md`);
-    fs.renameSync(mdPath, bak);
-    console.log('⚠️  Post já existia, backup criado.');
+    throw new Error(`Colisão com artigo preexistente no destino: ${mdPath}`);
   }
   fs.writeFileSync(mdPath, md, 'utf8');
   console.log('📎  Post criado  :', mdPath);
@@ -888,4 +893,24 @@ async function main() {
   console.log(`🌍  URL: https://achadocerto.vip/blog/${slug}\n`);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+const managedByAgent = Boolean(process.env.AGENT_EXECUTION_ID);
+let directLock = null;
+
+if (!managedByAgent) {
+  directLock = acquireLock();
+  if (!directLock.acquired) {
+    console.error(`⏭️  Execução bloqueada pelo lock: ${directLock.reason}`);
+    process.exit(1);
+  }
+}
+
+main()
+  .catch(err => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => {
+    if (directLock?.acquired) {
+      releaseLock();
+    }
+  });

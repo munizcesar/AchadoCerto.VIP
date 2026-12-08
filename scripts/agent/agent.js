@@ -38,6 +38,7 @@ import { validateAffiliateConfig, buildAmazonAffiliateUrl, validateFinalAffiliat
 import { checkDuplicate, recordPost, loadHistory, getHistorySummary } from './history/tracker.js';
 import { addToDeadLetter, listDeadLetter, getDeadLetterSummary } from './history/dead-letter.js';
 import { runQualityGates }                           from './validators/quality.js';
+import { validateMandatoryDraftFrontmatter, assertMandatoryDraftFrontmatter } from './validators/draft-guard.js';
 import { verifyPublication }                         from './monitor/publication.js';
 import { runSeoGates }                               from './validators/seo.js';
 import { validateConfidence }                        from './validators/confidence.js';
@@ -177,6 +178,151 @@ function runPostGenerator(affiliateUrl, productName, guardEnvVars, logger) {
   }
 }
 
+// ── Helpers de limpeza segura de artefatos por tentativa ───────────────────
+
+export function snapshotDirFiles(dirPath) {
+  const snapshot = new Map();
+  try {
+    if (!fs.existsSync(dirPath)) return snapshot;
+    for (const name of fs.readdirSync(dirPath)) {
+      const fullPath = path.join(dirPath, name);
+      try {
+        if (fs.statSync(fullPath).isFile()) {
+          snapshot.set(name, fs.readFileSync(fullPath));
+        }
+      } catch (_) {}
+    }
+    return snapshot;
+  } catch {
+    return snapshot;
+  }
+}
+
+export function collectNewFiles(dirPath, preExistingSnapshot) {
+  try {
+    if (!fs.existsSync(dirPath)) return [];
+    const current = fs.readdirSync(dirPath);
+    return current
+      .filter(name => !preExistingSnapshot.has(name))
+      .map(name => path.join(dirPath, name));
+  } catch {
+    return [];
+  }
+}
+
+function restoreModifiedPreExistingFiles(dirPath, preExistingSnapshot, logger = null) {
+  const restored = [];
+  const failures = [];
+  if (!(preExistingSnapshot instanceof Map)) return restored;
+
+  for (const [name, originalBuffer] of preExistingSnapshot.entries()) {
+    const target = path.join(dirPath, name);
+    try {
+      let needsRestore = false;
+      if (!fs.existsSync(target)) {
+        needsRestore = true;
+      } else {
+        const currentBuffer = fs.readFileSync(target);
+        if (!currentBuffer.equals(originalBuffer)) {
+          needsRestore = true;
+        }
+      }
+      if (needsRestore) {
+        fs.mkdirSync(dirPath, { recursive: true });
+        fs.writeFileSync(target, originalBuffer);
+        restored.push(target);
+        if (logger) logger.info(`   ♻️  Arquivo preexistente restaurado: ${name}`);
+      }
+    } catch (err) {
+      const reason = err?.message || String(err);
+      failures.push({ file: name, path: target, reason });
+      if (logger) {
+        if (typeof logger.error === 'function') {
+          logger.error(`   ❌ Falha ao restaurar arquivo preexistente "${name}": ${reason}`);
+        } else if (typeof logger.warn === 'function') {
+          logger.warn(`   ❌ Falha ao restaurar arquivo preexistente "${name}": ${reason}`);
+        }
+      }
+    }
+  }
+
+  if (failures.length > 0) {
+    const details = failures.map(f => `${f.file} (${f.reason})`).join('; ');
+    const restoreErr = new Error(`Falha ao restaurar ${failures.length} arquivo(s) preexistente(s): ${details}`);
+    restoreErr.restorationFailures = failures;
+    throw restoreErr;
+  }
+
+  return restored;
+}
+
+export function cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger = null, unlinkFn = fs.unlinkSync }) {
+  const toRemove = new Set();
+
+  for (const f of collectNewFiles(blogDir, preBlogFiles)) {
+    toRemove.add(f);
+  }
+  for (const f of collectNewFiles(imgDirLocal, preImgFiles)) {
+    toRemove.add(f);
+  }
+  if (mdPath && !preBlogFiles.has(path.basename(mdPath))) {
+    toRemove.add(mdPath);
+  }
+  if (imgPath && !preImgFiles.has(path.basename(imgPath))) {
+    toRemove.add(imgPath);
+  }
+
+  const removed = [];
+  const removalFailures = [];
+  for (const target of toRemove) {
+    try {
+      if (fs.existsSync(target) && fs.statSync(target).isFile()) {
+        unlinkFn(target);
+        removed.push(target);
+        if (logger) logger.info(`   🗑️  Artefato reprovado removido: ${path.basename(target)}`);
+      }
+    } catch (err) {
+      const reason = err?.message || String(err);
+      removalFailures.push({ file: path.basename(target), path: target, reason });
+      if (logger) {
+        if (typeof logger.error === 'function') {
+          logger.error(`   ❌ Falha ao remover artefato reprovado "${path.basename(target)}": ${reason}`);
+        } else if (typeof logger.warn === 'function') {
+          logger.warn(`   ❌ Falha ao remover artefato reprovado "${path.basename(target)}": ${reason}`);
+        }
+      }
+    }
+  }
+
+  const restored = [];
+  const restoreErrors = [];
+  for (const [dir, snapshot] of [[blogDir, preBlogFiles], [imgDirLocal, preImgFiles]]) {
+    try {
+      restored.push(...restoreModifiedPreExistingFiles(dir, snapshot, logger));
+    } catch (err) {
+      restoreErrors.push(err);
+    }
+  }
+
+  if (removalFailures.length > 0 || restoreErrors.length > 0) {
+    const messages = [];
+    if (removalFailures.length > 0) {
+      const remDetails = removalFailures.map(f => `${f.file} (${f.reason})`).join('; ');
+      messages.push(`Falha ao remover ${removalFailures.length} artefato(s) novo(s): ${remDetails}`);
+    }
+    for (const err of restoreErrors) {
+      messages.push(err.message);
+    }
+    const combinedFailures = restoreErrors.flatMap(e => e.restorationFailures || [{ reason: e.message }]);
+    const err = new Error(messages.join(' | '));
+    if (removalFailures.length > 0) err.removalFailures = removalFailures;
+    if (combinedFailures.length > 0) err.restorationFailures = combinedFailures;
+    throw err;
+  }
+
+  return { removed, restored };
+}
+
 // ── Pipeline de publicação (state machine integrada) ──────────────────────
 
 async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', dryRun = false) {
@@ -194,6 +340,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
   const collector = createMetricsCollector(executionId, pillar);
   const projectRoot = path.join(__dirname, '..', '..');
 
+  try {
   let pipelineFailed = false;
   let product = null;
   let affUrl = '';
@@ -277,6 +424,8 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
       const MAX_ATTEMPTS = Math.min(pool.length, 15);
       let attempt = 0;
       let productSelected = false;
+      let approvedPreBlogFiles = null;
+      let approvedPreImgFiles = null;
 
       // ── TELEMETRIA DO POOL ──
       const telemetry = {
@@ -425,9 +574,16 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
 
         logger.step(`Gerando post: ${product.name} [${product.asin}]`);
         const genStartTs = Date.now(); // timestamp ANTES da geracao (arquivos sao criados durante)
+        const blogDir = path.join(projectRoot, 'src', 'content', 'blog');
+        const imgDirLocal = path.join(projectRoot, 'public', 'images', 'posts');
+        const preBlogFiles = snapshotDirFiles(blogDir);
+        const preImgFiles = snapshotDirFiles(imgDirLocal);
+
+        try {
         const genOk = runPostGenerator(affUrl, product.name, guard.envVars, logger);
 
         if (!genOk) {
+          cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
           telemetry.rejected.contentGeneration.push(product.asin);
           logger.warn(`⚠️ Produto inválido: ${product.name} [${product.asin}] — geração falhou (Amazon 404 / scraping / imagem indisponível). Selecionando próximo...`);
           addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'CONTENT_GENERATED', error: 'novo-post.js falhou', meta: { executionId } });
@@ -439,8 +595,6 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
         // Usa o nome do catálogo como slug (confiável).
         // Se novo-post.js gerou com outro slug, renomeia os arquivos.
 
-        const blogDir = path.join(projectRoot, 'src', 'content', 'blog');
-        const imgDirLocal = path.join(projectRoot, 'public', 'images', 'posts');
         const catalogSlug = slugify(product.name);
 
         slug = catalogSlug;
@@ -522,6 +676,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
         try { if (fs.existsSync(mdPath)) markdownContent = fs.readFileSync(mdPath, 'utf8'); } catch (_) {}
 
         if (markdownContent) {
+          assertMandatoryDraftFrontmatter(markdownContent, `pós-geração: ${slug}`);
           // Extrai o título do frontmatter
           const titleMatch = markdownContent.match(/^title:\s*"([^"]+)"\s*$/m);
           const mdTitle = titleMatch ? titleMatch[1].trim() : '';
@@ -540,8 +695,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
               logger.warn(`⚠️ INCOERÊNCIA: título do markdown ("${mdTitle.slice(0, 60)}") não corresponde ao produto "${(product.name || '').slice(0, 60)}" (match ${Math.round(matchRatio * 100)}%)`);
               logger.warn(`   Palavras do produto: ${productWords.slice(0, 5).join(', ')}`);
               logger.warn(`   Palavras encontradas no título: ${matchedWords.slice(0, 5).join(', ')}`);
-              try { fs.unlinkSync(mdPath); } catch (_) {}
-              try { if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath); } catch (_) {}
+              cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
               telemetry.rejected.titleCoherence.push(product.asin);
               addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'COHERENCE_CHECK', error: `Incoerência título: ${matchRatio*100}% match`, meta: { executionId, mdTitle: mdTitle.slice(0, 60), productName: product.name } });
               excluded.push(product.asin);
@@ -555,8 +709,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
         if (markdownContent && /title:\s*"Produto Amazon\b/i.test(markdownContent)) {
           telemetry.rejected.qualityGate.push(product.asin);
           logger.warn(`⚠️ Produto inválido: ${product.name} [${product.asin}] — título genérico detectado. Selecionando próximo...`);
-          try { fs.unlinkSync(mdPath); } catch (_) {}
-          try { if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath); } catch (_) {}
+          cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
           addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'QUALITY_APPROVED', error: 'Título genérico', meta: { executionId } });
           excluded.push(product.asin);
           continue;
@@ -572,8 +725,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
           if (!qResult.pass) {
             telemetry.rejected.qualityGate.push(product.asin);
             logger.warn(`⚠️ Produto inválido: ${product.name} [${product.asin}] — quality gates: ${qResult.errors.length} falha(s). Selecionando próximo...`);
-            try { fs.unlinkSync(mdPath); } catch (_) {}
-            try { if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath); } catch (_) {}
+            cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
             addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'QUALITY_APPROVED', error: `Quality gates: ${qResult.errors.join('; ')}`, meta: { executionId } });
             excluded.push(product.asin);
             continue;
@@ -625,9 +777,11 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
             }
 
             if (rewritten && rewritten.length > 200) {
-              // Reescreveu: substitui conteudo e re-valida
+              // Reescreveu: valida rascunho obrigatório antes e depois de persistir no disco
+              assertMandatoryDraftFrontmatter(rewritten, `pós-reescrita: ${slug}`);
               markdownContent = rewritten;
               if (fs.existsSync(mdPath)) fs.writeFileSync(mdPath, rewritten, 'utf8');
+              assertMandatoryDraftFrontmatter(fs.readFileSync(mdPath, 'utf8'), `disco pós-reescrita: ${slug}`);
               logger.info('✅ Conteúdo reescrito, re-avaliando editorial score...');
 
               const retryResult = runEditorialGates(markdownContent, { title: product.name, category: pillar, slug });
@@ -649,8 +803,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
             if (!rewritten) {
               telemetry.rejected.editorialGate.push(product.asin);
               logger.warn(`⚠️ Produto inválido: ${product.name} [${product.asin}] — editorial score ${editorialResult.editorialScore.score}/50. Selecionando próximo...`);
-              try { fs.unlinkSync(mdPath); } catch (_) {}
-              try { if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath); } catch (_) {}
+              cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
               addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'EDITORIAL_GATE', error: `Editorial ${editorialResult.editorialScore.score}/50`, meta: { executionId } });
               excluded.push(product.asin);
               continue;
@@ -674,8 +827,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
             if (!hallucinationCheck.passed) {
               telemetry.rejected.hallucination.push(product.asin);
               logger.warn(`⚠️ Produto inválido: ${product.name} [${product.asin}] — alucinações críticas detectadas. Selecionando próximo...`);
-              try { fs.unlinkSync(mdPath); } catch (_) {}
-              try { if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath); } catch (_) {}
+              cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
               addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'ANTI_HALLUCINATION', error: `Alucinações: ${hallucinationCheck.violations.length}`, meta: { executionId, violations: hallucinationCheck.violations.slice(0, 5) } });
               excluded.push(product.asin);
               continue;
@@ -698,8 +850,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
             for (const c of coherenceResult.checks.filter(c => !c.pass)) {
               logger.warn(`  ${c.detail}`);
             }
-            try { fs.unlinkSync(mdPath); } catch (_) {}
-            try { if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath); } catch (_) {}
+            cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
             addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'SEMANTIC_COHERENCE', error: `Coerência semântica ${coherenceResult.score}%`, meta: { executionId, checks: coherenceResult.checks.filter(c => !c.pass).map(c => c.detail) } });
             excluded.push(product.asin);
             continue;
@@ -716,6 +867,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
           telemetry.rejected.audit.push(product.asin);
           logger.warn(`⚠️ Produto inválido: ${product.name} [${product.asin}] — auditoria ${auditResult.score}% reprovou. Selecionando próximo...`);
           logger.info(`  Motivos: ${auditResult.checks.filter(c => !c.pass).map(c => c.detail).join(' | ')}`);
+          cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
           addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'AUDIT', error: `Auditoria ${auditResult.score}% — ${auditResult.summary}`, meta: { executionId, slug, checks: auditResult?.checks || [] } });
           excluded.push(product.asin);
           continue;
@@ -728,8 +880,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
             telemetry.rejected.ctaValidation.push(product.asin);
             logger.warn(`⚠️ Produto inválido: ${product.name} [${product.asin}] — CTAs inválidos: ${ctaCheck.errors.join('; ')}. Selecionando próximo...`);
             for (const e of ctaCheck.errors) logger.warn(`  ${e}`);
-            try { fs.unlinkSync(mdPath); } catch (_) {}
-            try { if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath); } catch (_) {}
+            cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
             addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'CTA_VALIDATION', error: `CTAs: ${ctaCheck.errors.join('; ')}`, meta: { executionId, ctas: ctaCheck.ctas } });
             excluded.push(product.asin);
             continue;
@@ -749,8 +900,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
           if (!imgValidation.passed) {
             telemetry.rejected.imageValidation.push(product.asin);
             logger.warn(`⚠️ Produto inválido: ${product.name} [${product.asin}] — imagem inválida: ${imgValidation.errors.slice(0, 2).join('; ')}. Selecionando próximo...`);
-            try { fs.unlinkSync(mdPath); } catch (_) {}
-            try { if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath); } catch (_) {}
+            cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
             addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'IMAGE_VALIDATION', error: `Imagem: ${imgValidation.errors.join('; ')}`, meta: { executionId } });
             excluded.push(product.asin);
             continue;
@@ -776,8 +926,7 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
           if (!finalScore.passed) {
             telemetry.rejected.finalScore.push(product.asin);
             logger.warn(`⚠️ Produto inválido: ${product.name} [${product.asin}] — score final ${finalScore.score}% abaixo de ${finalScore.threshold}%. Selecionando próximo...`);
-            try { fs.unlinkSync(mdPath); } catch (_) {}
-            try { if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath); } catch (_) {}
+            cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
             addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'FINAL_SCORE', error: `Score ${finalScore.score}% < ${finalScore.threshold}%`, meta: { executionId, finalScore: finalScore.score, dimensions: finalScore.dimensions } });
             excluded.push(product.asin);
             continue;
@@ -804,9 +953,24 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
 
         // ── ✅ TUDO PASSOU! ──────────────────────────────────────
         logger.pass(`✅ Produto selecionado: ${product.name} [${product.asin}]`);
+        approvedPreBlogFiles = preBlogFiles;
+        approvedPreImgFiles = preImgFiles;
         productSelected = true;
         stateMachine.setContext({ asin: product.asin, productName: product.name, affiliateUrl: affUrl });
         break;
+        } catch (attemptErr) {
+          cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
+          if (attemptErr?.fatalDraftViolation) {
+            logger.fail(`❌ ${attemptErr.message}`);
+            stateMachine.addError(attemptErr.message);
+            stateMachine.transition('FAIL');
+            throw attemptErr;
+          }
+          logger.warn(`⚠️ Falha parcial na tentativa para ${product.name} [${product.asin}]: ${attemptErr.message}`);
+          addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'PARTIAL_FAILURE', error: attemptErr.message, meta: { executionId } });
+          excluded.push(product.asin);
+          continue;
+        }
       }
 
       // ── TELEMETRIA: funil do pool ──
@@ -870,6 +1034,31 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
       logger.info('');
 
       if (productSelected) {
+        const blogDir = path.join(projectRoot, 'src', 'content', 'blog');
+        const imgDirLocal = path.join(projectRoot, 'public', 'images', 'posts');
+        try {
+          const finalDiskMarkdown = fs.existsSync(mdPath) ? fs.readFileSync(mdPath, 'utf8') : '';
+          assertMandatoryDraftFrontmatter(finalDiskMarkdown, `pré-finalização: ${slug}`);
+        } catch (finalValidationErr) {
+          try {
+            cleanupAttemptArtifacts({
+              blogDir,
+              imgDirLocal,
+              preBlogFiles: approvedPreBlogFiles,
+              preImgFiles: approvedPreImgFiles,
+              mdPath,
+              imgPath,
+              logger,
+            });
+          } catch (cleanupErr) {
+            logger.error(`❌ Falha na limpeza após reprovação na validação final: ${cleanupErr.message}`);
+            finalValidationErr.cleanupError = cleanupErr;
+          }
+          logger.fail(`❌ ${finalValidationErr.message}`);
+          stateMachine.addError(finalValidationErr.message);
+          stateMachine.transition('FAIL');
+          throw finalValidationErr;
+        }
         stateMachine.transition('FILES_WRITTEN', { slug, productName: product?.name });
         collector.endStage(si, { selectedAsin: product?.asin, poolSize: pool.length, attempts: attempt });
       } else if (!pipelineFailed) {
@@ -1080,9 +1269,11 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
 
   // Log + liberação
   logger.flush({ status: completed ? 'success' : 'fail', executionId, produto: product?.name, asin: product?.asin, pillar, dryRun });
-  releaseLock();
 
   logger.info(`Pipeline finalizado: ${finalState} em ${Math.round(collector.getTotalTime())}ms`);
+  } finally {
+    releaseLock();
+  }
 }
 
 // ── Scheduler ───────────────────────────────────────────────────────────────

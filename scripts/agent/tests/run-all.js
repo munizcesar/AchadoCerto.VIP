@@ -297,6 +297,31 @@ async function testSecurity(logModule) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
+// 12. DRAFT GUARD (trava obrigatória draft: true)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+async function testDraftGuard(draftMod) {
+  console.log('\n📌 DRAFT GUARD');
+  const { validateMandatoryDraftFrontmatter, assertMandatoryDraftFrontmatter } = draftMod;
+
+  const okMd = '---\ntitle: "Teste"\ndraft: true\n---\nConteúdo';
+  const falseMd = '---\ntitle: "Teste"\ndraft: false\n---\nConteúdo';
+  const missingMd = '---\ntitle: "Teste"\n---\nConteúdo';
+
+  assert(validateMandatoryDraftFrontmatter(okMd).valid === true, 'Markdown com draft: true passa');
+  assert(validateMandatoryDraftFrontmatter(falseMd).valid === false, 'Markdown com draft: false falha');
+  assert(validateMandatoryDraftFrontmatter(missingMd).valid === false, 'Markdown sem draft falha');
+
+  let threwFatal = false;
+  try {
+    assertMandatoryDraftFrontmatter(falseMd, 'teste');
+  } catch (err) {
+    threwFatal = Boolean(err && err.fatalDraftViolation === true);
+  }
+  assert(threwFatal, 'assertMandatoryDraftFrontmatter lança fatalDraftViolation quando falha');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
 // MAIN
 // ═══════════════════════════════════════════════════════════════════════════════
 
@@ -316,8 +341,9 @@ async function main() {
     ['cat',      '../catalog/loader.js'],
     ['cb',       '../core/circuit-breaker.js'],
     ['ret',      '../core/retry.js'],
-    ['dlq',      '../history/dead-letter.js'],
-    ['log',      '../logging/logger.js'],
+    ['dlq',        '../history/dead-letter.js'],
+    ['log',        '../logging/logger.js'],
+    ['draftGuard', '../validators/draft-guard.js'],
   ];
   for (const [key, modPath] of mods) {
     try {
@@ -339,6 +365,7 @@ async function main() {
     ['Retry',             testRetry,            modules.ret],
     ['Dead Letter Queue', testDeadLetter,       modules.dlq],
     ['Security',          testSecurity,         modules.log],
+    ['Draft Guard',       testDraftGuard,       modules.draftGuard],
   ];
 
   for (const [name, fn, mod] of tests) {
