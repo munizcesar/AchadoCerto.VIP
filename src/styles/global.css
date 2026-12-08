@@ -7,19 +7,19 @@
 
 /* ── TOKENS ── */
 :root {
-  --c-bg:          #F8F9FA;
+  --c-bg:          #FAF9F6;
   --c-surface:     #FFFFFF;
-  --c-border:      #E9ECEF;
-  --c-border-mid:  #DEE2E6;
+  --c-border:      #E5E7EB;
+  --c-border-mid:  #D1D5DB;
 
-  --c-text:        #212529;
-  --c-text-sub:    #495057;
-  --c-text-muted:  #6C757D;
-  --c-text-light:  #ADB5BD;
+  --c-text:        #111827;
+  --c-text-sub:    #374151;
+  --c-text-muted:  #6B7280;
+  --c-text-light:  #9CA3AF;
 
   --c-brand:       #1A56DB;
   --c-brand-dark:  #1342A8;
-  --c-brand-soft:  #EBF2FF;
+  --c-brand-soft:  #EFF6FF;
 
   --c-tag-bg:      #F0F4FF;
   --c-tag-text:    #1A56DB;
@@ -51,6 +51,7 @@
   --r-lg: 16px;
 
   --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --ease: cubic-bezier(.4,0,.2,1);
 }
 
@@ -91,9 +92,9 @@ button { font-family: inherit; cursor: pointer; }
   position: sticky;
   top: 0;
   z-index: 200;
-  background: var(--c-surface);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--c-border);
-  box-shadow: var(--shadow-xs);
 }
 .header-inner {
   display: flex;
@@ -126,12 +127,11 @@ button { font-family: inherit; cursor: pointer; }
 
 /* Barra de busca */
 .header-search {
-  flex: 1;
-  max-width: 440px;
+  flex: 0 1 240px;
   display: flex;
   align-items: center;
   background: var(--c-bg);
-  border: 1px solid var(--c-border-mid);
+  border: 1px solid var(--c-border);
   border-radius: var(--r-sm);
   overflow: hidden;
   transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
@@ -180,7 +180,8 @@ button { font-family: inherit; cursor: pointer; }
   border-radius: var(--r-sm);
   transition: color .2s, background .2s;
 }
-.header-nav a:hover {
+.header-nav a:hover,
+.header-nav a.active {
   color: var(--c-brand);
   background: var(--c-brand-soft);
 }
@@ -1009,16 +1010,20 @@ body.drawer-open { overflow: hidden; }
   color: var(--c-text);
 }
 
-/* Mobile: reduz padding e tamanho de fonte para caber mais */
+/* Mobile: reduz padding, permite quebra no cabeçalho e ajusta largura mínima */
 @media (max-width: 640px) {
   .prose table {
     font-size: 13px;
     margin: 20px 0;
   }
+  .prose thead th {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
   .prose th,
   .prose td {
-    padding: 10px 12px;
-    min-width: 100px;
+    padding: 8px 10px;
+    min-width: 68px;
   }
 }
 

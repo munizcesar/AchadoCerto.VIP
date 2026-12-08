@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title description">
+  <title id="title">Imagem indisponível</title>
+  <desc id="description">Ilustração neutra indicando que a imagem não está disponível.</desc>
+  <rect width="640" height="640" rx="24" fill="#f3f4f6"/>
+  <rect x="205" y="155" width="230" height="220" rx="18" fill="#fff" stroke="#9ca3af" stroke-width="12"/>
+  <circle cx="270" cy="220" r="18" fill="#9ca3af"/>
+  <path d="m225 335 66-68 46 46 34-34 45 56" fill="none" stroke="#9ca3af" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+  <path d="M235 418h170" stroke="#6b7280" stroke-linecap="round" stroke-width="12"/>
+  <text x="320" y="475" fill="#4b5563" font-family="Arial, sans-serif" font-size="24" text-anchor="middle">Imagem indisponível</text>
+</svg>

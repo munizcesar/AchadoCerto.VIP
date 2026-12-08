@@ -2,7 +2,15 @@
 import Layout from '../../layouts/Layout.astro';
 import AdSense from '../../components/AdSense.astro';
 import ChannelBanner from '../../components/ChannelBanner.astro';
-import { getCollection } from 'astro:content';
+import ProductBox from '../../components/ProductBox.astro';
+import { getCollection, getEntries } from 'astro:content';
+import { isValidLegacyUrl, resolveCommerceFromData } from '../../utils/productResolver';
+import {
+  FALLBACK_EDITORIAL_IMAGE,
+  FALLBACK_PRODUCT_IMAGE,
+  resolveEditorialImage,
+  resolveProductImage,
+} from '../../utils/productImageResolver';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -38,20 +46,74 @@ function mapCategory(cat) {
 
 const siteUrl = 'https://achadocerto.vip';
 const postUrl = `${siteUrl}/blog/${post.slug}`;
-const ogImage = post.data.image
-  ? (post.data.image.startsWith('http') ? post.data.image : `${siteUrl}${post.data.image}`)
-  : `${siteUrl}/og-default.jpg`;
+const fallbackImagePath = FALLBACK_PRODUCT_IMAGE;
+const fallbackImageUrl = `${siteUrl}${fallbackImagePath}`;
+const editorialHeroResolution = resolveEditorialImage(post.data.image, { fallbackUrl: null });
+const safeHeroImage = editorialHeroResolution.resolvedUrl;
+const ogImage = safeHeroImage
+  ? (safeHeroImage.startsWith('http') ? safeHeroImage : `${siteUrl}${safeHeroImage}`)
+  : (editorialHeroResolution.publicationLocked ? `${siteUrl}${FALLBACK_EDITORIAL_IMAGE}` : fallbackImageUrl);
 
-const productImage = post.data.productImage || post.data.image || null;
-const hasAffiliate  = !!post.data.affiliateUrl;
-const hasAffiliateEn = !!post.data.affiliateUrlEn;
-const price         = post.data.price || null;
+const legacyProductImageResolution = post.data.productImage
+  ? resolveProductImage({ rawImage: post.data.productImage })
+  : null;
+const productImage = legacyProductImageResolution
+  ? legacyProductImageResolution.resolvedUrl
+  : (safeHeroImage || null);
+const hasRealHeroImage = Boolean(
+  safeHeroImage && safeHeroImage !== fallbackImagePath
+);
+const isHeroWebp = Boolean(hasRealHeroImage && safeHeroImage && /\.webp(\?|$)/i.test(safeHeroImage));
+const hasRealProductImage = Boolean(
+  productImage && productImage !== fallbackImagePath
+);
 const categorySlug  = mapCategory(post.data.category);
 
 const articleAuthor = post.data.author || 'Equipe AchadoCerto';
 const articleDate   = post.data.date?.toISOString() ?? '';
 
-const amazonUsUrl = post.data.affiliateUrlEn || `https://www.amazon.com/s?k=${encodeURIComponent(post.data.title)}&tag=achadocertovip-20`;
+const savedAmazonUsUrl = post.data.affiliateUrlEn;
+const hasSavedAmazonUsUrl = isValidLegacyUrl(savedAmazonUsUrl);
+const hasInvalidAmazonUsUrl = Boolean(post.data.affiliateUrlEn) && !hasSavedAmazonUsUrl;
+function classifyAmazonUrl(url) {
+  if (!isValidLegacyUrl(url)) return 'generated-search';
+  const parsed = new URL(url);
+  const isAmazonDotCom = parsed.hostname === 'amazon.com' || parsed.hostname.endsWith('.amazon.com');
+  if (!isAmazonDotCom) return 'saved-international-link';
+  return parsed.pathname.replace(/\/+$/, '').toLowerCase() === '/s'
+    ? 'saved-search'
+    : 'saved-product-link';
+}
+const amazonUsLinkKind = classifyAmazonUrl(savedAmazonUsUrl);
+const isGenericAmazonSearch = amazonUsLinkKind === 'generated-search' || amazonUsLinkKind === 'saved-search';
+const amazonUsUrl = savedAmazonUsUrl && hasSavedAmazonUsUrl
+  ? savedAmazonUsUrl
+  : `https://www.amazon.com/s?k=${encodeURIComponent(post.data.title)}&tag=achadocertovip-20`;
+const amazonUsSummaryTitle = isGenericAmazonSearch
+  ? 'Generic search for similar products on Amazon'
+  : amazonUsLinkKind === 'saved-product-link'
+    ? 'Saved Amazon product link'
+    : 'Saved international affiliate link';
+const amazonUsBodyTitle = isGenericAmazonSearch
+  ? 'Search for similar products on Amazon.com'
+  : amazonUsLinkKind === 'saved-product-link'
+    ? 'Open the saved Amazon product link'
+    : 'Open the saved international affiliate link';
+const amazonUsSub = isGenericAmazonSearch
+  ? 'Generic search only—not a verified offer for this product. Results may differ.'
+  : amazonUsLinkKind === 'saved-product-link'
+    ? 'This saved product URL has not been independently verified; listing, price and availability may change.'
+    : 'This saved international destination and its listing, price and availability have not been independently verified.';
+const amazonUsDisclaimer = 'Affiliate link; we may earn a commission at no extra cost. Listing, price and availability are not verified here and may change.';
+const amazonUsButton = isGenericAmazonSearch
+  ? 'Search Amazon.com'
+  : amazonUsLinkKind === 'saved-product-link'
+    ? 'Open saved Amazon link'
+    : 'Open saved international link';
+
+if (hasInvalidAmazonUsUrl) {
+  console.warn(`[affiliate] Ignoring non-HTTP(S) affiliateUrlEn for ${post.slug}; using generic Amazon search.`);
+}
 
 function detectStore(url) {
   if (!url) return 'Loja parceira';
@@ -61,7 +123,31 @@ function detectStore(url) {
   if (urlLower.includes('magalu.com') || urlLower.includes('magazineluiza')) return 'Magalu';
   return 'Loja parceira';
 }
-const storeName = detectStore(post.data.affiliateUrl);
+const resolvedProducts = post.data.products?.length
+  ? await getEntries(post.data.products)
+  : [];
+const resolvedCommerce = resolveCommerceFromData(post.data, resolvedProducts);
+const catalogProduct = resolvedCommerce.mode === 'catalog'
+  ? resolvedCommerce.singleProduct?.data
+  : null;
+const catalogLink = catalogProduct ? resolvedCommerce.links[0] : null;
+const hasCatalogProduct = Boolean(catalogProduct && catalogLink);
+const catalogImageResolution = catalogProduct
+  ? resolveProductImage({
+      productData: catalogProduct,
+      rawImage: catalogProduct.images?.primary,
+    })
+  : null;
+const hasRealCatalogImage = Boolean(catalogImageResolution && !catalogImageResolution.isFallback);
+const legacyAffiliateLink = resolvedCommerce.links.find(link => link.marketplace === 'legacy') ?? null;
+const legacyAffiliateUrl = legacyAffiliateLink?.url ?? null;
+const hasInvalidLegacyAffiliate = Boolean(post.data.affiliateUrl) && !isValidLegacyUrl(post.data.affiliateUrl);
+const storeName = detectStore(legacyAffiliateUrl);
+const showAds = post.data.adsEnabled ?? true;
+
+if (hasInvalidLegacyAffiliate) {
+  console.warn(`[affiliate] Ignoring non-HTTP(S) affiliateUrl for ${post.slug}; no legacy CTA will be rendered.`);
+}
 
 const articleSchema = {
   '@context': 'https://schema.org',
@@ -130,6 +216,8 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
   title={`${post.data.title} — AchadoCerto`}
   description={post.data.description}
   image={ogImage}
+  canonical={postUrl}
+  ogType="article"
   schema={[articleSchema, breadcrumbSchema]}
   isArticle={true}
   articleDate={articleDate}
@@ -195,21 +283,27 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
       </div>
     </div>
 
-    {post.data.image && (
+    {hasRealHeroImage && safeHeroImage && (
       <div style="background:var(--c-bg);padding:0 0 40px;">
-        <div class="container" style="max-width:1100px;">
+        <div class="container" style="max-width:1100px;" data-image-frame>
           <picture>
-            <source srcset={post.data.image} type="image/webp" />
+            {isHeroWebp && <source srcset={safeHeroImage} type="image/webp" />}
             <img
-              src={post.data.image}
+              src={safeHeroImage}
               alt={post.data.title}
               style="width:100%;height:auto;max-height:500px;object-fit:contain;object-position:center;border-radius:var(--r-lg);box-shadow:var(--shadow-md);margin-top:-1px;background:#fff;"
               width="1100" height="619"
               loading="eager"
               fetchpriority="high"
-              onerror="this.style.display='none';"
+              data-fallback-src={FALLBACK_EDITORIAL_IMAGE}
+              data-fallback-alt="Imagem do artigo indisponível"
+              data-image-product={post.slug}
+              data-image-placement="article-hero"
+              data-image-origin={editorialHeroResolution.origin}
+              onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;if(this.dataset.fallbackSrc&&this.getAttribute('src')!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;this.alt=this.dataset.fallbackAlt||this.alt;this.dataset.imageFallbackApplied='true';}"
             />
           </picture>
+          <span class="image-fallback-message article-image-fallback-message" data-image-fallback-message hidden>Imagem do artigo indisponível</span>
         </div>
       </div>
     )}
@@ -220,11 +314,17 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
         <div class="prose">
           <Content />
 
-          <div class="ads-mid-article">
-            <AdSense slot="7473925904" format="fluid" maxWidth="680px" label={true} />
-          </div>
+          {hasInvalidLegacyAffiliate && !hasCatalogProduct && (
+            <p class="affiliate-unavailable" role="status">O link de compra não está disponível no momento.</p>
+          )}
 
-          {hasAffiliate && (
+          {showAds && (
+            <div class="ads-mid-article">
+              <AdSense slot="7473925904" format="fluid" maxWidth="680px" label={true} />
+            </div>
+          )}
+
+          {legacyAffiliateUrl && !hasCatalogProduct && (
             <details class="amazon-us-disclosure amazon-br-disclosure">
               <summary class="amazon-us-summary amazon-br-summary">
                 <span class="amazon-us-summary-copy">
@@ -236,20 +336,27 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
                 </span>
               </summary>
               <div class="product-box-final">
-                {productImage && (
-                  <img
-                    src={productImage}
-                    alt={post.data.title}
-                    class="product-box-final-img"
-                    loading="lazy"
-                  />
+                {hasRealProductImage && productImage && (
+                  <div class="product-box-final-image-frame" data-image-frame>
+                    <img
+                      src={productImage}
+                      alt={post.data.title}
+                      class="product-box-final-img"
+                      loading="lazy"
+                      data-fallback-src={fallbackImagePath}
+                      data-fallback-alt="Imagem do produto indisponível"
+                      data-image-product={post.slug}
+                      data-image-placement="legacy-product-box"
+                      onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;if(this.dataset.fallbackSrc&&this.getAttribute('src')!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;this.alt=this.dataset.fallbackAlt||this.alt;this.dataset.imageFallbackApplied='true';}"
+                    />
+                    <span class="image-fallback-message" data-image-fallback-message hidden>Imagem do produto indisponível</span>
+                  </div>
                 )}
                 <div class="product-box-final-body">
                   <p class="product-box-final-label">⭐ Gostou do review? Confira o preço agora</p>
                   <p class="product-box-final-name">{post.data.title}</p>
-                  {price && <p class="product-box-final-price">{price}</p>}
                   <a
-                    href={post.data.affiliateUrl}
+                    href={legacyAffiliateUrl}
                     target="_blank"
                     rel="noopener noreferrer sponsored"
                     data-affiliate
@@ -266,11 +373,33 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
             </details>
           )}
 
+          {hasCatalogProduct && catalogProduct && catalogLink && (
+            <details class="amazon-us-disclosure amazon-br-disclosure">
+              <summary class="amazon-us-summary amazon-br-summary">
+                <span class="amazon-us-summary-copy">
+                  <span class="amazon-us-summary-eyebrow">Brasil</span>
+                  <span class="amazon-us-summary-title">Ver no {catalogLink.storeName}</span>
+                </span>
+                <span class="amazon-us-summary-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </summary>
+              <ProductBox
+                name={catalogProduct.officialName}
+                image={catalogImageResolution?.resolvedUrl}
+                productData={catalogProduct}
+                productId={catalogProduct.id || post.slug}
+                store={catalogLink.storeName}
+                url={catalogLink.url}
+              />
+            </details>
+          )}
+
           <details class="amazon-us-disclosure">
             <summary class="amazon-us-summary">
               <span class="amazon-us-summary-copy">
                 <span class="amazon-us-summary-eyebrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="margin-right:2px;position:relative;top:2px"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> US / International</span>
-                <span class="amazon-us-summary-title">Shop equivalent or similar products on Amazon</span>
+                <span class="amazon-us-summary-title">{amazonUsSummaryTitle}</span>
               </span>
               <span class="amazon-us-summary-icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -291,21 +420,24 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
               </div>
               <div class="amazon-us-body">
                 <p class="amazon-us-label">US & International Visitors</p>
-                <p class="amazon-us-title">Shop equivalent or similar products on <strong>Amazon.com</strong></p>
-                <p class="amazon-us-sub">Fast US shipping · Pay in USD · Free returns on millions of items</p>
+                <p class="amazon-us-title">{amazonUsBodyTitle}</p>
+                <p class="amazon-us-sub">{amazonUsSub}</p>
               </div>
-              <a
-                href={amazonUsUrl}
-                target="_blank"
-                rel="noopener noreferrer sponsored"
-                class="amazon-us-btn"
-                data-affiliate
-                data-product={post.data.title}
-                data-category="amazon-us"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 11.5c-1.2-4.4-5.2-7.5-9.5-7.5-5.8 0-10.5 4.7-10.5 10.5s4.7 10.5 10.5 10.5c4.4 0 8.3-2.8 9.9-7H19c-1.4 2.9-4.4 5-7.8 5-4.8 0-8.7-3.9-8.7-8.7s3.9-8.7 8.7-8.7c3.1 0 5.9 1.7 7.4 4.3H15v2h8v-8h-2l.5 2.6z"/></svg>
-                Shop on Amazon.com
-              </a>
+              <div class="amazon-us-actions">
+                <a
+                  href={amazonUsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  class="amazon-us-btn"
+                  data-affiliate
+                  data-product={post.data.title}
+                  data-category="amazon-us"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 11.5c-1.2-4.4-5.2-7.5-9.5-7.5-5.8 0-10.5 4.7-10.5 10.5s4.7 10.5 10.5 10.5c4.4 0 8.3-2.8 9.9-7H19c-1.4 2.9-4.4 5-7.8 5-4.8 0-8.7-3.9-8.7-8.7s3.9-8.7 8.7-8.7c3.1 0 5.9 1.7 7.4 4.3H15v2h8v-8h-2l.5 2.6z"/></svg>
+                  {amazonUsButton}
+                </a>
+                <p class="amazon-us-disclaimer">{amazonUsDisclaimer}</p>
+              </div>
             </div>
           </details>
         </div>
@@ -315,7 +447,7 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
             <summary class="amazon-us-summary amazon-us-summary-sidebar">
               <span class="amazon-us-summary-copy">
                 <span class="amazon-us-summary-eyebrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="margin-right:2px;position:relative;top:2px"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> US / International</span>
-                <span class="amazon-us-summary-title">Shop equivalent or similar products on Amazon</span>
+                <span class="amazon-us-summary-title">{amazonUsSummaryTitle}</span>
               </span>
               <span class="amazon-us-summary-icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -335,7 +467,7 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
                 </svg>
                 <span>International visitors</span>
               </div>
-              <p class="amazon-us-sidebar-text">Shop equivalent or similar products on <strong>Amazon.com</strong> with fast US shipping</p>
+              <p class="amazon-us-sidebar-text">{amazonUsBodyTitle}. {amazonUsSub}</p>
               <a
                 href={amazonUsUrl}
                 target="_blank"
@@ -345,13 +477,13 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
                 data-product={post.data.title}
                 data-category="amazon-us-sidebar"
               >
-                Shop on Amazon.com
+                {amazonUsButton}
               </a>
-              <p class="amazon-us-sidebar-disclaimer">Affiliate link &middot; No extra cost to you</p>
+              <p class="amazon-us-sidebar-disclaimer">{amazonUsDisclaimer}</p>
             </div>
           </details>
 
-          {hasAffiliate && (
+          {legacyAffiliateUrl && !hasCatalogProduct && (
             <details class="amazon-us-disclosure amazon-br-disclosure amazon-us-disclosure-sidebar amazon-br-disclosure-sidebar">
               <summary class="amazon-us-summary amazon-us-summary-sidebar amazon-br-summary-sidebar">
                 <span class="amazon-us-summary-copy">
@@ -363,22 +495,27 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
                 </span>
               </summary>
               <div class="product-box-sidebar">
-                {productImage && (
-                  <div class="product-box-sidebar-img-wrap">
+                {hasRealProductImage && productImage && (
+                  <div class="product-box-sidebar-img-wrap" data-image-frame>
                     <img
                       src={productImage}
                       alt={post.data.title}
                       class="product-box-sidebar-img"
                       loading="lazy"
+                      data-fallback-src={fallbackImagePath}
+                      data-fallback-alt="Imagem do produto indisponível"
+                      data-image-product={post.slug}
+                      data-image-placement="legacy-sidebar"
+                      onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;if(this.dataset.fallbackSrc&&this.getAttribute('src')!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;this.alt=this.dataset.fallbackAlt||this.alt;this.dataset.imageFallbackApplied='true';}"
                     />
+                    <span class="image-fallback-message" data-image-fallback-message hidden>Imagem do produto indisponível</span>
                   </div>
                 )}
                 <div class="product-box-sidebar-body">
                   <p class="product-box-sidebar-label">Oferta em Destaque</p>
                   <p class="product-box-sidebar-name">{post.data.title}</p>
-                  {price && <p class="product-box-sidebar-price">{price}</p>}
                   <a
-                    href={post.data.affiliateUrl}
+                    href={legacyAffiliateUrl}
                     target="_blank"
                     rel="noopener noreferrer sponsored"
                     data-affiliate
@@ -395,6 +532,55 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
             </details>
           )}
 
+          {hasCatalogProduct && catalogProduct && catalogLink && (
+            <details class="amazon-us-disclosure amazon-br-disclosure amazon-us-disclosure-sidebar amazon-br-disclosure-sidebar">
+              <summary class="amazon-us-summary amazon-us-summary-sidebar amazon-br-summary-sidebar">
+                <span class="amazon-us-summary-copy">
+                  <span class="amazon-us-summary-eyebrow">Brasil</span>
+                  <span class="amazon-us-summary-title">Ver no {catalogLink.storeName}</span>
+                </span>
+                <span class="amazon-us-summary-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </summary>
+              <div class="product-box-sidebar">
+                {hasRealCatalogImage && catalogImageResolution && (
+                  <div class="product-box-sidebar-img-wrap" data-image-frame>
+                    <img
+                      src={catalogImageResolution.resolvedUrl}
+                      alt={catalogProduct.officialName}
+                      class="product-box-sidebar-img"
+                      loading="lazy"
+                      data-fallback-src={fallbackImagePath}
+                      data-fallback-alt="Imagem do produto indisponível"
+                      data-image-product={catalogProduct.id || post.slug}
+                      data-image-placement="catalog-sidebar"
+                      data-image-origin={catalogImageResolution.origin}
+                      onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;if(this.dataset.fallbackSrc&&this.getAttribute('src')!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;this.alt=this.dataset.fallbackAlt||this.alt;this.dataset.imageFallbackApplied='true';}"
+                    />
+                    <span class="image-fallback-message" data-image-fallback-message hidden>Imagem do produto indisponível</span>
+                  </div>
+                )}
+                <div class="product-box-sidebar-body">
+                  <p class="product-box-sidebar-label">Produto Analisado</p>
+                  <p class="product-box-sidebar-name">{catalogProduct.officialName}</p>
+                  <a
+                    href={catalogLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    data-affiliate
+                    data-product={catalogProduct.officialName}
+                    data-category={catalogLink.storeName}
+                    class="product-box-sidebar-btn"
+                  >
+                    Consultar opções disponíveis
+                  </a>
+                  <p class="product-box-sidebar-disclaimer">Link de afiliado &mdash; sem custo extra para você</p>
+                </div>
+              </div>
+            </details>
+          )}
+
           <div class="sidebar-share-box">
             <div class="sidebar-share-grid">
 <a href={twitterUrl} target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" class="sicon sicon-x"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
@@ -404,10 +590,12 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
             </div>
           </div>
 
-          <div class="sidebar-ad-wrap">
-            <p class="sidebar-ad-label">Publicidade</p>
-            <AdSense slot="2844415754" format="auto" maxWidth="300px" />
-          </div>
+          {showAds && (
+            <div class="sidebar-ad-wrap">
+              <p class="sidebar-ad-label">Publicidade</p>
+              <AdSense slot="2844415754" format="auto" maxWidth="300px" />
+            </div>
+          )}
 
           <div style="background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-md);padding:20px;box-shadow:var(--shadow-sm);">
             <p style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--c-text-muted);margin-bottom:14px;">Navegar</p>
@@ -598,9 +786,11 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
     .amazon-us-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; line-height: 1.3; }
     .amazon-us-title strong { color: #d7e6f7; font-weight: 800; text-shadow: none; }
     .amazon-us-sub { font-size: 12px; color: rgba(245,248,255,.92); line-height: 1.4; }
+    .amazon-us-actions { display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0; }
     .amazon-us-btn { display: inline-flex; align-items: center; gap: 8px; background: #FF9900; color: #111 !important; font-weight: 800; font-size: 13px; padding: 10px 18px; border-radius: var(--r-sm); white-space: nowrap; text-decoration: none; flex-shrink: 0; transition: background .2s, transform .15s; box-shadow: 0 2px 10px rgba(255,153,0,.35); }
     .amazon-us-btn:hover { background: #e68a00; transform: translateY(-2px); }
-    @media (max-width: 600px) { .amazon-us-banner { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; } .amazon-us-btn { width: 100%; justify-content: center; } }
+    .amazon-us-disclaimer { color:rgba(245,248,255,.82);font-size:10px;line-height:1.35;margin:0;max-width:210px;text-align:right; }
+    @media (max-width: 600px) { .amazon-us-banner { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; } .amazon-us-actions,.amazon-us-btn { width: 100%; } .amazon-us-actions { align-items:stretch; } .amazon-us-btn { justify-content: center; } .amazon-us-disclaimer { max-width:none;text-align:left; } }
 
     .amazon-us-sidebar { background: linear-gradient(160deg, #24395f 0%, #365082 100%); border: 1px solid #B22234; border-top: 3px solid #B22234; border-radius: var(--r-md); padding: 16px; margin-top: 12px; margin-bottom: 0; box-shadow: 0 2px 12px rgba(178,34,52,.15); }
     .amazon-us-sidebar-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -610,6 +800,10 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
     .amazon-us-sidebar-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; background: #FF9900; color: #111 !important; font-weight: 800; font-size: 13px; padding: 10px 12px; border-radius: var(--r-sm); text-decoration: none; transition: background .2s; }
     .amazon-us-sidebar-btn:hover { background: #e68a00; }
     .amazon-us-sidebar-disclaimer { font-size: 10px; color: rgba(255,255,255,.55); text-align: center; margin-top: 8px; }
+    .image-fallback-message { align-items:center;color:#4b5563;display:flex;font-size:12px;justify-content:center;padding:8px;text-align:center; }
+    .image-fallback-message[hidden] { display:none; }
+    .article-image-fallback-message { min-height:180px;background:#f3f4f6;border-radius:var(--r-lg); }
+    .affiliate-unavailable { background:#f3f4f6;border-radius:8px;color:#4b5563;font-size:14px;margin:16px 0;padding:12px 16px; }
 
     .ad-pre-related { background: var(--c-bg); padding: 32px 0; border-top: 1px solid var(--c-border); }
     .sidebar-ad-wrap { margin-bottom: 16px; }
@@ -627,7 +821,6 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
     }
     .post-content-grid, .prose, .post-sidebar { min-width: 0; box-sizing: border-box; }
     .prose { overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; color:var(--c-text); font-size:16px; line-height:1.75; }
-    .prose table { width: 100%; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .prose img, .prose iframe, .prose video, .prose embed { max-width: 100%; width: 100%; height: auto; }
     .ads-mid-article { margin: 40px 0 32px; display: flex; justify-content: center; padding: 20px 0; }
     .ads-mid-article :global(ins) { display: block !important; }
@@ -644,21 +837,20 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
     .sidebar-share-box { background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-md);padding:18px;margin-bottom:16px;box-shadow:var(--shadow-sm); }
     .sidebar-share-grid { display:flex;flex-wrap:wrap;gap:10px; }
     .product-box-final { display:flex;flex-direction:row;align-items:center;gap:20px;background:linear-gradient(135deg,#f0f4ff 0%,#e8f0fe 100%);border:2px solid var(--c-brand);border-radius:var(--r-lg);padding:20px 24px;margin:12px 0 0;box-shadow:0 4px 20px rgba(26,86,219,.1);width:100%;box-sizing:border-box; }
+    .product-box-final-image-frame { width:110px;height:110px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--r-md);background:#fff; }
     .product-box-final-img { width:110px !important;height:110px !important;max-width:110px;max-height:110px;object-fit:contain;border-radius:var(--r-md);background:#fff;border:1px solid var(--c-border);padding:6px;flex-shrink:0; }
     .product-box-final-body { flex:1;text-align:left; }
     .product-box-final-label { font-size:12px;font-weight:700;color:var(--c-brand);margin-bottom:4px; }
     .product-box-final-name { font-size:16px;font-weight:800;color:var(--c-text) !important;margin-bottom:8px;line-height:1.3; }
-    .product-box-final-price { font-size:clamp(20px,2.2vw,26px);font-weight:800;color:var(--c-brand);margin-bottom:12px;line-height:1.15; }
     .product-box-final-btn { display:inline-flex;align-items:center;gap:8px;background:var(--c-brand);color:#fff !important;font-weight:700;font-size:14px;padding:10px 20px;border-radius:var(--r-sm);transition:background .2s,transform .15s;text-decoration:none;box-shadow:0 2px 10px rgba(26,86,219,.25); }
     .product-box-final-btn:hover { background:var(--c-brand-dark);transform:translateY(-2px); }
     @media (max-width:600px) { .product-box-final { flex-direction:column;align-items:center;text-align:center;padding:20px 14px;gap:14px; } .product-box-final-body { text-align:center; } .product-box-final-btn { width:100%;justify-content:center; } }
     .product-box-sidebar { background:var(--c-surface);border:1px solid var(--c-border);border-top:3px solid var(--c-brand);border-radius:var(--r-md);overflow:hidden;margin-top:12px;margin-bottom:0;box-shadow:var(--shadow-sm); }
-    .product-box-sidebar-img-wrap { width:100%;aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--c-border);padding:16px; }
+    .product-box-sidebar-img-wrap { width:100%;aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--c-border);padding:16px;position:relative; }
     .product-box-sidebar-img { width:100%;height:100%;object-fit:contain; }
     .product-box-sidebar-body { padding:16px; }
     .product-box-sidebar-label { font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--c-text-muted);margin-bottom:4px; }
     .product-box-sidebar-name { font-size:14px;font-weight:700;color:var(--c-text);margin-bottom:8px;line-height:1.4; }
-    .product-box-sidebar-price { font-size:20px;font-weight:800;color:var(--c-brand);margin-bottom:12px; }
     .product-box-sidebar-btn { display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--c-brand);color:#fff;font-weight:700;font-size:13px;padding:10px 14px;border-radius:var(--r-sm);transition:background .2s;text-decoration:none; }
     .product-box-sidebar-btn:hover { background:var(--c-brand-dark); }
     .product-box-sidebar-disclaimer { font-size:10px;color:var(--c-text-light);text-align:center;margin-top:8px; }

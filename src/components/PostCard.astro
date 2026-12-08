@@ -1,4 +1,6 @@
 ---
+import { resolveEditorialImage } from '../utils/productImageResolver';
+
 interface Props {
   title: string;
   excerpt?: string;
@@ -18,6 +20,7 @@ const {
   variant = 'grid',
 } = Astro.props;
 
+const safeImage = resolveEditorialImage(image, { fallbackUrl: null }).resolvedUrl;
 const href = `/blog/${slug}`;
 const formattedDate = date
   ? new Date(date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -26,8 +29,8 @@ const formattedDate = date
 
 {variant === 'featured' && (
   <article class="post-card-featured">
-    {image
-      ? <img src={image} alt={title} class="pcard-img" loading="eager" width="800" height="450" />
+    {safeImage
+      ? <img src={safeImage} alt={title} class="pcard-img" loading="eager" width="800" height="450" onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;this.src='/placeholder.webp';" />
       : <div class="pcard-img pcard-img-placeholder" style="aspect-ratio:16/9">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
         </div>
@@ -46,8 +49,8 @@ const formattedDate = date
 
 {variant === 'mini' && (
   <article class="post-card-mini">
-    {image
-      ? <img src={image} alt={title} class="pcard-img" loading="lazy" width="96" height="96" />
+    {safeImage
+      ? <img src={safeImage} alt={title} class="pcard-img" loading="lazy" width="96" height="96" onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;this.src='/placeholder.webp';" />
       : <div class="pcard-img pcard-img-placeholder" style="width:96px;height:96px;flex-shrink:0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
         </div>
@@ -64,8 +67,8 @@ const formattedDate = date
 
 {variant === 'grid' && (
   <article class="post-card-grid">
-    {image
-      ? <img src={image} alt={title} class="pcard-img" loading="lazy" width="600" height="338" />
+    {safeImage
+      ? <img src={safeImage} alt={title} class="pcard-img" loading="lazy" width="600" height="338" onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;this.src='/placeholder.webp';" />
       : <div class="pcard-img pcard-img-placeholder" style="aspect-ratio:16/9">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
         </div>

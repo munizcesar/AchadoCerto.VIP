@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
+import { resolveEditorialImage } from '../../utils/productImageResolver';
 
 export async function getStaticPaths() {
   const normalizeCategory = (cat) => {
@@ -86,11 +87,13 @@ function fmtDate(d) {
         </div>
       ) : (
         <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:28px;">
-          {posts.map(post => (
+          {posts.map(post => {
+            const safeCatImg = resolveEditorialImage(post.data.image, { fallbackUrl: null }).resolvedUrl;
+            return (
             <article style="background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-md); overflow:hidden; box-shadow:var(--shadow-sm); transition:box-shadow .2s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='var(--shadow-sm)'">
-              {post.data.image && (
+              {safeCatImg && (
                 <a href={`/blog/${post.slug}`} style="display:block;background:#fff;padding:12px;">
-                  <img src={post.data.image} alt={post.data.title} style="width:100%; aspect-ratio:1/1; object-fit:contain;" loading="lazy" width="400" height="400" />
+                  <img src={safeCatImg} alt={post.data.title} style="width:100%; aspect-ratio:1/1; object-fit:contain;" loading="lazy" width="400" height="400" />
                 </a>
               )}
               <div style="padding:20px;">
@@ -107,7 +110,8 @@ function fmtDate(d) {
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

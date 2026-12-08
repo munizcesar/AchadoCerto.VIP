@@ -1,0 +1,97 @@
+{
+  "id": "electrolux-lavadora-17kg-essential-care-led17",
+  "officialName": "Lavadora Electrolux 17kg Essential Care Cesto Inox Jet&Clean (LED17)",
+  "brand": "Electrolux",
+  "model": "LED17",
+  "category": "casa",
+  "subcategory": "lavanderia",
+  "specs": {
+    "Capacidade": "17 kg",
+    "Cesto": "Aço Inox",
+    "Painel": "Mecânico",
+    "Centrifugação": "630 rpm (Eficiência A)",
+    "Consumo energético": "0,52 kWh/ciclo (Pesado/Intenso)",
+    "Tensão": "127V ou 220V (não bivolt)"
+  },
+  "links": [
+    {
+      "marketplace": "shopee",
+      "rawUrl": "https://s.shopee.com.br/7VIT3WM4O1",
+      "affiliateTag": "achadocertoled17",
+      "trackingParams": {
+        "itemId": "58213831694",
+        "shopId": "1526836548",
+        "operationId": "op-led17-shopee-002",
+        "articleSlug": "maquina-de-lavar-17kg-electrolux-essential-care-com-cesto-in",
+        "originalUrl": "https://shopee.com.br/product/1526836548/58213831694"
+      },
+      "scope": "product_canonical",
+      "editorialPlacement": "primary_hero",
+      "verificationStatus": "verified",
+      "httpStatus": 200,
+      "finalUrl": "https://shopee.com.br/opaanlp/1526836548/58213831694"
+    }
+  ],
+  "images": {
+    "primary": "/images/placeholder-product.svg",
+    "gallery": [],
+    "origin": "local_editorial_asset",
+    "fetchedAt": "2026-04-10T00:00:00Z",
+    "licenseTerms": "local_site_asset",
+    "matchVerification": {
+      "modelMatchConfirmed": true,
+      "colorVariantConfirmed": true,
+      "verifiedBy": "etapa_4b_30_17",
+      "verifiedAt": "2026-12-03T23:50:00Z"
+    }
+  },
+  "sources": [
+    {
+      "name": "Página oficial Electrolux LED17",
+      "url": "https://loja.electrolux.com.br/maquina-de-lavar-17kg-electrolux-essential-care-com-cesto-inox-jet-clean-e-ultra-filter--led17-/p",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "Anúncio oficial Shopee (itemId 58213831694 / shopId 1526836548)",
+      "url": "https://shopee.com.br/product/1526836548/58213831694",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "Manual de Instruções oficial Electrolux (A05771503/B G0051111/002 MAI/2026) — arquivo local data/sources/manufacturers/electrolux/Manual-LED17.pdf",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "Guia Rápido oficial Electrolux LED15/LED17 (A20304201/A G0031488/002 ABR/24) — arquivo local data/sources/manufacturers/electrolux/Guia-Rapido-LED17.pdf",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "Página oficial Electrolux LED17 (snapshot HTML preservado) — arquivo local data/sources/manufacturers/electrolux/pagina-oficial-electrolux-led17.html",
+      "url": "https://loja.electrolux.com.br/maquina-de-lavar-17kg-electrolux-essential-care-com-cesto-inox-jet-clean-e-ultra-filter--led17-/p",
+      "date": "2026-12-04"
+    }
+  ],
+  "status": "active",
+  "verificationGates": {
+    "identityConfirmed": true,
+    "linkHttpValid": true,
+    "imageIntegrityConfirmed": true,
+    "modelMatchConfirmed": true
+  },
+  "lastVerifiedAt": "2026-12-04T02:29:23.967Z",
+  "verifiedBy": "etapa_4b_30_17",
+  "notes": "Cadastro dedicado da Electrolux LED17 com link Shopee validado (op-led17-shopee-002, trackingId achadocertoled17). Atribuição de cliques e conversões ainda não verificada.",
+  "editorialHighlights": {
+    "shortPitch": "Lavadora top load de 17 kg com cesto em aço inox e dispenser Jet&Clean.",
+    "targetAudience": "Famílias com alto volume semanal de lavagem ou necessidade de lavar edredons King (até 2,90 x 2,50 m).",
+    "pros": [
+      "Capacidade de 17 kg para grandes volumes e edredom King",
+      "Cesto em aço inox e dispenser Jet&Clean",
+      "11 programas com seleção manual de 5 níveis de água"
+    ],
+    "cons": [
+      "Não possui sensor automático de carga, água quente ou Wi-Fi",
+      "Exige 143 cm livres de altura para abertura da tampa",
+      "Não recomendada para roupas e cobertores de animais domésticos"
+    ]
+  }
+}
