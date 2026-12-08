@@ -1,12 +1,25 @@
 ---
+import { isValidLegacyUrl } from '../utils/productResolver';
+import { FALLBACK_PRODUCT_IMAGE, resolveProductImage } from '../utils/productImageResolver';
+
 interface Props {
   name: string;
-  image: string;
+  image?: string | null;
+  productData?: any;
+  productId?: string;
   store: string;
   url: string;
   badge?: string;
 }
-const { name, image, store, url, badge } = Astro.props;
+const { name, image, productData, productId, store, url, badge } = Astro.props;
+const fallbackImage = FALLBACK_PRODUCT_IMAGE;
+const imageResolution = resolveProductImage({
+  productData,
+  rawImage: image,
+});
+const hasRealImage = !imageResolution.isFallback;
+const safeImage = imageResolution.resolvedUrl;
+const safeUrl = isValidLegacyUrl(url) ? url : null;
 
 const storeColors: Record<string, string> = {
   'Mercado Livre': '#FFE600',
@@ -28,15 +41,24 @@ const storeIcon = storeIcons[store] || '🛍️';
 
   <div class="product-box-inner">
     <!-- Imagem -->
-    <div class="product-img-wrap">
+    <div class={`product-img-wrap${hasRealImage ? '' : ' product-img-wrap--placeholder'}`} data-image-frame>
       <img
-        src={image}
-        alt={name}
+        src={safeImage}
+        alt={hasRealImage ? name : 'Imagem do produto indisponível'}
         class="product-img"
         loading="lazy"
         decoding="async"
-        onerror="this.src='/images/placeholder-product.svg'"
+        data-fallback-src={fallbackImage}
+        data-fallback-alt="Imagem do produto indisponível"
+        data-image-product={productId || name}
+        data-image-placement="catalog-product-box"
+        data-image-origin={imageResolution.origin}
+        data-image-lock-reason={imageResolution.publicationLocked ? imageResolution.reason : undefined}
+        data-image-fallback-applied={!hasRealImage ? 'true' : undefined}
+        data-image-source-missing={!hasRealImage ? 'true' : undefined}
+        onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;if(this.dataset.fallbackSrc&&this.getAttribute('src')!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;this.alt=this.dataset.fallbackAlt||this.alt;this.dataset.imageFallbackApplied='true';}"
       />
+      <span class="image-fallback-message" data-image-fallback-message hidden>Imagem do produto indisponível</span>
     </div>
 
     <!-- Info -->
@@ -44,23 +66,27 @@ const storeIcon = storeIcons[store] || '🛍️';
       <p class="product-name">{name}</p>
       <p class="product-store-label">
         <span class="store-dot" style={`background:${storeColor}`}></span>
-        Disponível no {store}
+        Consulte no {store}
       </p>
 
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer sponsored"
-        class="product-cta"
-        data-affiliate
-        data-product={name}
-        data-category={store}
-      >
-        {storeIcon} Ver produto no {store}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      </a>
+      {safeUrl ? (
+        <a
+          href={safeUrl}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          class="product-cta"
+          data-affiliate
+          data-product={name}
+          data-category={store}
+        >
+          {storeIcon} Ver produto no {store}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      ) : (
+        <p class="product-link-unavailable" role="status">Link de compra indisponível no momento.</p>
+      )}
 
-      <p class="product-disclaimer">🔗 Link de afiliado — você não paga nada a mais</p>
+      {safeUrl && <p class="product-disclaimer">🔗 Link de afiliado — você não paga nada a mais</p>}
     </div>
   </div>
 </div>
@@ -114,11 +140,27 @@ const storeIcon = storeIcons[store] || '🛍️';
     justify-content: center;
     border: 1px solid #f3f4f6;
   }
+  .product-img-wrap--placeholder {
+    width: 72px;
+    height: 72px;
+  }
   .product-img {
     width: 100%;
     height: 100%;
     object-fit: contain;
     padding: 0.5rem;
+  }
+  .image-fallback-message {
+    align-items: center;
+    color: #4b5563;
+    display: flex;
+    font-size: 0.8rem;
+    justify-content: center;
+    padding: 0.75rem;
+    text-align: center;
+  }
+  .image-fallback-message[hidden] {
+    display: none;
   }
 
   .product-info {
@@ -177,6 +219,11 @@ const storeIcon = storeIcons[store] || '🛍️';
     color: #9ca3af;
     margin: 0;
   }
+  .product-link-unavailable {
+    color: #6b7280;
+    font-size: 0.85rem;
+    margin: 0.5rem 0 0;
+  }
 
   @media (max-width: 560px) {
     .product-box-inner {
@@ -188,6 +235,11 @@ const storeIcon = storeIcons[store] || '🛍️';
     .product-img-wrap {
       width: 100%;
       height: 200px;
+    }
+    .product-img-wrap--placeholder {
+      width: 72px;
+      height: 72px;
+      align-self: flex-start;
     }
     .product-cta {
       width: 100%;

@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { resolveEditorialImage } from '../../utils/productImageResolver';
 
 let posts = [];
 try {
@@ -68,7 +69,7 @@ const schema = {
           >
             <a href={`/blog/${post.slug}`} class="post-card-img-wrap">
               <img
-                src={post.data.image || '/placeholder.webp'}
+                src={resolveEditorialImage(post.data.image, { fallbackUrl: '/placeholder.webp' }).resolvedUrl || '/placeholder.webp'}
                 alt={post.data.title}
                 class="post-card-img"
                 width="600" height="400"

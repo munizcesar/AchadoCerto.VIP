@@ -38,7 +38,7 @@ export async function GET() {
   ];
 
   const postPages = posts.map(post => ({
-    url: `${base}/blog/${post.slug}`,
+    url: `${base}/blog/${post.slug}`.replace(/\/+$/, ''),
     priority: '0.8',
     changefreq: 'monthly',
     lastmod: post.data.date?.toISOString().split('T')[0] ?? now,

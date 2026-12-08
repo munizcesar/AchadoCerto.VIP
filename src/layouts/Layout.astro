@@ -1,11 +1,14 @@
 ---
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
+import { FALLBACK_EDITORIAL_IMAGE, resolveEditorialImage } from '../utils/productImageResolver';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  canonical?: string;
+  ogType?: 'website' | 'article';
   schema?: object | object[];
 }
 
@@ -13,14 +16,20 @@ const {
   title = 'AchadoCerto — Reviews e Guias de Compra Independentes',
   description = 'Análises aprofundadas, comparativos e guias de compra para você fazer a melhor escolha sem perder tempo nem dinheiro.',
   image = '/images/og-previa.jpg',
+  canonical,
+  ogType = 'website',
   schema,
 } = Astro.props;
 
 const siteUrl = 'https://achadocerto.vip';
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const normalizedPath = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/+$/, '');
+const canonicalURL = new URL(canonical ?? normalizedPath, Astro.site);
 const currentPath = Astro.url.pathname;
 
-const ogImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
+const safeLayoutImage = resolveEditorialImage(image, {
+  fallbackUrl: FALLBACK_EDITORIAL_IMAGE,
+}).resolvedUrl || FALLBACK_EDITORIAL_IMAGE;
+const ogImage = safeLayoutImage.startsWith('http') ? safeLayoutImage : `${siteUrl}${safeLayoutImage}`;
 
 const defaultSchema = {
   '@context': 'https://schema.org',
@@ -46,7 +55,7 @@ const schemaData = JSON.stringify(schemaArray);
   <link rel="canonical" href={canonicalURL} />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={ogType} />
   <meta property="og:site_name" content="AchadoCertoVIP" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
@@ -68,7 +77,7 @@ const schemaData = JSON.stringify(schemaArray);
   <meta name="theme-color" content="#E1306C" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-B170HB38GJ"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -82,6 +91,49 @@ const schemaData = JSON.stringify(schemaArray);
         product: el.dataset.product || '',
         category: el.dataset.category || '',
         destination: el.href || ''
+      });
+    });
+    function trackImageFailure(img, reason) {
+      if (img.dataset.imageFailureTracked === 'true') return;
+      img.dataset.imageFailureTracked = 'true';
+      var details = {
+        product: img.dataset.imageProduct || '',
+        placement: img.dataset.imagePlacement || '',
+        reason: reason
+      };
+      if (typeof gtag === 'function') {
+        gtag('event', 'image_load_error', details);
+      } else {
+        console.warn('[image_load_error]', details);
+      }
+    }
+    document.addEventListener('error', function(e) {
+      var img = e.target;
+      if (!(img instanceof HTMLImageElement) || !img.dataset.fallbackSrc) return;
+      var frame = img.closest('[data-image-frame]');
+      if (img.dataset.imageFallbackApplied === 'true') {
+        img.hidden = true;
+        if (frame) {
+          frame.dataset.imageFallbackFailed = 'true';
+          var message = frame.querySelector('[data-image-fallback-message]');
+          if (message) message.hidden = false;
+        }
+        return;
+      }
+      trackImageFailure(img, 'asset_load_failed');
+      img.dataset.imageFallbackApplied = 'true';
+      img.alt = img.dataset.fallbackAlt || 'Imagem indisponível';
+      var picture = img.closest('picture');
+      if (picture) {
+        picture.querySelectorAll('source').forEach(function(source) {
+          source.removeAttribute('srcset');
+        });
+      }
+      img.src = img.dataset.fallbackSrc;
+    }, true);
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('img[data-image-source-missing="true"]').forEach(function(img) {
+        trackImageFailure(img, 'source_missing');
       });
     });
   </script>
@@ -168,51 +220,27 @@ const schemaData = JSON.stringify(schemaArray);
           <Logo size="md" />
         </a>
 
+        <nav class="header-nav" aria-label="Navegação principal">
+          <a href="/blog" class={currentPath === '/blog' ? 'active' : ''}>Reviews</a>
+          <a href="/categorias/casa" class={currentPath.startsWith('/categorias/casa') ? 'active' : ''}>Casa</a>
+          <a href="/categorias/saude" class={currentPath.startsWith('/categorias/saude') ? 'active' : ''}>Saúde</a>
+          <a href="/categorias/beleza" class={currentPath.startsWith('/categorias/beleza') ? 'active' : ''}>Beleza</a>
+          <a href="/categorias/dicas" class={currentPath.startsWith('/categorias/dicas') ? 'active' : ''}>Guias</a>
+          <a href="/sobre" class={currentPath === '/sobre' ? 'active' : ''}>Sobre</a>
+        </nav>
+
         <form class="header-search" role="search" action="/blog" method="get">
-          <input type="search" name="q" placeholder="Buscar reviews e guias..." aria-label="Buscar" autocomplete="off" />
+          <input type="search" name="q" placeholder="Buscar análises..." aria-label="Buscar" autocomplete="off" />
           <button type="submit" class="header-search-btn" aria-label="Pesquisar">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
           </button>
         </form>
-
-        <nav class="header-nav">
-          <a href="/blog" class={currentPath === '/blog' ? 'active' : ''}>Todos os Reviews</a>
-          <a href="/sobre" class={currentPath === '/sobre' ? 'active' : ''}>Sobre</a>
-        </nav>
 
         <button class="mobile-search-btn" onclick="window.openMobileSearch()" aria-label="Buscar">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         </button>
       </div>
     </div>
-    <nav class="subnav" aria-label="Categorias">
-      <div class="container">
-        <div class="subnav-wrapper">
-          <button class="subnav-arrow subnav-arrow-left" id="subnavArrowLeft" aria-label="Rolar para esquerda">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-          </button>
-          <div class="subnav-inner" id="subnavInner">
-            <a href="/" class={`subnav-link${currentPath === '/' ? ' active' : ''}`}>Início</a>
-            <!-- Separador visual antes dos pilares -->
-            <span class="subnav-sep" aria-hidden="true"></span>
-            <!-- Pilares em destaque -->
-            <a href="/categorias/beleza" class={`subnav-link subnav-pilar${currentPath.startsWith('/categorias/beleza') ? ' active' : ''}`}>Beleza</a>
-            <a href="/categorias/saude" class={`subnav-link subnav-pilar${currentPath.startsWith('/categorias/saude') ? ' active' : ''}`}>Saúde</a>
-            <a href="/categorias/casa" class={`subnav-link subnav-pilar${currentPath.startsWith('/categorias/casa') ? ' active' : ''}`}>Casa</a>
-            <!-- Separador visual depois dos pilares -->
-            <span class="subnav-sep" aria-hidden="true"></span>
-            <!-- Categorias secundárias -->
-            <a href="/categorias/tech" class={`subnav-link subnav-sec${currentPath.startsWith('/categorias/tech') ? ' active' : ''}`}>Tech</a>
-            <a href="/categorias/esportes" class={`subnav-link subnav-sec${currentPath.startsWith('/categorias/esportes') ? ' active' : ''}`}>Esportes</a>
-            <a href="/categorias/automotivo" class={`subnav-link subnav-sec${currentPath.startsWith('/categorias/automotivo') ? ' active' : ''}`}>Automotivo</a>
-            <a href="/categorias/dicas" class={`subnav-link subnav-sec${currentPath.startsWith('/categorias/dicas') ? ' active' : ''}`}>Dicas</a>
-          </div>
-          <button class="subnav-arrow subnav-arrow-right" id="subnavArrowRight" aria-label="Rolar para direita">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
-        </div>
-      </div>
-    </nav>
   </header>
 
   <main id="main-content"><slot /></main>
@@ -285,8 +313,8 @@ const schemaData = JSON.stringify(schemaArray);
     .drawer-section-pilares {
       background: linear-gradient(135deg, rgba(225,48,108,.06) 0%, rgba(225,48,108,.02) 100%);
       border-radius: 12px;
-      margin: 0 -4px;
-      padding: 12px 16px 16px 16px;
+      margin: 12px 12px 0 12px;
+      padding: 12px 12px 16px 12px;
     }
     .drawer-links-pilares {
       gap: 4px !important;
