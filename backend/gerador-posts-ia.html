@@ -445,13 +445,23 @@
                 document.getElementById('progress-fill').style.width = progress + '%';
             }, 500);
 
+            function getAdminHeaders(extra = {}) {
+                let token = sessionStorage.getItem('achadocerto_admin_token') || '';
+                if (!token) {
+                    token = (window.prompt('Informe o ADMIN_API_TOKEN para rotas administrativas:') || '').trim();
+                    if (token) sessionStorage.setItem('achadocerto_admin_token', token);
+                }
+                return { ...extra, ...(token ? { 'X-Admin-Token': token } : {}) };
+            }
+
             try {
                 // Chamar backend para gerar post
                 const response = await fetch(`${API_URL}/api/gerar-post-ia`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getAdminHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ url })
                 });
+                if (response.status === 401) sessionStorage.removeItem('achadocerto_admin_token');
 
                 clearInterval(progressInterval);
 
@@ -504,9 +514,14 @@
             btn.innerHTML = '<span class="loading-spinner"></span> Salvando...';
 
             try {
+                const token = sessionStorage.getItem('achadocerto_admin_token') || (window.prompt('Informe o ADMIN_API_TOKEN para salvar o post:') || '').trim();
+                if (token) sessionStorage.setItem('achadocerto_admin_token', token);
                 const response = await fetch(`${API_URL}/api/salvar-post`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { 'X-Admin-Token': token } : {})
+                    },
                     body: JSON.stringify({
                         titulo: postoGerado.titulo,
                         categoria: postoGerado.categoria,
@@ -515,6 +530,7 @@
                         html: postoGerado.html
                     })
                 });
+                if (response.status === 401) sessionStorage.removeItem('achadocerto_admin_token');
 
                 const result = await response.json();
 

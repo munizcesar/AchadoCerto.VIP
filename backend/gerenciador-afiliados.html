@@ -348,10 +348,23 @@
         // Carregar dados ao iniciar
         document.addEventListener('DOMContentLoaded', loadData);
 
+        function getAdminToken() {
+            let token = sessionStorage.getItem('achadocerto_admin_token') || '';
+            if (!token) {
+                token = (window.prompt('Informe o ADMIN_API_TOKEN administrativo:') || '').trim();
+                if (token) sessionStorage.setItem('achadocerto_admin_token', token);
+            }
+            return token;
+        }
+
         // Função para carregar dados dos afiliados
         async function loadData() {
             try {
-                const response = await fetch(`${API_URL}/api/afiliados/stats`);
+                const token = getAdminToken();
+                const response = await fetch(`${API_URL}/api/afiliados/stats`, {
+                    headers: token ? { 'X-Admin-Token': token } : {}
+                });
+                if (response.status === 401) sessionStorage.removeItem('achadocerto_admin_token');
                 const result = await response.json();
 
                 if (result.sucesso) {
@@ -451,14 +464,19 @@
             btn.innerHTML = '<span class="loading"></span> Salvando...';
 
             try {
+                const token = getAdminToken();
                 const response = await fetch(`${API_URL}/api/afiliado/adicionar`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { 'X-Admin-Token': token } : {})
+                    },
                     body: JSON.stringify({
                         produtoId,
                         afiliado_url: url
                     })
                 });
+                if (response.status === 401) sessionStorage.removeItem('achadocerto_admin_token');
 
                 const result = await response.json();
 

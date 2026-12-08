@@ -485,11 +485,20 @@ ${p.precoOriginal > p.preco ? `🏷️  Desconto: ${p.desconto}% (Era R$ ${p.pre
             testesRealizados++;
 
             try {
+                let token = sessionStorage.getItem('achadocerto_admin_token') || '';
+                if (!token) {
+                    token = (window.prompt('Informe o ADMIN_API_TOKEN administrativo:') || '').trim();
+                    if (token) sessionStorage.setItem('achadocerto_admin_token', token);
+                }
                 const response = await fetch(`${API_URL}/api/gerar-post`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { 'X-Admin-Token': token } : {})
+                    },
                     body: JSON.stringify({ url, titulo: titulo || 'Achado' })
                 });
+                if (response.status === 401) sessionStorage.removeItem('achadocerto_admin_token');
 
                 const data = await response.json();
 

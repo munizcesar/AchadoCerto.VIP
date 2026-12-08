@@ -7,6 +7,21 @@ const path = require('path');
 
 const MercadoLivreAPI = require('./mercadolivre-api');
 const Comparativo = require('./comparativo');
+const {
+  escapeHtml,
+  safeJsonLd,
+  sanitizeHttpUrl,
+  isValidProductId,
+  sanitizePageKey,
+  requireAdminAuth,
+  logSafeError
+} = require('./security');
+const {
+  createRateLimiter,
+  createAuthFailureGuard
+} = require('./rate-limit');
+
+const GROQ_TIMEOUT_MS = 15000;
 
 // Integração com Groq API para IA
 const Groq = require('groq-sdk');
@@ -78,6 +93,20 @@ const mlAPI = new MercadoLivreAPI(
   process.env.RAPIDAPI_KEY,
   process.env.RAPIDAPI_HOST
 );
+
+const affiliatesRateLimiter = createRateLimiter({
+  name: 'afiliado',
+  windowMs: 60 * 1000,
+  max: 60,
+  maxEntries: 2000,
+  message: 'Muitas requisições de link de afiliado. Aguarde um minuto antes de tentar novamente.'
+});
+
+const adminAuthGuard = createAuthFailureGuard(requireAdminAuth, {
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  maxEntries: 500
+});
 
 // ============ ROTAS ============
 
@@ -814,7 +843,7 @@ app.post('/api/comparativo', async (req, res) => {
 });
 
 // 6. GERAR TEMPLATE DE POST COM DADOS DO PRODUTO
-app.post('/api/gerar-post', async (req, res) => {
+app.post('/api/gerar-post', adminAuthGuard, async (req, res) => {
   try {
     const { titulo, url, categoria } = req.body;
 
@@ -902,12 +931,26 @@ app.get('/api/cache/limpar', (req, res) => {
 // ============ ROTAS DE AFILIADOS ============
 
 // 8. OBTER LINK DE AFILIADO E REGISTRAR CLIQUE
-app.get('/api/afiliado/:produtoId', (req, res) => {
+app.get('/api/afiliado/:produtoId', affiliatesRateLimiter, (req, res) => {
   try {
     const { produtoId } = req.params;
     const { pagina } = req.query; // Qual página gerou o clique
 
-    // Buscar produto nos afiliados
+    if (!isValidProductId(produtoId)) {
+      return res.status(400).json({
+        sucesso: false,
+        erro: 'Identificador de produto inválido.'
+      });
+    }
+
+    // Buscar produto nos afiliados com proteção contra chaves de protótipo
+    if (!affiliatesData.produtos || !Object.prototype.hasOwnProperty.call(affiliatesData.produtos, produtoId)) {
+      return res.status(404).json({
+        sucesso: false,
+        erro: 'Produto não encontrado na base de afiliados'
+      });
+    }
+
     const produto = affiliatesData.produtos[produtoId];
 
     if (!produto) {
@@ -927,43 +970,57 @@ app.get('/api/afiliado/:produtoId', (req, res) => {
     // Registrar clique
     produto.cliques = (produto.cliques || 0) + 1;
 
-    // Registrar página que gerou clique
-    if (pagina) {
-      if (!affiliatesData.cliques_por_pagina[pagina]) {
-        affiliatesData.cliques_por_pagina[pagina] = {
-          produto: produtoId,
-          cliques: 0,
-          ultima_atualizacao: new Date().toISOString()
-        };
+    // Registrar página que gerou clique de forma sanitizada
+    const paginaSegura = sanitizePageKey(pagina);
+    if (paginaSegura) {
+      if (!affiliatesData.cliques_por_pagina || typeof affiliatesData.cliques_por_pagina !== 'object') {
+        affiliatesData.cliques_por_pagina = {};
       }
-      affiliatesData.cliques_por_pagina[pagina].cliques++;
-      affiliatesData.cliques_por_pagina[pagina].ultima_atualizacao = new Date().toISOString();
+      const cliquesPorPagina = affiliatesData.cliques_por_pagina;
+      const jaExiste = Object.prototype.hasOwnProperty.call(cliquesPorPagina, paginaSegura);
+      if (jaExiste || Object.keys(cliquesPorPagina).length < 500) {
+        if (!jaExiste) {
+          cliquesPorPagina[paginaSegura] = {
+            produto: produtoId,
+            cliques: 0,
+            ultima_atualizacao: new Date().toISOString()
+          };
+        }
+        cliquesPorPagina[paginaSegura].cliques++;
+        cliquesPorPagina[paginaSegura].ultima_atualizacao = new Date().toISOString();
+      }
     }
 
-    // Salvar dados atualizados
-    fs.writeFileSync(affiliatesPath, JSON.stringify(affiliatesData, null, 2));
+    // Salvar dados atualizados (somente em ambiente local gravável)
+    if (!process.env.VERCEL && process.env.DISABLE_AFFILIATES_FILE_WRITE !== 'true') {
+      try {
+        fs.writeFileSync(affiliatesPath, JSON.stringify(affiliatesData, null, 2));
+      } catch (writeErr) {
+        logSafeError('⚠️ Falha não fatal ao persistir clique em affiliates.json:', writeErr);
+      }
+    }
 
-    console.log(`📊 Clique registrado: ${produtoId} | Página: ${pagina || 'desconhecida'} | Total: ${produto.cliques}`);
+    console.log(`📊 Clique registrado: ${produtoId} | Página: ${paginaSegura || 'desconhecida'} | Total: ${produto.cliques}`);
 
     res.json({
       sucesso: true,
       url: produto.afiliado_url,
       produto: produto.titulo,
       cliques: produto.cliques,
-      pagina: pagina || null
+      pagina: paginaSegura
     });
 
   } catch (error) {
-    console.error('Erro ao obter link de afiliado:', error);
+    logSafeError('Erro ao obter link de afiliado:', error);
     res.status(500).json({
       sucesso: false,
-      erro: error.message
+      erro: 'Erro interno ao consultar link de afiliado.'
     });
   }
 });
 
 // 9. OBTER ESTATÍSTICAS DE AFILIADOS
-app.get('/api/afiliados/stats', (req, res) => {
+app.get('/api/afiliados/stats', adminAuthGuard, (req, res) => {
   try {
     const stats = {
       total_cliques: 0,
@@ -1022,7 +1079,7 @@ app.get('/api/afiliados/stats', (req, res) => {
 });
 
 // 10. ADICIONAR/ATUALIZAR LINK DE AFILIADO
-app.post('/api/afiliado/adicionar', (req, res) => {
+app.post('/api/afiliado/adicionar', adminAuthGuard, (req, res) => {
   try {
     const { produtoId, titulo, categoria, ml_url, afiliado_url } = req.body;
 
@@ -1062,7 +1119,7 @@ app.post('/api/afiliado/adicionar', (req, res) => {
 
 // ============ ATUALIZAR AFILIADOS (NOVO) ============
 // Endpoint para atualizar links de afiliados em massa
-app.post('/api/atualizar-afiliados', (req, res) => {
+app.post('/api/atualizar-afiliados', adminAuthGuard, (req, res) => {
   try {
     const dados = req.body; // { "produto-id": { "mercadolivre": "url", "amazon": "url", ... }, ... }
 
@@ -1118,7 +1175,7 @@ app.post('/api/atualizar-afiliados', (req, res) => {
 // ============ ROTAS DE GERAÇÃO DE POSTS COM IA ============
 
 // 11. GERAR POST COM IA
-app.post('/api/gerar-post-ia', async (req, res) => {
+app.post('/api/gerar-post-ia', adminAuthGuard, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -1174,7 +1231,7 @@ app.post('/api/gerar-post-ia', async (req, res) => {
 });
 
 // 12. SALVAR POST COMO ARQUIVO
-app.post('/api/salvar-post', (req, res) => {
+app.post('/api/salvar-post', adminAuthGuard, (req, res) => {
   try {
     const { titulo, categoria, conteudo, produto, html } = req.body;
 
@@ -1245,10 +1302,16 @@ function gerarFallbackProduto(url) {
   };
 }
 // Gerar conteúdo com IA (Groq)
-async function gerarConteudoPost(produto) {
+async function gerarConteudoPost(produto, options = {}) {
+  const groqClient = options.groqClient || groq;
+  const apiKey = options.apiKey !== undefined ? options.apiKey : process.env.GROQ_API_KEY;
+  const timeoutMs = Number.isFinite(options.timeoutMs) && options.timeoutMs > 0
+    ? options.timeoutMs
+    : GROQ_TIMEOUT_MS;
+
   try {
-    // Se não tiver API key, usar fallback
-    if (!process.env.GROQ_API_KEY) {
+    // Se não tiver API key (e não for mock explícito), usar fallback
+    if (!apiKey && !options.groqClient) {
       console.log('⚠️ GROQ_API_KEY não configurada, usando fallback');
       return gerarConteudoPostFallback(produto);
     }
@@ -1275,30 +1338,46 @@ async function gerarConteudoPost(produto) {
 
   RESPONDA APENAS COM O CONTEÚDO DO POST.`;
 
-    // Validar se Groq está inicializado
-    if (!groq) {
-      console.warn('⚠️ Groq não está inicializado, usando fallback');
+    // Validar se Groq está inicializado com chat.completions.create
+    if (!groqClient || !groqClient.chat || !groqClient.chat.completions || typeof groqClient.chat.completions.create !== 'function') {
+      console.warn('⚠️ Groq não está inicializado corretamente, usando fallback');
       return gerarConteudoPostFallback(produto);
     }
 
-    const message = await groq.messages.create({
-      model: process.env.GROQ_MODEL || "mixtral-8x7b-32768",
-      max_tokens: 1024,
-      temperature: parseFloat(process.env.GROQ_TEMPERATURE || 0.7),
-      messages: [
-        {
-          role: "user",
-          content: prompt
-        }
-      ]
-    });
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), timeoutMs);
 
-    const conteudo = message.content[0].text.trim();
+    let message;
+    try {
+      message = await groqClient.chat.completions.create(
+        {
+          model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+          max_tokens: 1024,
+          temperature: parseFloat(process.env.GROQ_TEMPERATURE || 0.7),
+          messages: [
+            {
+              role: 'user',
+              content: prompt
+            }
+          ]
+        },
+        { signal: abortController.signal }
+      );
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    const conteudo = message?.choices?.[0]?.message?.content?.trim() || '';
+    if (!conteudo) {
+      console.warn('⚠️ Resposta vazia do Groq, usando fallback');
+      return gerarConteudoPostFallback(produto);
+    }
+
     console.log('✅ Conteúdo gerado com sucesso via Groq');
     return conteudo;
 
   } catch (error) {
-    console.warn('⚠️ Erro ao gerar com Groq:', error.message);
+    logSafeError('⚠️ Erro ao gerar com Groq:', error);
     // Fallback se Groq falhar
     return gerarConteudoPostFallback(produto);
   }
@@ -1329,30 +1408,83 @@ CTA: Confira o produto no anúncio e avalie a melhor opção de compra.
 }
 
 // Gerar HTML do post
-function gerarHTMLPost(titulo, conteudo, produto, url) {
-  // Usar o link passado diretamente como link de afiliado
-  const linkVenda = url;
-  
-  // Gerar slug para o arquivo
-  const slug = produto.titulo
+function gerarHTMLPost(titulo, conteudo, produto = {}, url = '') {
+  const safeTitulo = escapeHtml(titulo || 'Produto Recomendado');
+  const produtoTituloRaw = String(produto.titulo || titulo || 'Produto');
+  const safeProdutoTitulo = escapeHtml(produtoTituloRaw);
+  const safeCategoria = escapeHtml(produto.categoria || 'Ofertas');
+  const safeVendedor = escapeHtml(produto.vendedor || 'Mercado Livre');
+
+  const linkVenda = sanitizeHttpUrl(url, 'https://achadocerto.vip');
+  const safeLinkVenda = escapeHtml(linkVenda);
+
+  const slug = produtoTituloRaw
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  
-  // URL canônica do post
+    .replace(/^-|-$/g, '') || 'produto';
+
   const postUrl = `https://achadocerto.vip/blog/${slug}.html`;
-  
-  // Imagem do produto (usar a fornecida ou placeholder)
-  const imagemProduto = produto.imagem || 'https://via.placeholder.com/800x600/0D1B4A/D4AF37?text=Produto';
+  const safePostUrl = escapeHtml(postUrl);
+
+  const fallbackImg = 'https://via.placeholder.com/800x600/0D1B4A/D4AF37?text=Produto';
+  const imagemProduto = sanitizeHttpUrl(produto.imagem, fallbackImg);
+  const safeImagemProduto = escapeHtml(imagemProduto);
+
+  const isoNow = new Date().toISOString();
+  const safeConteudoHtml = String(conteudo || '')
+    .split('\n')
+    .map(p => p.trim())
+    .filter(Boolean)
+    .map(p => `<p>${escapeHtml(p)}</p>`)
+    .join('');
+
+  const breadcrumbSchema = safeJsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://achadocerto.vip' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://achadocerto.vip/blog.html' },
+      { '@type': 'ListItem', position: 3, name: produtoTituloRaw, item: postUrl }
+    ]
+  });
+
+  const articleSchema = safeJsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: String(titulo || produtoTituloRaw),
+    image: imagemProduto,
+    author: { '@type': 'Organization', name: 'AchadoCerto.VIP' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'AchadoCerto.VIP',
+      logo: { '@type': 'ImageObject', url: 'https://achadocerto.vip/images/favicon.svg' }
+    },
+    datePublished: isoNow,
+    dateModified: isoNow
+  });
+
+  const productSchema = safeJsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: produtoTituloRaw,
+    image: imagemProduto,
+    description: String(titulo || produtoTituloRaw),
+    brand: { '@type': 'Brand', name: String(produto.vendedor || 'Mercado Livre') },
+    offers: {
+      '@type': 'Offer',
+      url: linkVenda,
+      availability: 'https://schema.org/InStock'
+    }
+  });
 
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${titulo} | AchadoCerto.VIP</title>
-    <meta name="description" content="${produto.titulo} - ${titulo}. Confira análise completa, preço e onde comprar com o melhor desconto.">
-    <meta name="keywords" content="${produto.titulo.toLowerCase()}, achados, ofertas, mercado livre, desconto">
+    <title>${safeTitulo} | AchadoCerto.VIP</title>
+    <meta name="description" content="${safeProdutoTitulo} - ${safeTitulo}. Confira análise completa, recursos e onde encontrar.">
+    <meta name="keywords" content="${escapeHtml(produtoTituloRaw.toLowerCase())}, achados, recomendações, mercado livre">
     <meta name="author" content="AchadoCerto.VIP">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="language" content="Portuguese">
@@ -1396,104 +1528,45 @@ function gerarHTMLPost(titulo, conteudo, produto, url) {
     </script>
     
     <!-- Canonical URL -->
-    <link rel="canonical" href="${postUrl}">
+    <link rel="canonical" href="${safePostUrl}">
     
     <!-- Open Graph (Compartilhamento em Redes Sociais) -->
-    <meta property="og:title" content="${titulo}" />
-    <meta property="og:description" content="${produto.titulo} - Confira análise completa, preço e onde comprar." />
-    <meta property="og:image" content="${imagemProduto}" />
-    <meta property="og:image:secure_url" content="${imagemProduto}" />
+    <meta property="og:title" content="${safeTitulo}" />
+    <meta property="og:description" content="${safeProdutoTitulo} - Confira análise completa, recursos e especificações." />
+    <meta property="og:image" content="${safeImagemProduto}" />
+    <meta property="og:image:secure_url" content="${safeImagemProduto}" />
     <meta property="og:image:width" content="800" />
     <meta property="og:image:height" content="600" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:alt" content="${produto.titulo}" />
-    <meta property="og:url" content="${postUrl}" />
+    <meta property="og:image:alt" content="${safeProdutoTitulo}" />
+    <meta property="og:url" content="${safePostUrl}" />
     <meta property="og:type" content="article" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="AchadoCerto.VIP" />
     <meta property="article:author" content="AchadoCerto.VIP" />
-    <meta property="article:published_time" content="${new Date().toISOString()}" />
-    <meta property="article:section" content="${produto.categoria || 'Ofertas'}" />
+    <meta property="article:published_time" content="${isoNow}" />
+    <meta property="article:section" content="${safeCategoria}" />
     
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${titulo}">
-    <meta name="twitter:description" content="${produto.titulo} - Análise completa e melhor preço">
-    <meta name="twitter:image" content="${imagemProduto}">
+    <meta name="twitter:title" content="${safeTitulo}">
+    <meta name="twitter:description" content="${safeProdutoTitulo} - Análise completa e recomendações">
+    <meta name="twitter:image" content="${safeImagemProduto}">
     <meta name="twitter:site" content="@AchadoCertoVIP">
 
     <!-- Breadcrumb Schema -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Home",
-                "item": "https://achadocerto.vip"
-            },
-            {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "Blog",
-                "item": "https://achadocerto.vip/blog.html"
-            },
-            {
-                "@type": "ListItem",
-                "position": 3,
-                "name": "${produto.titulo}",
-                "item": "${postUrl}"
-            }
-        ]
-    }
+    ${breadcrumbSchema}
     </script>
 
     <!-- Article Schema -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Article",
-        "headline": "${titulo}",
-        "image": "${imagemProduto}",
-        "author": {
-            "@type": "Organization",
-            "name": "AchadoCerto.VIP"
-        },
-        "publisher": {
-            "@type": "Organization",
-            "name": "AchadoCerto.VIP",
-            "logo": {
-                "@type": "ImageObject",
-                "url": "https://achadocerto.vip/images/favicon.svg"
-            }
-        },
-        "datePublished": "${new Date().toISOString()}",
-        "dateModified": "${new Date().toISOString()}"
-    }
+    ${articleSchema}
     </script>
 
     <!-- Product Schema -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        "name": "${produto.titulo}",
-        "image": "${imagemProduto}",
-        "description": "${titulo}",
-        "brand": {
-            "@type": "Brand",
-            "name": "${produto.vendedor || 'Mercado Livre'}"
-        },
-        "offers": {
-            "@type": "Offer",
-            "url": "${linkVenda}",
-            "priceCurrency": "BRL",
-            "price": "${produto.preco.toFixed(2)}",
-            "availability": "https://schema.org/InStock"
-        }
-    }
+    ${productSchema}
     </script>
 
 </head>
@@ -1513,20 +1586,20 @@ function gerarHTMLPost(titulo, conteudo, produto, url) {
         <a href="../index.html" class="voltar"><i class="fas fa-arrow-left"></i> Voltar para o início</a>
 
         <header class="materia-header">
-            <h1>${titulo}</h1>
+            <h1>${safeTitulo}</h1>
             <p style="color: #B0B0B0;">Por Equipe AchadoCerto.VIP | ${new Date().toLocaleDateString('pt-BR')}</p>
         </header>
 
-        <img src="${imagemProduto}" alt="${produto.titulo}" class="materia-img-principal" onerror="this.src='https://via.placeholder.com/800x600/0D1B4A/D4AF37?text=Produto'">
+        <img src="${safeImagemProduto}" alt="${safeProdutoTitulo}" class="materia-img-principal" onerror="this.src='https://via.placeholder.com/800x600/0D1B4A/D4AF37?text=Produto'">
 
         <div class="conteudo-texto">
-            ${conteudo.split('\n').map(p => p.trim() ? `<p>${p}</p>` : '').join('')}
+            ${safeConteudoHtml}
 
             <div class="box-oferta-premium">
-                <h3>🎁 Aproveitar Oferta</h3>
-                <p style="color: #E0E0E0; margin-bottom: 25px;">Preço: <strong>R$ ${produto.preco.toFixed(2)}</strong></p>
-                <a href="${linkVenda}" target="_blank" class="botao-oferta-vip">
-                    <i class="fas fa-shopping-cart"></i> APROVEITAR OFERTA NO MERCADO LIVRE
+                <h3>🎁 Conferir Produto</h3>
+                <p style="color: #E0E0E0; margin-bottom: 25px;">Veja especificações e disponibilidade diretamente na loja oficial.</p>
+                <a href="${safeLinkVenda}" target="_blank" rel="noopener noreferrer" class="botao-oferta-vip">
+                    <i class="fas fa-shopping-cart"></i> VER PRODUTO NO ${safeVendedor.toUpperCase()}
                 </a>
                 <p style="font-size:13px; margin-top:20px; opacity:0.9; color: #2ecc71; font-weight: 800;">
                     <i class="fas fa-shield-alt"></i> COMPRA GARANTIDA | LOJA OFICIAL | ESTOQUE FULL
@@ -1586,21 +1659,20 @@ function gerarHTMLPost(titulo, conteudo, produto, url) {
 // ============ TRATAMENTO DE ERROS ============
 
 app.use((err, req, res, next) => {
-  console.error('Erro não tratado:', err);
+  logSafeError('Erro não tratado:', err);
   res.status(500).json({
-    erro: 'Erro interno do servidor',
-    mensagem: err.message
+    erro: 'Erro interno do servidor'
   });
 });
 
 // ============ INICIAR SERVIDOR (LOCAL APENAS) ============
 
 // No Vercel, o runtime cria o listener automaticamente. Evita erro de porta ocupada.
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && require.main === module) {
   app.listen(PORT, () => {
-    const apiKeyDisplay = process.env.RAPIDAPI_KEY 
-      ? process.env.RAPIDAPI_KEY.substring(0, 10) + '...' 
-      : 'Não configurado';
+    const apiKeyDisplay = process.env.RAPIDAPI_KEY
+      ? 'Configurada'
+      : 'Não configurada';
     const hostDisplay = process.env.RAPIDAPI_HOST || 'Não configurado';
     
     console.log(`
@@ -1632,8 +1704,14 @@ if (!process.env.VERCEL) {
   3. Veja stats em GET /api/afiliados/stats
     `);
   });
-} else {
+} else if (process.env.VERCEL) {
   console.log('➡️ Rodando em ambiente Vercel (serverless) - listener automático');
 }
+
+app.gerarHTMLPost = gerarHTMLPost;
+app.gerarConteudoPost = gerarConteudoPost;
+app.gerarConteudoPostFallback = gerarConteudoPostFallback;
+app.affiliatesRateLimiter = affiliatesRateLimiter;
+app.adminAuthGuard = adminAuthGuard;
 
 module.exports = app;
