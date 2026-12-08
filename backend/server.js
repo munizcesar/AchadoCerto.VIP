@@ -20,6 +20,15 @@ const {
   createRateLimiter,
   createAuthFailureGuard
 } = require('./rate-limit');
+const urlGuard = require('./url-guard');
+const {
+  MERCADO_LIVRE_DOMAINS,
+  SUPPORTED_MARKETPLACE_DOMAINS,
+  UrlSecurityError,
+  UrlUpstreamError,
+  isShortenedMercadoLivreUrl,
+  validateUrlSyntax
+} = urlGuard;
 
 const GROQ_TIMEOUT_MS = 15000;
 
@@ -405,53 +414,67 @@ app.post('/api/expandir-link', async (req, res) => {
       });
     }
 
-    console.log('🔗 Expandindo link:', url);
+    const parsed = validateUrlSyntax(url, {
+      allowedDomains: MERCADO_LIVRE_DOMAINS
+    });
 
-    // Se não for link encurtado, retornar direto
-    if (!url.includes('mercadolivre.com/sec/')) {
+    // Se não for link encurtado, retornar direto já normalizado
+    if (!isShortenedMercadoLivreUrl(parsed)) {
       return res.json({
-        url: url,
+        url: parsed.href,
         expandido: false,
         razao: 'Não é link encurtado'
       });
     }
 
-    try {
-      // Tentar expandir seguindo redirects
-      let response;
-      try {
-        response = await fetch(url, {
-          method: 'HEAD',
-          redirect: 'follow',
-          timeout: 5000
-        });
-      } catch (headError) {
-        // Se HEAD falhar, tentar GET
-        response = await fetch(url, {
-          method: 'GET',
-          redirect: 'follow',
-          timeout: 5000
-        });
-      }
+    const result = await urlGuard.safeExpandUrl(parsed.href, {
+      allowedDomains: MERCADO_LIVRE_DOMAINS,
+      maxRedirects: 3,
+      timeoutMs: 5000,
+      maxResponseBytes: 64 * 1024
+    });
 
-      const urlExpandida = response.url;
-      console.log('✅ Link expandido:', urlExpandida);
-      
-      res.json({
-        url: urlExpandida,
-        expandido: true,
-        original: url
-      });
-    } catch (error) {
-      console.log('⚠️ Erro ao expandir:', error.message);
-      res.json({
-        url: url,
-        expandido: false,
-        erro: error.message
+    if (result.statusCode >= 400) {
+      return res.status(502).json({
+        erro: 'Não foi possível expandir o link no servidor de destino.',
+        codigo: 'UPSTREAM_HTTP_ERROR',
+        statusUpstream: result.statusCode,
+        expandido: false
       });
     }
 
+    if (!result.expanded) {
+      return res.json({
+        url: result.finalUrl,
+        expandido: false,
+        original: parsed.href,
+        razao: 'Link não redirecionou'
+      });
+    }
+
+    console.log('✅ Link expandido com segurança');
+
+    return res.json({
+      url: result.finalUrl,
+      expandido: true,
+      original: parsed.href
+    });
+
   } catch (error) {
+    if (error instanceof UrlSecurityError) {
+      return res.status(error.statusCode || 400).json({
+        erro: error.message,
+        codigo: error.code,
+        expandido: false
+      });
+    }
+    if (error instanceof UrlUpstreamError) {
+      return res.status(error.statusCode || 502).json({
+        erro: error.message,
+        codigo: error.code,
+        expandido: false
+      });
+    }
     console.error('❌ Erro no endpoint expandir-link:', error);
     res.status(500).json({
       erro: error.message,
@@ -471,10 +494,14 @@ app.post('/api/produto', async (req, res) => {
       });
     }
 
+    const parsed = validateUrlSyntax(url, {
+      allowedDomains: MERCADO_LIVRE_DOMAINS
+    });
+
     console.log('📥 Requisição: GET /api/produto');
     
     try {
-      const dados = await mlAPI.buscarProduto(url);
+      const dados = await mlAPI.buscarProduto(parsed.href);
       const produto = mlAPI.formatarProduto(dados);
 
       res.json({
@@ -483,11 +510,15 @@ app.post('/api/produto', async (req, res) => {
         dadosBrutos: dados
       });
     } catch (apiError) {
+      if (apiError instanceof UrlSecurityError || apiError instanceof UrlUpstreamError) {
+        throw apiError;
+      }
+
       // Se API RapidAPI falhar, retornar dados mock/fallback
       console.warn('⚠️ API RapidAPI indisponível, usando fallback');
       
-      // Gerar dados mock realistas baseado na URL
-      const mockProduto = gerarProdutoMock(url);
+      // Gerar dados mock realistas baseado na URL validada
+      const mockProduto = gerarProdutoMock(parsed.href);
       
       res.json({
         sucesso: true,
@@ -498,6 +529,20 @@ app.post('/api/produto', async (req, res) => {
     }
 
   } catch (error) {
+    if (error instanceof UrlSecurityError) {
+      return res.status(error.statusCode || 400).json({
+        erro: error.message,
+        codigo: error.code,
+        sucesso: false
+      });
+    }
+    if (error instanceof UrlUpstreamError) {
+      return res.status(error.statusCode || 502).json({
+        erro: error.message,
+        codigo: error.code,
+        sucesso: false
+      });
+    }
     console.error('❌ Erro:', error);
     res.status(500).json({
       erro: error.message,
@@ -751,7 +796,11 @@ app.post('/api/avaliacoes', async (req, res) => {
       });
     }
 
-    const avaliacoes = await mlAPI.buscarAvaliacoes(url);
+    const parsed = validateUrlSyntax(url, {
+      allowedDomains: MERCADO_LIVRE_DOMAINS
+    });
+
+    const avaliacoes = await mlAPI.buscarAvaliacoes(parsed.href);
 
     res.json({
       sucesso: true,
@@ -759,6 +808,20 @@ app.post('/api/avaliacoes', async (req, res) => {
     });
 
   } catch (error) {
+    if (error instanceof UrlSecurityError) {
+      return res.status(error.statusCode || 400).json({
+        erro: error.message,
+        codigo: error.code,
+        sucesso: false
+      });
+    }
+    if (error instanceof UrlUpstreamError) {
+      return res.status(error.statusCode || 502).json({
+        erro: error.message,
+        codigo: error.code,
+        sucesso: false
+      });
+    }
     res.status(500).json({
       erro: error.message,
       sucesso: false
@@ -799,21 +862,28 @@ app.post('/api/comparativo', async (req, res) => {
       });
     }
 
-    console.log(`📊 Criando comparativo com ${urls.length} produtos...`);
+    const urlsValidadas = urls.map((itemUrl) =>
+      validateUrlSyntax(itemUrl, { allowedDomains: MERCADO_LIVRE_DOMAINS }).href
+    );
+
+    console.log(`📊 Criando comparativo com ${urlsValidadas.length} produtos...`);
 
     const comparativo = new Comparativo();
     const produtos = [];
 
     // Buscar todos os produtos em paralelo
-    const promises = urls.map(url => 
-      mlAPI.buscarProduto(url)
+    const promises = urlsValidadas.map(itemUrl =>
+      mlAPI.buscarProduto(itemUrl)
         .then(dados => {
           const produto = mlAPI.formatarProduto(dados);
           produtos.push(produto);
           return produto;
         })
         .catch(err => {
-          console.error(`Erro ao buscar ${url}:`, err);
+          if (err instanceof UrlSecurityError || err instanceof UrlUpstreamError) {
+            throw err;
+          }
+          console.error(`Erro ao buscar ${itemUrl}:`, err);
           return null;
         })
     );
@@ -835,6 +905,20 @@ app.post('/api/comparativo', async (req, res) => {
     });
 
   } catch (error) {
+    if (error instanceof UrlSecurityError) {
+      return res.status(error.statusCode || 400).json({
+        erro: error.message,
+        codigo: error.code,
+        sucesso: false
+      });
+    }
+    if (error instanceof UrlUpstreamError) {
+      return res.status(error.statusCode || 502).json({
+        erro: error.message,
+        codigo: error.code,
+        sucesso: false
+      });
+    }
     res.status(500).json({
       erro: error.message,
       sucesso: false
@@ -853,7 +937,11 @@ app.post('/api/gerar-post', adminAuthGuard, async (req, res) => {
       });
     }
 
-    const dados = await mlAPI.buscarProduto(url);
+    const parsed = validateUrlSyntax(url, {
+      allowedDomains: MERCADO_LIVRE_DOMAINS
+    });
+
+    const dados = await mlAPI.buscarProduto(parsed.href);
     const produto = mlAPI.formatarProduto(dados);
 
     // Template HTML para post
@@ -912,6 +1000,20 @@ app.post('/api/gerar-post', adminAuthGuard, async (req, res) => {
     });
 
   } catch (error) {
+    if (error instanceof UrlSecurityError) {
+      return res.status(error.statusCode || 400).json({
+        erro: error.message,
+        codigo: error.code,
+        sucesso: false
+      });
+    }
+    if (error instanceof UrlUpstreamError) {
+      return res.status(error.statusCode || 502).json({
+        erro: error.message,
+        codigo: error.code,
+        sucesso: false
+      });
+    }
     res.status(500).json({
       erro: error.message,
       sucesso: false
@@ -1090,11 +1192,21 @@ app.post('/api/afiliado/adicionar', adminAuthGuard, (req, res) => {
       });
     }
 
+    const parsedAffiliateUrl = validateUrlSyntax(afiliado_url, {
+      allowedDomains: SUPPORTED_MARKETPLACE_DOMAINS
+    });
+    let normalizedMlUrl = '';
+    if (typeof ml_url === 'string' && ml_url.trim()) {
+      normalizedMlUrl = validateUrlSyntax(ml_url, {
+        allowedDomains: MERCADO_LIVRE_DOMAINS
+      }).href;
+    }
+
     affiliatesData.produtos[produtoId] = {
       titulo: titulo || 'Produto',
       categoria: categoria || 'geral',
-      ml_url: ml_url || '',
-      afiliado_url,
+      ml_url: normalizedMlUrl,
+      afiliado_url: parsedAffiliateUrl.href,
       ativo: true,
       cliques: 0,
       criado_em: new Date().toISOString()
@@ -1109,6 +1221,13 @@ app.post('/api/afiliado/adicionar', adminAuthGuard, (req, res) => {
     });
 
   } catch (error) {
+    if (error instanceof UrlSecurityError) {
+      return res.status(error.statusCode || 400).json({
+        sucesso: false,
+        erro: error.message,
+        codigo: error.code
+      });
+    }
     console.error('Erro ao adicionar afiliado:', error);
     res.status(500).json({
       sucesso: false,
@@ -1145,10 +1264,13 @@ app.post('/api/atualizar-afiliados', adminAuthGuard, (req, res) => {
       ['mercadolivre', 'amazon', 'magalu'].forEach(afiliado => {
         const url = dados[produtoId][afiliado];
         if (url) {
+          const parsedAffiliate = validateUrlSyntax(url, {
+            allowedDomains: SUPPORTED_MARKETPLACE_DOMAINS
+          });
           affiliatesData.produtos[produtoId].afiliados[afiliado] = {
             ativo: true,
-            url: url,
-            codigo: url // Usar a URL como código (já tem o tracking)
+            url: parsedAffiliate.href,
+            codigo: parsedAffiliate.href // Usar a URL como código (já tem o tracking)
           };
         }
       });
@@ -1164,6 +1286,13 @@ app.post('/api/atualizar-afiliados', adminAuthGuard, (req, res) => {
     });
 
   } catch (error) {
+    if (error instanceof UrlSecurityError) {
+      return res.status(error.statusCode || 400).json({
+        sucesso: false,
+        erro: error.message,
+        codigo: error.code
+      });
+    }
     console.error('Erro ao atualizar afiliados:', error);
     res.status(500).json({
       sucesso: false,
@@ -1186,18 +1315,25 @@ app.post('/api/gerar-post-ia', adminAuthGuard, async (req, res) => {
       });
     }
 
-    console.log('🤖 Gerando post com IA para:', url);
+    const parsed = validateUrlSyntax(url, {
+      allowedDomains: MERCADO_LIVRE_DOMAINS
+    });
+
+    console.log('🤖 Gerando post com IA para URL validada');
 
     let produtoFormatado;
     
     // Tentar buscar dados da API
     try {
-      const produto = await mlAPI.buscarProduto(url);
+      const produto = await mlAPI.buscarProduto(parsed.href);
       produtoFormatado = mlAPI.formatarProduto(produto);
     } catch (apiError) {
+      if (apiError instanceof UrlSecurityError || apiError instanceof UrlUpstreamError) {
+        throw apiError;
+      }
       console.warn('⚠️ API indisponível, usando dados de fallback');
-      // Se API falhar, gerar dados simulados a partir da URL
-      produtoFormatado = gerarFallbackProduto(url);
+      // Se API falhar, gerar dados simulados a partir da URL validada
+      produtoFormatado = gerarFallbackProduto(parsed.href);
     }
 
     // Gerar conteúdo com IA (Groq ou fallback)
@@ -1206,7 +1342,7 @@ app.post('/api/gerar-post-ia', adminAuthGuard, async (req, res) => {
     const conteudo = await gerarConteudoPost(produtoFormatado);
 
     // Gerar HTML do post
-    const html = gerarHTMLPost(titulo, conteudo, produtoFormatado, url);
+    const html = gerarHTMLPost(titulo, conteudo, produtoFormatado, parsed.href);
 
     res.json({
       sucesso: true,
@@ -1222,6 +1358,20 @@ app.post('/api/gerar-post-ia', adminAuthGuard, async (req, res) => {
     });
 
   } catch (error) {
+    if (error instanceof UrlSecurityError) {
+      return res.status(error.statusCode || 400).json({
+        sucesso: false,
+        erro: error.message,
+        codigo: error.code
+      });
+    }
+    if (error instanceof UrlUpstreamError) {
+      return res.status(error.statusCode || 502).json({
+        sucesso: false,
+        erro: error.message,
+        codigo: error.code
+      });
+    }
     console.error('❌ Erro ao gerar post:', error);
     res.status(500).json({
       sucesso: false,
