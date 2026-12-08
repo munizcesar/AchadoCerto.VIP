@@ -104,10 +104,13 @@ async function testarGerarPost() {
 
   try {
     console.log('📝 Gerando template de post...');
+    const adminToken = (process.env.ADMIN_API_TOKEN || '').trim();
     const response = await axios.post(`${API_URL}/api/gerar-post`, {
       url: url,
       titulo: 'Motorola Moto E14 - Achado Especial',
       categoria: 'tech'
+    }, {
+      headers: adminToken ? { 'X-Admin-Token': adminToken } : {}
     });
 
     if (response.data.sucesso) {

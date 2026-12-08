@@ -337,13 +337,23 @@
                     });
                 });
 
+                let token = sessionStorage.getItem('achadocerto_admin_token') || '';
+                if (!token) {
+                    token = (window.prompt('Informe o ADMIN_API_TOKEN para salvar alterações:') || '').trim();
+                    if (token) sessionStorage.setItem('achadocerto_admin_token', token);
+                }
+
                 const response = await fetch('/api/atualizar-afiliados', {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        ...(token ? { 'X-Admin-Token': token } : {})
                     },
                     body: JSON.stringify(dados)
                 });
+                if (response.status === 401) {
+                    sessionStorage.removeItem('achadocerto_admin_token');
+                }
 
                 const resultado = await response.json();
 
