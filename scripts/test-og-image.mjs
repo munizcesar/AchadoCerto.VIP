@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { onRequestGet, escapeXml, validateSafeImageUrl, CSP_HEADER } from '../functions/og-image/[slug].js';
+import { onRequestGet, onRequest, escapeXml, validateSafeImageUrl, CSP_HEADER } from '../functions/og-image/[slug].js';
 import { onRequest as ogMiddleware } from '../functions/og-image/_middleware.js';
 
 const ALLOWED_SVG_TAGS = new Set([
@@ -343,8 +343,76 @@ async function runTests() {
     assertValidOgSvg(await mwBadRes.text(), { expectImage: false });
     testOk('5. Middleware preserves security headers, CORS, and no-store cache policy');
 
+    // 6. Truncamento (>160 title / >32 cat -> no-store), Unicode boundary, 405, URL inválida e middleware sobre 400
+    {
+      const longTitleUrl = new URL('https://achadocerto.vip/og-image/trunc-title');
+      longTitleUrl.searchParams.set('title', 'A'.repeat(161));
+      const resLongTitleTrunc = await onRequestGet({
+        params: { slug: 'trunc-title' },
+        request: new Request(longTitleUrl.toString()),
+      });
+      assert.equal(resLongTitleTrunc.status, 200);
+      assertSecurityHeaders(resLongTitleTrunc, { expectedCacheControl: 'no-store, max-age=0' });
+      assertValidOgSvg(await resLongTitleTrunc.text(), { expectImage: false });
+
+      const longCatUrl = new URL('https://achadocerto.vip/og-image/trunc-cat');
+      longCatUrl.searchParams.set('cat', 'B'.repeat(33));
+      const resLongCatTrunc = await onRequestGet({
+        params: { slug: 'trunc-cat' },
+        request: new Request(longCatUrl.toString()),
+      });
+      assert.equal(resLongCatTrunc.status, 200);
+      assertSecurityHeaders(resLongCatTrunc, { expectedCacheControl: 'no-store, max-age=0' });
+      assertValidOgSvg(await resLongCatTrunc.text(), { expectImage: false });
+
+      // Emoji exatamente na fronteira de 38 code points não gera surrogate isolado
+      const unicodeTitle = `${'A'.repeat(37)}🔥ProdutoTeste`;
+      const unicodeUrl = new URL('https://achadocerto.vip/og-image/unicode-safe');
+      unicodeUrl.searchParams.set('title', unicodeTitle);
+      const resUnicode = await onRequestGet({
+        params: { slug: 'unicode-safe' },
+        request: new Request(unicodeUrl.toString()),
+      });
+      assert.equal(resUnicode.status, 200);
+      const unicodeSvg = await resUnicode.text();
+      assertValidOgSvg(unicodeSvg, { expectImage: false });
+      assert.equal(/[\uD800-\uDFFF]/.test(unicodeSvg.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '')), false, 'Não pode haver surrogate UTF-16 isolado no SVG');
+
+      // Métodos != GET retornam 405 com Allow: GET e no-store
+      for (const method of ['POST', 'PUT', 'DELETE']) {
+        const resMethod = await onRequest({
+          params: { slug: 'method-test' },
+          request: new Request('https://achadocerto.vip/og-image/method-test', { method }),
+        });
+        assert.equal(resMethod.status, 405);
+        assert.equal(resMethod.headers.get('allow'), 'GET');
+        assertSecurityHeaders(resMethod, { expectedCacheControl: 'no-store, max-age=0' });
+      }
+
+      // URL malformada retorna 400 com cabeçalhos de segurança e no-store
+      const resBadUrl = await onRequestGet({
+        params: { slug: 'bad-url' },
+        request: { method: 'GET', url: 'not-a-valid-url' },
+      });
+      assert.equal(resBadUrl.status, 400);
+      assertSecurityHeaders(resBadUrl, { expectedCacheControl: 'no-store, max-age=0' });
+
+      // Middleware aplicado a uma resposta 400 (slug inválido)
+      const mw400Res = await ogMiddleware({
+        next: () => onRequestGet({
+          params: { slug: '../invalid' },
+          request: new Request('https://achadocerto.vip/og-image/invalid'),
+        }),
+      });
+      assert.equal(mw400Res.status, 400);
+      assert.equal(mw400Res.headers.get('access-control-allow-origin'), '*');
+      assertSecurityHeaders(mw400Res, { expectedCacheControl: 'no-store, max-age=0' });
+
+      testOk('6. Truncation no-store, Unicode code-point slicing, 405, invalid URL, and 400 middleware enforced');
+    }
+
     assert.equal(externalFetchCalls, 0, `Expected 0 external fetch calls, got ${externalFetchCalls}`);
-    console.log(`\nALL PASSED: ${passed}/5 groups | externalFetchCalls=${externalFetchCalls}`);
+    console.log(`\nALL PASSED: ${passed}/6 groups | externalFetchCalls=${externalFetchCalls}`);
   } finally {
     globalThis.fetch = originalFetch;
   }

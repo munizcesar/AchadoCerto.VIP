@@ -159,7 +159,11 @@ export function validateSafeImageUrl(rawImg) {
   return { valid: false, url: '', manipulated: true };
 }
 
-function buildSecurityHeaders(cacheControl) {
+function sliceCodePoints(str, start, end) {
+  return Array.from(String(str)).slice(start, end).join('');
+}
+
+function buildSecurityHeaders(cacheControl, extraHeaders = {}) {
   return {
     'Content-Security-Policy': CSP_HEADER,
     'X-Content-Type-Options': 'nosniff',
@@ -167,11 +171,23 @@ function buildSecurityHeaders(cacheControl) {
     'X-Robots-Tag': 'noindex',
     'Referrer-Policy': 'no-referrer',
     'Cache-Control': cacheControl,
+    ...extraHeaders,
   };
 }
 
 export async function onRequestGet(context) {
   const { params, request } = context;
+  const method = request?.method || 'GET';
+  if (method !== 'GET') {
+    return new Response('Method Not Allowed', {
+      status: 405,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        ...buildSecurityHeaders('no-store, max-age=0', { Allow: 'GET' }),
+      },
+    });
+  }
+
   const slug = typeof params?.slug === 'string' ? params.slug : '';
 
   if (!SLUG_RE.test(slug)) {
@@ -184,7 +200,18 @@ export async function onRequestGet(context) {
     });
   }
 
-  const url = new URL(request.url);
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return new Response('Requisição inválida.', {
+      status: 400,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        ...buildSecurityHeaders('no-store, max-age=0'),
+      },
+    });
+  }
 
   const rawTitle = url.searchParams.get('title');
   const titleSanitized = sanitizeTextParam(
@@ -201,10 +228,11 @@ export async function onRequestGet(context) {
 
   const manipulated = titleSanitized.manipulated || catSanitized.manipulated || imgCheck.manipulated;
 
-  // Trunca título para caber no card
-  const titleDisplay = title.length > 72 ? title.slice(0, 69) + '...' : title;
-  const titleLine1 = titleDisplay.slice(0, 38);
-  const titleLine2 = titleDisplay.length > 38 ? titleDisplay.slice(38, 76) : '';
+  // Trunca título por code points para caber no card sem dividir pares substitutos UTF-16
+  const titleChars = Array.from(title);
+  const titleDisplay = titleChars.length > 72 ? `${titleChars.slice(0, 69).join('')}...` : title;
+  const titleLine1 = sliceCodePoints(titleDisplay, 0, 38);
+  const titleLine2 = Array.from(titleDisplay).length > 38 ? sliceCodePoints(titleDisplay, 38, 76) : '';
 
   // Cor de fundo por categoria (lookup seguro sem acesso ao prototype)
   const catKey = category.toLowerCase();
@@ -305,4 +333,8 @@ export async function onRequestGet(context) {
       ...buildSecurityHeaders(cacheControl),
     },
   });
+}
+
+export async function onRequest(context) {
+  return onRequestGet(context);
 }
