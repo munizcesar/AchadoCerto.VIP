@@ -158,6 +158,82 @@ function checkUrlHttp(url, timeoutMs = 8000) {
   });
 }
 
+const SHOPEE_ALLOWED_HOSTS = new Set([
+  'shopee.com.br',
+  'www.shopee.com.br',
+  'shope.ee',
+  's.shopee.com.br',
+]);
+
+/**
+ * Verifica se a URL pertence aos domínios oficiais da Shopee BR.
+ * Rejeita credenciais embutidas, portas não padrão e protocolos diferentes de HTTPS.
+ */
+export function isShopeeAffiliateUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  try {
+    const parsed = new URL(url.trim());
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.username || parsed.password || parsed.port) return false;
+    return SHOPEE_ALLOWED_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Valida estrutura de link de afiliado Shopee (sem flexibilizar regras Amazon).
+ */
+export function validateShopeeAffiliateUrl(url) {
+  if (!url || typeof url !== 'string') {
+    return { valid: false, error: 'URL Shopee vazia ou inválida' };
+  }
+  try {
+    const parsed = new URL(url.trim());
+    const hostname = parsed.hostname.toLowerCase();
+    if (parsed.protocol !== 'https:') {
+      return { valid: false, error: `Protocolo inválido para link Shopee: ${parsed.protocol}` };
+    }
+    if (parsed.username || parsed.password) {
+      return { valid: false, error: 'Credenciais embutidas não permitidas na URL Shopee' };
+    }
+    if (parsed.port) {
+      return { valid: false, error: `Porta não padrão não permitida na URL Shopee: ${parsed.port}` };
+    }
+    if (hostname.includes('amazon')) {
+      return { valid: false, error: `Link Amazon rejeitado para produto de origem Shopee: ${hostname}` };
+    }
+    if (!SHOPEE_ALLOWED_HOSTS.has(hostname)) {
+      return { valid: false, error: `Domínio não autorizado para Shopee BR: ${hostname}` };
+    }
+    return { valid: true, error: null, hostname };
+  } catch (err) {
+    return { valid: false, error: `URL Shopee inválida: ${err.message}` };
+  }
+}
+
+/**
+ * Valida link de afiliado de acordo com a origem (marketplace) do produto.
+ * Impede mistura entre links Shopee e Amazon.
+ */
+export function validateMarketplaceAffiliateUrl(url, { marketplace = 'amazon', expectedTag = null } = {}) {
+  const origin = String(marketplace || '').toLowerCase();
+
+  if (origin === 'amazon' || origin === 'amazon_br') {
+    if (isShopeeAffiliateUrl(url)) {
+      return { valid: false, error: 'Link Shopee rejeitado para produto de origem Amazon' };
+    }
+    const tagToUse = expectedTag || validateAffiliateConfig().tag || '';
+    return validateUrlStructure(url, tagToUse);
+  }
+
+  if (origin === 'shopee') {
+    return validateShopeeAffiliateUrl(url);
+  }
+
+  return { valid: false, error: `Marketplace não suportado na validação: "${marketplace}"` };
+}
+
 /**
  * VALIDAÇÃO FORTE — verifica domínio, ASIN, tag.
  */
@@ -204,22 +280,64 @@ export async function validateAffiliateUrlHttp(affiliateUrl) {
  *   allSameAsin: boolean
  * }}
  */
-export function validateAllCtas(markdown, expectedUrl, expectedTag) {
+export function validateAllCtas(markdown, expectedUrl, expectedTag, options = {}) {
   const errors = [];
   const warnings = [];
   const ctas = [];
+  const marketplace = String(options?.marketplace || 'amazon').toLowerCase();
 
   if (!markdown) {
     return { pass: false, errors: ['Markdown vazio'], warnings: [], ctas: [], allSameAsin: false };
   }
 
   const links = extractAllLinks(markdown);
-  const expectedAsin = extractAsin(expectedUrl);
 
   if (links.length === 0) {
     errors.push('Nenhum link encontrado no markdown — CTA ausente');
     return { pass: false, errors, warnings, ctas, allSameAsin: false };
   }
+
+  if (marketplace === 'shopee') {
+    const amazonContamination = links.filter(l => l.url.toLowerCase().includes('amazon'));
+    if (amazonContamination.length > 0) {
+      errors.push(`Link(s) Amazon incompatíveis encontrados em artigo de origem Shopee`);
+    }
+
+    const shopeeLinks = links.filter(l => isShopeeAffiliateUrl(l.url));
+    if (shopeeLinks.length === 0) {
+      errors.push('Nenhum link Shopee válido encontrado no markdown — CTA de afiliado ausente');
+      return { pass: false, errors, warnings, ctas, allSameAsin: false };
+    }
+
+    for (const link of shopeeLinks) {
+      const struct = validateShopeeAffiliateUrl(link.url);
+      const matchesExpected = !expectedUrl || link.url === expectedUrl;
+      if (!matchesExpected) {
+        errors.push(`CTA Shopee aponta para URL diferente da esperada (${link.url})`);
+      }
+      ctas.push({
+        text: link.text.slice(0, 60),
+        url: link.url,
+        valid: struct.valid && matchesExpected,
+      });
+    }
+
+    return {
+      pass: errors.length === 0,
+      errors,
+      warnings,
+      ctas,
+      allSameAsin: true,
+      summary: `${ctas.length} CTA(s) Shopee encontrados — ${errors.length === 0 ? '✅ TODOS VÁLIDOS' : `❌ ${errors.length} erro(s)`}`,
+    };
+  }
+
+  const shopeeContamination = links.filter(l => isShopeeAffiliateUrl(l.url));
+  if (shopeeContamination.length > 0) {
+    errors.push(`Link(s) Shopee incompatíveis encontrados em artigo de origem Amazon`);
+  }
+
+  const expectedAsin = extractAsin(expectedUrl);
 
   // Filtra links que parecem CTAs (links Amazon)
   const amazonLinks = links.filter(l => l.url.includes('amazon'));
