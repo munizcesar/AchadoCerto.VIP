@@ -20,6 +20,100 @@ const __dirname   = path.dirname(__filename);
 const ROOT        = path.resolve(__dirname, '..', '..', '..');
 
 const VALID_EXTENSIONS = ['.webp', '.jpg', '.jpeg', '.png'];
+const ALLOWED_FM_PREFIX = '/images/posts/';
+
+/**
+ * Verifica assinatura binária real da imagem compatível com sua extensão.
+ */
+export function validateImageBinarySignature(filePath, ext) {
+  let fd;
+  try {
+    const buf = Buffer.alloc(16);
+    fd = fs.openSync(filePath, 'r');
+    const bytesRead = fs.readSync(fd, buf, 0, 16, 0);
+
+    if (ext === '.png') {
+      if (bytesRead < 8) return { valid: false, reason: 'Arquivo PNG truncado (< 8 bytes)' };
+      const pngSig = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+      const ok = pngSig.every((b, idx) => buf[idx] === b);
+      return ok ? { valid: true } : { valid: false, reason: 'Assinatura binária não corresponde a PNG válido' };
+    }
+
+    if (ext === '.jpg' || ext === '.jpeg') {
+      if (bytesRead < 3) return { valid: false, reason: 'Arquivo JPEG truncado (< 3 bytes)' };
+      const ok = buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF;
+      return ok ? { valid: true } : { valid: false, reason: 'Assinatura binária não corresponde a JPEG válido' };
+    }
+
+    if (ext === '.webp') {
+      if (bytesRead < 12) return { valid: false, reason: 'Arquivo WebP truncado (< 12 bytes)' };
+      const isRiff = buf.toString('ascii', 0, 4) === 'RIFF';
+      const isWebp = buf.toString('ascii', 8, 12) === 'WEBP';
+      return (isRiff && isWebp)
+        ? { valid: true }
+        : { valid: false, reason: 'Assinatura binária não corresponde a WebP válido (RIFF/WEBP)' };
+    }
+
+    return { valid: false, reason: `Extensão não suportada para verificação binária: ${ext}` };
+  } catch (err) {
+    return { valid: false, reason: `Erro ao ler assinatura binária da imagem: ${err.message}` };
+  } finally {
+    if (fd !== undefined) {
+      try { fs.closeSync(fd); } catch (_) {}
+    }
+  }
+}
+
+/**
+ * Valida estritamente o caminho da imagem declarada no frontmatter.
+ * Aceita apenas caminhos locais em `/images/posts/<arquivo>.(webp|jpg|jpeg|png)`.
+ */
+export function validateFrontmatterImagePath(rawUrl, rootDir = ROOT) {
+  if (!rawUrl || typeof rawUrl !== 'string') {
+    return { valid: false, reason: 'Caminho de imagem no frontmatter vazio ou inválido' };
+  }
+  if (/[\x00-\x1f\x7f*?<>|]/.test(rawUrl) || rawUrl.trim() !== rawUrl) {
+    return { valid: false, reason: `Caminho malformado no frontmatter: "${rawUrl}"` };
+  }
+  if (/[%?#]/.test(rawUrl)) {
+    return { valid: false, reason: `Caracteres codificados, query ou fragmento (%, ?, #) não permitidos no frontmatter: "${rawUrl}"` };
+  }
+  if (rawUrl.includes('\\')) {
+    return { valid: false, reason: `Barra invertida não permitida no frontmatter: "${rawUrl}"` };
+  }
+  if (rawUrl.startsWith('//')) {
+    return { valid: false, reason: `URL protocol-relative não permitida no frontmatter: "${rawUrl}"` };
+  }
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawUrl)) {
+    return { valid: false, reason: `Protocolo/URL externa não permitida no frontmatter: "${rawUrl}"` };
+  }
+  if (rawUrl.includes('..')) {
+    return { valid: false, reason: `Path traversal (..) não permitido no frontmatter: "${rawUrl}"` };
+  }
+
+  const normalized = path.posix.normalize(rawUrl);
+  if (!normalized.startsWith(ALLOWED_FM_PREFIX)) {
+    return { valid: false, reason: `Caminho fora de ${ALLOWED_FM_PREFIX} no frontmatter: "${rawUrl}"` };
+  }
+
+  const relativePart = normalized.slice(ALLOWED_FM_PREFIX.length);
+  if (!relativePart || relativePart.includes('/')) {
+    return { valid: false, reason: `Caminho no frontmatter deve apontar diretamente para um arquivo em ${ALLOWED_FM_PREFIX}: "${rawUrl}"` };
+  }
+
+  const ext = path.extname(relativePart).toLowerCase();
+  if (!VALID_EXTENSIONS.includes(ext)) {
+    return { valid: false, reason: `Extensão inválida no frontmatter: "${ext}"` };
+  }
+
+  const allowedDir = path.resolve(rootDir, 'public', 'images', 'posts');
+  const resolvedDiskPath = path.resolve(allowedDir, relativePart);
+  if (!resolvedDiskPath.startsWith(`${allowedDir}${path.sep}`)) {
+    return { valid: false, reason: `Caminho no frontmatter escapa do diretório permitido: "${rawUrl}"` };
+  }
+
+  return { valid: true, normalized, diskPath: resolvedDiskPath };
+}
 
 /**
  * Normaliza texto para comparação.
@@ -129,7 +223,7 @@ function validateAltText(productName, altText) {
 /**
  * Valida o arquivo de imagem no disco.
  */
-function validateImageFile(imagePath) {
+function validateImageFile(imagePath, allowedDir = null) {
   const errors = [];
 
   if (!imagePath) {
@@ -140,6 +234,21 @@ function validateImageFile(imagePath) {
   if (!fs.existsSync(imagePath)) {
     errors.push(`Arquivo de imagem não encontrado: ${imagePath}`);
     return { pass: false, errors };
+  }
+
+  const lstat = fs.lstatSync(imagePath);
+  if (lstat.isSymbolicLink()) {
+    errors.push(`Link simbólico não permitido para imagem: ${imagePath}`);
+    return { pass: false, errors };
+  }
+
+  if (allowedDir && fs.existsSync(allowedDir)) {
+    const realAllowedDir = fs.realpathSync(allowedDir);
+    const realTarget = fs.realpathSync(imagePath);
+    if (!realTarget.startsWith(`${realAllowedDir}${path.sep}`)) {
+      errors.push(`Caminho físico real da imagem escapa do diretório permitido: ${imagePath}`);
+      return { pass: false, errors };
+    }
   }
 
   const stat = fs.statSync(imagePath);
@@ -153,9 +262,32 @@ function validateImageFile(imagePath) {
   const ext = path.extname(imagePath).toLowerCase();
   if (!VALID_EXTENSIONS.includes(ext)) {
     errors.push(`Extensão de imagem inválida: ${ext} (válidas: ${VALID_EXTENSIONS.join(', ')})`);
+  } else if (stat.size >= 1024 && stat.size <= 10 * 1024 * 1024) {
+    const sigCheck = validateImageBinarySignature(imagePath, ext);
+    if (!sigCheck.valid) {
+      errors.push(sigCheck.reason);
+    }
   }
 
   return { pass: errors.length === 0, errors };
+}
+
+/**
+ * Extrai imagens declaradas no frontmatter YAML (image, productImage).
+ */
+export function extractFrontmatterImages(markdown) {
+  if (!markdown || typeof markdown !== 'string') return [];
+  const fmMatch = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!fmMatch) return [];
+  const fmBlock = fmMatch[1];
+  const results = [];
+  for (const field of ['image', 'productImage']) {
+    const m = fmBlock.match(new RegExp(`^${field}:\\s*["']?([^"'\\r\\n]+)["']?\\s*$`, 'm'));
+    if (m && m[1]) {
+      results.push({ field, url: m[1].trim() });
+    }
+  }
+  return results;
 }
 
 /**
@@ -167,6 +299,7 @@ function validateImageFile(imagePath) {
  * @param {string} params.slug - Slug do post
  * @param {string} params.imageFile - Nome do arquivo de imagem
  * @param {string} [params.imagePath] - Caminho completo no disco
+ * @param {string} [params.rootDir] - Raiz do projeto para resolver frontmatter
  * @returns {{
  *   passed: boolean,
  *   checks: Array<{ name: string, pass: boolean, detail: string }>,
@@ -174,17 +307,43 @@ function validateImageFile(imagePath) {
  *   score: number
  * }}
  */
-export function validateImages({ markdown, productName, slug, imageFile, imagePath } = {}) {
+export function validateImages({ markdown, productName, slug, imageFile, imagePath, rootDir = ROOT } = {}) {
   const checks = [];
   const allErrors = [];
   let passedChecks = 0;
   let failedChecks = 0;
 
+  const allowedDir = path.resolve(rootDir, 'public', 'images', 'posts');
+  const fmImages = markdown ? extractFrontmatterImages(markdown) : [];
+  const fmValidations = fmImages.map(fm => ({
+    ...fm,
+    validation: validateFrontmatterImagePath(fm.url, rootDir),
+  }));
+
+  let primaryFmDiskPath = null;
+  for (const fmItem of fmValidations) {
+    if (!fmItem.validation.valid) {
+      allErrors.push(`Frontmatter (${fmItem.field}): ${fmItem.validation.reason}`);
+    } else if (!primaryFmDiskPath) {
+      primaryFmDiskPath = fmItem.validation.diskPath;
+    }
+  }
+
+  const imageEntry = fmValidations.find(f => f.field === 'image');
+  const productImageEntry = fmValidations.find(f => f.field === 'productImage');
+  if (imageEntry && productImageEntry && imageEntry.validation.valid && productImageEntry.validation.valid) {
+    if (imageEntry.validation.normalized !== productImageEntry.validation.normalized) {
+      allErrors.push(`Inconsistência no frontmatter: "productImage" (${productImageEntry.url}) difere de "image" (${imageEntry.url})`);
+    }
+  }
+
+  const resolvedImagePath = imagePath || primaryFmDiskPath;
+
   // 1. Arquivo de imagem no disco
-  if (imagePath) {
-    const fileCheck = validateImageFile(imagePath);
+  if (resolvedImagePath) {
+    const fileCheck = validateImageFile(resolvedImagePath, allowedDir);
     for (const e of fileCheck.errors) allErrors.push(e);
-    checks.push({ name: 'imagem_arquivo', pass: fileCheck.pass, detail: fileCheck.pass ? `✅ Imagem válida: ${imagePath}` : `❌ ${fileCheck.errors[0]}` });
+    checks.push({ name: 'imagem_arquivo', pass: fileCheck.pass, detail: fileCheck.pass ? `✅ Imagem válida: ${resolvedImagePath}` : `❌ ${fileCheck.errors[0]}` });
     if (fileCheck.pass) passedChecks++; else failedChecks++;
   }
 
@@ -196,14 +355,43 @@ export function validateImages({ markdown, productName, slug, imageFile, imagePa
     if (nameCheck.pass) passedChecks++; else failedChecks++;
   }
 
-  // 3. Imagens no markdown
+  // 3. Imagens no frontmatter ou markdown
   if (markdown) {
     const images = extractImages(markdown);
-    
+
     if (images.length === 0) {
-      checks.push({ name: 'imagens_markdown', pass: false, detail: '❌ Nenhuma imagem no markdown' });
-      allErrors.push('Nenhuma imagem encontrada no markdown');
-      failedChecks++;
+      if (fmValidations.length > 0) {
+        const primaryFm = fmValidations[0];
+        const allFmPathsValid = fmValidations.every(f => f.validation.valid);
+        const expectedName = imageFile ? path.basename(imageFile) : (slug ? `${slug}` : '');
+        const fmBasename = path.basename(primaryFm.url);
+        const fmCoherent = !expectedName || fmBasename.includes(slug || '') || fmBasename === expectedName;
+        const fmDiskPath = primaryFm.validation.valid ? primaryFm.validation.diskPath : '';
+        const fmFileOk = fmDiskPath ? validateImageFile(fmDiskPath, allowedDir).pass : false;
+        const fmConsistent = !(imageEntry && productImageEntry) || (
+          imageEntry.validation.valid &&
+          productImageEntry.validation.valid &&
+          imageEntry.validation.normalized === productImageEntry.validation.normalized
+        );
+
+        const fmOk = allFmPathsValid && fmCoherent && fmFileOk && fmConsistent;
+        if (!fmCoherent) {
+          allErrors.push(`Imagem do frontmatter "${primaryFm.url}" não corresponde ao slug "${slug}"`);
+        }
+        if (allFmPathsValid && !fmFileOk) {
+          allErrors.push(`Imagem declarada no frontmatter não existe ou é inválida no disco: "${primaryFm.url}"`);
+        }
+        checks.push({
+          name: 'imagem_frontmatter',
+          pass: fmOk,
+          detail: fmOk ? `✅ Imagem declarada no frontmatter (${primaryFm.url}) e validada no disco` : `❌ Falha na imagem do frontmatter (${primaryFm.url})`,
+        });
+        if (fmOk) passedChecks++; else failedChecks++;
+      } else {
+        checks.push({ name: 'imagens_markdown', pass: false, detail: '❌ Nenhuma imagem no frontmatter ou no markdown' });
+        allErrors.push('Nenhuma imagem encontrada no frontmatter ou no markdown');
+        failedChecks++;
+      }
     } else {
       checks.push({ name: 'imagens_markdown', pass: true, detail: `✅ ${images.length} imagem(ns) no markdown` });
       passedChecks++;
