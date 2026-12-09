@@ -56,7 +56,7 @@ Além da capacidade, preste atenção nestes pontos para fazer a melhor escolha:
 
 Para quem quer praticidade, limpeza e menos trabalho doméstico, a resposta é sim. O lava e seca elimina etapas, ocupa menos espaço e entrega roupas secas e macias independente do tempo lá fora.
 
-Hoje você encontra ótimas opções entre **R$ 2.500 e R$ 4.500** na Magazine Luiza, com entrega rápida e condições de pagamento facilitadas. É um investimento que se paga em praticidade desde o primeiro uso.
+Ao avaliar uma lava e seca, vale conferir capacidade de lavagem e secagem, consumo energético, dimensões para o espaço disponível e assistência técnica da marca. Consulte as opções disponíveis na loja parceira pelo link correspondente.
 
 ---
 

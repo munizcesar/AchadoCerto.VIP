@@ -2,7 +2,7 @@
 title: "Dove Sérum Hidratante Corporal Niacinamida + Uniformizador 380ml: Vale a Pena?"
 description: "Dove Sérum Hidratante Corporal Niacinamida + Uniformizador 380ml disponível na Amazon com entrega Prime para todo o Brasil."
 date: 2026-05-15
-category: casa
+category: beleza
 image: /images/posts/dove-serum-hidratante-corporal-niacinamida-uniformizador-380.webp
 tags: [casa]
 draft: false

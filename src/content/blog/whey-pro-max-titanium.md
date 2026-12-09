@@ -38,9 +38,9 @@ A linha Pro Max da Titanium é uma das mais vendidas no Brasil há anos. O sabor
 
 O sabor Baunilha da Titanium é um dos mais equilibrados do mercado nacional — **não é enjoativo nem artificial**. Dissolve completamente em 200ml de água ou leite com apenas 10 segundos de agitação. Zero grumos.
 
-## Custo por grama de proteína
+## Concentração de proteína no pote
 
-Com preço médio de R$ 120 a R$ 150 e 616g de proteína total no pote, o custo fica em torno de **R$ 0,20 a R$ 0,24 por grama** — excelente para um whey com isolado na fórmula.
+O pote entrega **616g de proteína total**, combinando whey protein concentrado e isolado na mesma fórmula. Para avaliar o rendimento no uso diário, confira o número de doses informado no rótulo e compare com a sua necessidade nutricional.
 
 ## Prós e Contras
 
