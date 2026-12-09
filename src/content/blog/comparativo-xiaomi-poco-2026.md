@@ -76,7 +76,7 @@ A câmera principal de **200 MP com OIS** e estabilização por IA é o grande d
   </div>
 </div>
 
-Câmeras com sistema **Leica**, Snapdragon 8s Gen 3 e carregamento **120W** colocam o 15T Pro numa categoria à parte. É uma alternativa real aos flagships de R$ 5.000+, com software otimizado, design premium e suporte de updates por vários anos. Para quem quer o melhor do ecossistema Xiaomi sem pagar preço de topo absoluto.
+Câmeras com sistema **Leica**, Snapdragon 8s Gen 3 e carregamento **120W** colocam o 15T Pro numa categoria à parte. É uma alternativa competitiva frente a modelos topo de linha da categoria, com software otimizado, design premium e suporte de updates por vários anos, mantendo foco em conjunto técnico equilibrado.
 
 **✔ Por que escolher:** O mais completo — câmera Leica + chip top + carregamento ultra-rápido  
 **✘ Ponto fraco:** Preço mais alto do grupo

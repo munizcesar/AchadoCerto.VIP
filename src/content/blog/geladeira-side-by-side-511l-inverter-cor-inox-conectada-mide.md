@@ -19,7 +19,7 @@ A escolha de uma geladeira é uma decisão que impacta diretamente na rotina da 
 
 A tecnologia inverter não é apenas um nome comercial — representa uma mudança fundamental na forma como o compressor opera. Diferente dos compressores tradicionais que ligam e desligam repetidamente (criando picos de consumo), o compressor inverter modula continuamente sua velocidade conforme necessário. Isso significa variar a potência entre 30% e 100% conforme a demanda, em vez de alternar entre desligado e potência total.
 
-O impacto prático é mensurável: uma geladeira com inverter consome entre 15% e 25% menos energia em comparação com modelos convencionais de mesma capacidade. Para uma família brasileira, isso se traduz em uma redução de R$ 40 a R$ 80 por mês na conta de luz — ou R$ 480 a R$ 960 anualmente. Esse valor compensa o investimento inicial em aproximadamente 3 a 4 anos de uso regular.
+O impacto prático é mensurável: uma geladeira com inverter consome entre 15% e 25% menos energia em comparação com modelos convencionais de mesma capacidade. Ao longo do uso contínuo, essa diferença ajuda a reduzir o consumo mensal de energia elétrica e evita picos frequentes de partida do compressor.
 
 Além da economia, essa modulação contínua oferece benefícios secundários:
 - **Resfriamento mais estável**: mantém temperatura constante sem variações bruscas\*
@@ -62,9 +62,9 @@ Manutenção do inox: Limpe com pano levemente úmido e sabonete neutro. Evite p
 
 Ao considerar 511 litros, você encontra:
 
-**Modelos frost free convencionais (500-530L)**: Mais baratos (R$ 2.000 a R$ 3.500), mas com compressor tradicional e sem conectividade. Consumo de energia 15-25% superior ao inverter.
+**Modelos frost free convencionais (500-530L)**: Opções de entrada com compressor tradicional e sem conectividade. Consumo de energia 15-25% superior ao inverter.
 
-**Geladeiras side by side de marcas premium (500-600L)**: R$ 5.000 em diante, com inverter e conectividade garantidos, além de mais funcionalidades de design.
+**Geladeiras side by side de marcas premium (500-600L)**: Modelos com inverter e conectividade integrados, além de mais recursos de acabamento e design.
 
 **Geladeiras bottom freezer (480-520L)**: Freezer localizado na base, bom para quem prefere não abaixar para acessar congelados. Menos espaço vertical no refrigerador.
 
@@ -86,8 +86,8 @@ Com cuidados básicos, uma geladeira side by side com inverter dura 12 a 15 anos
 
 1. **Limpeza de serpentinas**: A cada 6 meses, limpe a serpentina traseira com aspirador ou escova. Acúmulo de poeira reduz eficiência.
 2. **Atualizações de software**: Se seu modelo é conectado, atualize o firmware quando disponível.
-3. **Vedação das borrachas**: Borrachas que vazam desperdiçam energia. Se não vedarem bem, podem ser substituídas (custam R$ 100-250).
-4. **Filtro de água**: Se a geladeira tem dispensador, troque filtro a cada 6 meses (R$ 80-150).
+3. **Vedação das borrachas**: Borrachas que vazam desperdiçam energia. Se não vedarem bem, podem ser substituídas por peças compatíveis.
+4. **Filtro de água**: Se a geladeira tem dispensador, troque o filtro a cada 6 meses conforme orientação do fabricante.
 
 ## Conclusão: Vale a Pena Investir em Uma Geladeira Side By Side Inverter Conectada?
 
