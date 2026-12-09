@@ -322,6 +322,40 @@ async function testDraftGuard(draftMod) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
+// 13. IMAGE SIGNATURE & SHOPEE LINKS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+async function testImageSignatureAndShopee({ imageMod, affMod }) {
+  console.log('\n📌 IMAGE SIGNATURE & SHOPEE LINKS');
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+
+  const { validateImageBinarySignature } = imageMod;
+  const { validateShopeeAffiliateUrl, validateAllCtas } = affMod;
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-img-sig-'));
+  try {
+    const validPng = path.join(tmpDir, 'ok.png');
+    const invalidPng = path.join(tmpDir, 'bad.png');
+    fs.writeFileSync(validPng, Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00]));
+    fs.writeFileSync(invalidPng, Buffer.from('not-a-png-file'));
+
+    assert(validateImageBinarySignature(validPng, '.png').valid === true, 'validateImageBinarySignature aceita arquivo válido');
+    assert(validateImageBinarySignature(invalidPng, '.png').valid === false, 'validateImageBinarySignature rejeita assinatura inválida');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  assert(validateShopeeAffiliateUrl('https://shopee.com.br/produto-i.123.456').valid === true, 'validateShopeeAffiliateUrl aceita host permitido');
+  assert(validateShopeeAffiliateUrl('https://evil.example.com/produto').valid === false, 'validateShopeeAffiliateUrl rejeita host fora da allowlist');
+
+  const mixedMd = '[Shopee](https://shopee.com.br/produto-i.123.456)\n[Amazon](https://www.amazon.com.br/dp/B08L6QPNB8?tag=altivita-20)';
+  const mixedRes = validateAllCtas(mixedMd, 'https://shopee.com.br/produto-i.123.456', null, { marketplace: 'shopee' });
+  assert(mixedRes.pass === false, 'validateAllCtas bloqueia mistura Shopee com Amazon');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
 // MAIN
 // ═══════════════════════════════════════════════════════════════════════════════
 
@@ -344,6 +378,7 @@ async function main() {
     ['dlq',        '../history/dead-letter.js'],
     ['log',        '../logging/logger.js'],
     ['draftGuard', '../validators/draft-guard.js'],
+    ['image',      '../validators/image-validator.js'],
   ];
   for (const [key, modPath] of mods) {
     try {
@@ -366,6 +401,7 @@ async function main() {
     ['Dead Letter Queue', testDeadLetter,       modules.dlq],
     ['Security',          testSecurity,         modules.log],
     ['Draft Guard',       testDraftGuard,       modules.draftGuard],
+    ['Image & Shopee',    testImageSignatureAndShopee, (modules.image && modules.aff) ? { imageMod: modules.image, affMod: modules.aff } : null],
   ];
 
   for (const [name, fn, mod] of tests) {
