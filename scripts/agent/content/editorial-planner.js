@@ -20,6 +20,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { isShadowModeEnabled, runEditorialShadowEvaluation } from '../strategy/shadow-mode.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname   = path.dirname(__filename);
@@ -208,7 +209,7 @@ function generateMetaDescription(productName, primaryKeyword, sections) {
  * Planeja a estratégia editorial do artigo.
  * NÃO escreve conteúdo — apenas define o plano.
  */
-export function createEditorialPlan(canonicalProduct, knowledge) {
+export function createEditorialPlan(canonicalProduct, knowledge, options = {}) {
   if (!canonicalProduct) return null;
 
   const productName = canonicalProduct.product_name;
@@ -222,7 +223,7 @@ export function createEditorialPlan(canonicalProduct, knowledge) {
 
   const totalWords = sections.reduce((sum, s) => sum + s.word_count, 0);
 
-  return {
+  const plan = {
     // Estratégia de busca
     intent,
     primary_keyword: primaryKeyword,
@@ -244,4 +245,25 @@ export function createEditorialPlan(canonicalProduct, knowledge) {
     // Flags para geração
     has_knowledge: !!(knowledge && knowledge.benefits && knowledge.benefits.length > 0),
   };
+
+  if (isShadowModeEnabled(options)) {
+    try {
+      const shadowRunner = typeof options?.shadowRunner === 'function'
+        ? options.shadowRunner
+        : runEditorialShadowEvaluation;
+      const result = shadowRunner({
+        canonicalProduct,
+        knowledge,
+        currentPlan: plan,
+        ...options,
+      });
+      if (typeof options?.onShadowResult === 'function') {
+        options.onShadowResult(result);
+      }
+    } catch {
+      // Isolamento estrito: falha no modo sombra nunca interrompe o planejador principal
+    }
+  }
+
+  return plan;
 }
