@@ -72,7 +72,18 @@ app.use(bodyParser.json({ limit: '10mb' }));
 app.use(bodyParser.urlencoded({ limit: '10mb', extended: true }));
 
 // Servir arquivos estáticos (html) - da pasta PAI (raiz do projeto)
-app.use(express.static(path.join(__dirname, '..')));
+const ALLOWED_STATIC_PANELS = new Set([
+  'configuracao-afiliados.html',
+  'gerador-posts-ia.html',
+  'gerenciador-afiliados.html',
+  'teste.html'
+]);
+
+for (const panel of ALLOWED_STATIC_PANELS) {
+  app.get([`/${panel}`, `/backend/${panel}`], (_req, res) => {
+    res.sendFile(path.join(__dirname, panel));
+  });
+}
 
 // Utilitário para validar links do Mercado Livre antes de exibir ao usuário
 async function validarLinkMercadoLivre(url) {
@@ -1022,7 +1033,15 @@ app.post('/api/gerar-post', adminAuthGuard, async (req, res) => {
 });
 
 // 7. LIMPAR CACHE
-app.get('/api/cache/limpar', (req, res) => {
+app.get('/api/cache/limpar', (_req, res) => {
+  res.set('Allow', 'POST');
+  return res.status(405).json({
+    sucesso: false,
+    erro: 'Método não permitido. Use POST /api/cache/limpar.'
+  });
+});
+
+app.post('/api/cache/limpar', adminAuthGuard, (req, res) => {
   mlAPI.limparCache();
   res.json({
     sucesso: true,

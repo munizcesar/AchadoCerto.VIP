@@ -244,14 +244,15 @@ async function runTests() {
       assert.equal(health.status, 200);
       assert.equal(health.json?.status, 'OK');
 
-      const cacheClear = await httpRequest(port, '/api/cache/limpar');
-      assert.equal(cacheClear.status, 200);
-      assert.equal(cacheClear.json?.sucesso, true);
+      const cacheClearGet = await httpRequest(port, '/api/cache/limpar');
+      assert.equal(cacheClearGet.status, 405);
+      assert.equal(cacheClearGet.headers['allow'], 'POST');
 
       // Rotas administrativas reais sem ADMIN_API_TOKEN configurado -> 503
       delete process.env.ADMIN_API_TOKEN;
       for (const adminRoute of [
         { method: 'GET', path: '/api/afiliados/stats' },
+        { method: 'POST', path: '/api/cache/limpar' },
         { method: 'POST', path: '/api/gerar-post' },
         { method: 'POST', path: '/api/afiliado/adicionar' },
         { method: 'POST', path: '/api/atualizar-afiliados' },

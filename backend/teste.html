@@ -627,14 +627,23 @@ R$ ${r.melhorCustoBeneficio.preco.toFixed(2)}
             mostrarResultado('cache', '⏳ Limpando cache...', false);
 
             try {
-                const response = await fetch(`${API_URL}/api/cache/limpar`);
+                let token = sessionStorage.getItem('achadocerto_admin_token') || '';
+                if (!token) {
+                    token = (window.prompt('Informe o ADMIN_API_TOKEN administrativo:') || '').trim();
+                    if (token) sessionStorage.setItem('achadocerto_admin_token', token);
+                }
+                const response = await fetch(`${API_URL}/api/cache/limpar`, {
+                    method: 'POST',
+                    headers: token ? { 'X-Admin-Token': token } : {}
+                });
+                if (response.status === 401) sessionStorage.removeItem('achadocerto_admin_token');
                 const data = await response.json();
 
-                if (data.sucesso) {
+                if (response.ok && data.sucesso) {
                     mostrarResultado('cache', `✅ ${data.mensagem}`, true);
                     sucessos++;
                 } else {
-                    mostrarResultado('cache', `❌ Erro`, false);
+                    mostrarResultado('cache', `❌ Erro (${response.status}): ${data.erro || 'Falha ao limpar cache'}`, false);
                     erros++;
                 }
             } catch (error) {
