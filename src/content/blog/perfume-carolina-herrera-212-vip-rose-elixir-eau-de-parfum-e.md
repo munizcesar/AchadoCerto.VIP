@@ -77,7 +77,7 @@ Se puder ter apenas um, o **Elixir** entrega mais por mais tempo.
 
 ## Onde Comprar
 
-👉 **[Ver melhor preço do 212 VIP Rosé Elixir 80ml →](https://achadocerto.vip/blog/perfume-carolina-herrera-212-vip-rose-elixir-eau-de-parfum-e)**
+👉 **[Ver melhor preço do 212 VIP Rosé Elixir 80ml →](https://meli.la/1HqVPVV)**
 
 ---
 
