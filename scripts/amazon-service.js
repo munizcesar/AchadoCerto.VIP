@@ -1,19 +1,15 @@
 /**
- * amazon-service.js  — v6 (sem API Amazon, com ML como fallback PT-BR)
+ * amazon-service.js  — v6 (sem API Amazon, sem ML RapidAPI)
  *
  * Cadeia de busca de título PT-BR:
  *  1. Serper.dev — site:amazon.com.br/dp/ASIN (gl=br, hl=pt-br)
  *  2. Serper.dev — query simples PT-BR
- *  3. Mercado Livre via RapidAPI — busca por nome do produto → pega título PT-BR
- *     (Opção B: usa só o TÍTULO do ML; o link de destino continua sendo Amazon)
- *  4. Proxy de metadados público (jsonlink.io)
- *  5. Fallback: nome do catálogo (PRODUCT_NAME_HINT)
- *  6. Fallback extremo: "Produto Amazon {ASIN}"
+ *  3. Proxy de metadados público (jsonlink.io)
+ *  4. Fallback: nome do catálogo (PRODUCT_NAME_HINT)
+ *  5. Fallback extremo: "Produto Amazon {ASIN}"
  *
  * Imagem: testa múltiplos padrões de URL por ASIN com validação real
  * Link:   montado com ASIN + tag Amazon (100% confiável, nunca muda)
- *
- * v6: +Mercado Livre RapidAPI como step 3 para garantir título sempre PT-BR
  */
 
 import https from 'https';
@@ -338,73 +334,7 @@ async function fetchTitleViaSerperSimple(asin, serperKey) {
   } catch (err) { console.log(`   ⚠️  Serper simples falhou: ${err.message}`); return null; }
 }
 
-// ── 3. MERCADO LIVRE via RapidAPI — Opção B ───────────────────────────────
-// Busca o produto por nome no ML Brasil e pega o título PT-BR do resultado.
-// O link de destino CONTINUA sendo Amazon — apenas o título é reutilizado.
-//
-// Como funciona:
-//   a) Usa o nome do catálogo (productName) como query de busca
-//   b) Chama GET /listings_for_search?query=<nome>&limit=3
-//   c) Pega o primeiro título que seja válido e em PT-BR
-//   d) Sanitiza o título (remove marca do ML, preço, etc.)
-async function fetchTitleViaML(productName, rapidApiKey, rapidApiHost) {
-  if (!rapidApiKey || !productName) return null;
-  console.log('   🛒 Mercado Livre (RapidAPI) — buscando título PT-BR...');
-  try {
-    const query = encodeURIComponent(productName.slice(0, 80));
-    const host  = rapidApiHost || 'mercado-libre7.p.rapidapi.com';
-    const res   = await httpRequest({
-      hostname: host,
-      path:     `/listings_for_search?query=${query}&limit=3`,
-      method:   'GET',
-      headers: {
-        'x-rapidapi-key':  rapidApiKey,
-        'x-rapidapi-host': host,
-        'Accept':          'application/json',
-      },
-    });
-
-    if (res.status !== 200) {
-      console.log(`   ⚠️  ML RapidAPI retornou ${res.status}`);
-      return null;
-    }
-
-    const data = JSON.parse(res.body);
-    // A API pode retornar array direto ou { results: [...] }
-    const items = Array.isArray(data) ? data : (data?.results || data?.listings || []);
-
-    for (const item of items) {
-      const raw = (item?.title || item?.name || '').trim();
-      if (!raw || raw.length < 8) continue;
-
-      // Sanitiza: remove sufixos de quantidade/tamanho que ML adiciona
-      const clean = raw
-        .replace(/\s*[-|–]\s*(\d+\s*(ml|g|kg|un|pack|unidades|capsulas|cápsulas|comprimidos)).*$/i, '')
-        .replace(/\s*\(.*?\)$/, '')   // remove parênteses finais
-        .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, 150);
-
-      if (clean.length < 8) continue;
-      if (isTitleInSpanish(clean)) {
-        console.log(`   ⚠️  ML título ES ignorado: "${clean.slice(0, 40)}"`);
-        continue;
-      }
-      if (!isTitleValid(clean)) continue;
-
-      console.log(`   ✅ ML RapidAPI título PT-BR: "${clean.slice(0, 60)}"`);
-      return { title: clean, specs: [] };
-    }
-
-    console.log('   ⚠️  ML RapidAPI: nenhum título PT-BR válido nos resultados');
-    return null;
-  } catch (err) {
-    console.log(`   ⚠️  ML RapidAPI falhou: ${err.message}`);
-    return null;
-  }
-}
-
-// ── 4. Proxy de metadados público ────────────────────────────────────────
+// ── 3. Proxy de metadados público ────────────────────────────────────────
 async function fetchTitleViaMetaProxy(asin) {
   console.log('   🌐 Proxy de metadados (jsonlink.io)...');
   try {
@@ -440,8 +370,6 @@ export async function fetchAmazon(inputUrl, { mapCategory, buildTags, cleanTitle
   console.log('   ASIN:', asin);
 
   const serperKey    = process.env.SERPER_API_KEY;
-  const rapidApiKey  = process.env.RAPIDAPI_KEY;
-  const rapidApiHost = process.env.RAPIDAPI_HOST || 'mercado-libre7.p.rapidapi.com';
   const partnerTag   = process.env.AMAZON_AFFILIATE_TAG || process.env.AMAZON_TAG;
 
   let title = '';
@@ -471,20 +399,7 @@ export async function fetchAmazon(inputUrl, { mapCategory, buildTags, cleanTitle
     if (r) { title = r.title; specs = r.specs; }
   }
 
-  // Step 3: Mercado Livre RapidAPI (Opção B)
-  // Usa o nome do catálogo para buscar no ML e pegar título PT-BR.
-  // O link de destino continua sendo Amazon — só o título é reutilizado.
-  if (!title) {
-    const hint = productName || '';
-    if (hint) {
-      const r = await fetchTitleViaML(hint, rapidApiKey, rapidApiHost);
-      if (r) { title = r.title; specs = r.specs; }
-    } else {
-      console.log('   ℹ️  ML step 3 pulado — sem PRODUCT_NAME_HINT');
-    }
-  }
-
-  // Step 4: Proxy de metadados
+  // Step 3: Proxy de metadados
   if (!title) {
     const r = await fetchTitleViaMetaProxy(asin);
     if (r) { title = r.title; specs = r.specs; }
