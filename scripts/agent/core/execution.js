@@ -42,10 +42,10 @@ export function generateExecutionId() {
  *
  * @returns {{ acquired: boolean, reason: string }}
  */
-export function acquireLock() {
+export function acquireLock(lockFile = LOCK_FILE) {
   try {
-    if (fs.existsSync(LOCK_FILE)) {
-      const lock = JSON.parse(fs.readFileSync(LOCK_FILE, 'utf8'));
+    if (fs.existsSync(lockFile)) {
+      const lock = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
       const age = Date.now() - new Date(lock.acquiredAt).getTime();
 
       if (age < 30 * 60 * 1000) {
@@ -64,8 +64,8 @@ export function acquireLock() {
   // Adquire lock
   const executionId = generateExecutionId();
   try {
-    fs.mkdirSync(path.dirname(LOCK_FILE), { recursive: true });
-    fs.writeFileSync(LOCK_FILE, JSON.stringify({
+    fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+    fs.writeFileSync(lockFile, JSON.stringify({
       executionId,
       acquiredAt: new Date().toISOString(),
       pid: process.pid,
@@ -78,14 +78,21 @@ export function acquireLock() {
 }
 
 /**
- * Libera o lock de execução.
+ * Libera o lock de execução (opcionalmente validando o executionId dono do lock).
  */
-export function releaseLock() {
+export function releaseLock(expectedExecutionId = null, lockFile = LOCK_FILE) {
   try {
-    if (fs.existsSync(LOCK_FILE)) {
-      fs.unlinkSync(LOCK_FILE);
-      return true;
+    if (!fs.existsSync(lockFile)) return false;
+    if (expectedExecutionId) {
+      try {
+        const current = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+        if (current?.executionId && current.executionId !== expectedExecutionId) {
+          return false;
+        }
+      } catch (_) {}
     }
+    fs.unlinkSync(lockFile);
+    return true;
   } catch (_) {}
   return false;
 }
@@ -96,10 +103,11 @@ export function releaseLock() {
  * @param {object} options
  * @param {string} options.pilar
  * @param {string} options.trigger - 'schedule' | 'manual' | 'workflow_dispatch'
+ * @param {string} [options.lockFile]
  * @returns {object} { executionId, lock, meta }
  */
-export function createExecution({ pilar, trigger } = {}) {
-  const lock = acquireLock();
+export function createExecution({ pilar, trigger, lockFile = LOCK_FILE } = {}) {
+  const lock = acquireLock(lockFile);
 
   if (!lock.acquired) {
     return {
