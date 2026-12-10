@@ -37,7 +37,7 @@ import { createExecutionLogger, getLatestLog, getRecentLogs } from './logging/lo
 import { validateAffiliateConfig, buildAmazonAffiliateUrl, validateFinalAffiliateUrl } from './affiliate/link-builder.js';
 import { checkDuplicate, recordPost, loadHistory, getHistorySummary } from './history/tracker.js';
 import { addToDeadLetter, listDeadLetter, getDeadLetterSummary } from './history/dead-letter.js';
-import { runQualityGates }                           from './validators/quality.js';
+import { runQualityGates, sanitizePostMarkdown }         from './validators/quality.js';
 import { validateMandatoryDraftFrontmatter, assertMandatoryDraftFrontmatter } from './validators/draft-guard.js';
 import { verifyPublication }                         from './monitor/publication.js';
 import { runSeoGates }                               from './validators/seo.js';
@@ -590,6 +590,33 @@ export function stageApprovedManifest(projectRoot, optionsOrGitRunner = {}) {
   }
 }
 
+export function processRewrittenContent({ rewrittenMarkdown, title, category, slug, affiliateUrl, imageFile }) {
+  const sanitized = sanitizePostMarkdown(rewrittenMarkdown);
+  const qResult = runQualityGates('final_markdown', {
+    markdown: sanitized,
+    title,
+    category,
+    imageFile: imageFile || `${slug}.webp`,
+    affiliateUrl,
+    slug,
+  });
+  const seoResult = runSeoGates({
+    title,
+    description: `Descubra as vantagens do ${title}.`,
+    markdown: sanitized,
+    slug,
+    category,
+  });
+  const editorialResult = runEditorialGates(sanitized, { title, category, slug });
+  return {
+    passed: Boolean(qResult.pass && editorialResult.passed),
+    sanitized,
+    qResult,
+    seoResult,
+    editorialResult,
+  };
+}
+
 export function computeCliExitCode(result) {
   return result && result.completed ? 0 : 1;
 }
@@ -1012,14 +1039,15 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
           else logger.pass(`SEO OK`);
 
           // ── AI Content Quality Gate + Editorial Score ────────
-          const editorialResult = runEditorialGates(markdownContent, { title: product.name, category: pillar, slug });
+          let editorialResult = runEditorialGates(markdownContent, { title: product.name, category: pillar, slug });
           logger.info(`Editorial: ${editorialResult.summary}`);
           for (const d of Object.entries(editorialResult.editorialScore.dimensions)) {
             const [name, data] = d;
             const pct = Math.round((data.score / data.max) * 100);
             const icon = pct >= 80 ? '✅' : pct >= 60 ? '⚠️' : '❌';
             logger.info(`  ${icon} ${name}: ${data.score}/${data.max}`);
-          }            if (!editorialResult.passed) {
+          }
+          if (!editorialResult.passed) {
             // ── REWRITE LOOP: tenta reescrever com feedback ────
             const groqKey = process.env.GROQ_API_KEY;
             const cbClosed = cbGroq.getState() === 'CLOSED';
@@ -1051,25 +1079,38 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
             }
 
             if (rewritten && rewritten.length > 200) {
-              // Reescreveu: valida rascunho obrigatório antes e depois de persistir no disco
-              assertMandatoryDraftFrontmatter(rewritten, `pós-reescrita: ${slug}`);
-              markdownContent = rewritten;
-              if (fs.existsSync(mdPath)) fs.writeFileSync(mdPath, rewritten, 'utf8');
+              // Sanitiza e re-valida todo o pipeline editorial pós-reescrita
+              const rwCheck = processRewrittenContent({
+                rewrittenMarkdown: rewritten,
+                title: product.name,
+                category: pillar,
+                slug,
+                affiliateUrl: affUrl,
+                imageFile: `${slug}.webp`,
+              });
+              assertMandatoryDraftFrontmatter(rwCheck.sanitized, `pós-reescrita: ${slug}`);
+              markdownContent = rwCheck.sanitized;
+              if (fs.existsSync(mdPath)) fs.writeFileSync(mdPath, markdownContent, 'utf8');
               assertMandatoryDraftFrontmatter(fs.readFileSync(mdPath, 'utf8'), `disco pós-reescrita: ${slug}`);
-              logger.info('✅ Conteúdo reescrito, re-avaliando editorial score...');
+              seoResult = rwCheck.seoResult;
 
-              const retryResult = runEditorialGates(markdownContent, { title: product.name, category: pillar, slug });
+              if (!rwCheck.qResult.pass) {
+                for (const e of rwCheck.qResult.errors) logger.fail(`QUALITY (pós-rewrite): ${e}`);
+              }
+
+              logger.info('✅ Conteúdo reescrito e sanitizado, re-avaliando editorial score...');
+              const retryResult = rwCheck.editorialResult;
               for (const d of Object.entries(retryResult.editorialScore.dimensions)) {
                 const [name, data] = d;
                 logger.info(`  ${name}: ${data.score}/${data.max}`);
               }
               logger.info(`Retry: ${retryResult.summary}`);
 
-              if (retryResult.passed) {
+              if (rwCheck.passed) {
                 logger.pass(`✅ Rewrite aprovado: ${retryResult.editorialScore.score}/50`);
                 editorialResult = retryResult;
               } else {
-                logger.warn(`⚠️ Rewrite ainda abaixo: ${retryResult.editorialScore.score}/50. Descartando...`);
+                logger.warn(`⚠️ Rewrite reprovado na revalidação (${retryResult.editorialScore.score}/50, quality=${rwCheck.qResult.pass}). Descartando...`);
                 rewritten = null;
               }
             }
