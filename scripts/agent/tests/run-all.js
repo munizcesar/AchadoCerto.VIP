@@ -155,9 +155,13 @@ async function testSeoGate(seoModule) {
   assert(ok.errors.length === 0, `${ok.errors.length} erros`);
 
   const noH1 = runSeoGates({
-    title: 'Produto', description: 'Curta', markdown: 'Sem H1.', slug: 'slug',
+    title: 'Sérum Vitamina C Facial: O Que Ninguém Te Conta Antes de Comprar',
+    description: 'Descubra por que o Sérum Vitamina C Facial se tornou um dos produtos mais comentados no cuidado com a pele. Análise completa com benefícios, ingredientes e dicas de uso.',
+    markdown: 'O Sérum Vitamina C Facial tem se destacado no mercado de skincare por seus benefícios.\n\n## O que esperar do Sérum Vitamina C Facial\n\nA vitamina C é um ingrediente ativo amplamente estudado.\n\n## Benefícios e Resultados\n\nOs principais benefícios incluem proteção antioxidante.\n\n[Ver disponibilidade](https://amazon.com.br/dp/B08L6QPNB8)',
+    slug: 'serum-vitamina-c-facial',
+    category: 'beleza',
   });
-  assert(!noH1.pass, 'Sem H1 rejeitado');
+  assert(noH1.pass, 'Sem H1 aceito (EditorialHero renderiza H1 principal)');
 
   const noH2 = runSeoGates({
     title: 'Título Válido Aqui com Mais de 25 Caracteres',

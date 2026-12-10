@@ -70,8 +70,9 @@ function validateHeadings(markdown) {
 
   const h1Matches = markdown.match(/^# .+$/gm);
   const h1Count = h1Matches ? h1Matches.length : 0;
-  if (h1Count === 0) errors.push('Nenhum H1 encontrado');
-  else if (h1Count > 1) errors.push(`Múltiplos H1 encontrados: ${h1Count} (deve haver apenas 1)`);
+  // O H1 principal da página já é renderizado pelo EditorialHero a partir do title;
+  // o corpo Markdown não precisa exigir um segundo H1, mas múltiplos H1 seguem bloqueados.
+  if (h1Count > 1) errors.push(`Múltiplos H1 encontrados: ${h1Count} (deve haver no máximo 1)`);
 
   const h2Matches = markdown.match(/^## .+$/gm);
   const h2Count = h2Matches ? h2Matches.length : 0;
