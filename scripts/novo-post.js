@@ -915,6 +915,6 @@ main()
   })
   .finally(() => {
     if (directLock?.acquired) {
-      releaseLock();
+      releaseLock(directLock.executionId);
     }
   });
