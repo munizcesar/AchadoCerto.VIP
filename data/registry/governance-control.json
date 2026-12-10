@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "killSwitch": true,
+  "automationEnabled": false,
+  "defaultMode": "dry-run",
+  "requireExplicitApprovalForApply": true,
+  "pausedAdapters": [],
+  "reason": "Kill-switch fechado por padrao ate aprovacao operacional.",
+  "updatedAt": "2026-12-05T22:20:00-03:00"
+}
