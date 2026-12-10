@@ -793,14 +793,16 @@ async function main() {
     console.log('  npm run post "https://www.mercadolivre.com.br/..."  ← Mercado Livre');
     console.log('  npm run post "https://amzn.to/xyz"                  ← Amazon');
     console.log('  npm run post "https://www.magazineluiza.com.br/..." ← Magalu\n');
-    process.exit(0);
+    process.exitCode = 0;
+    return;
   }
 
   const platform = detectPlatform(inputUrl);
   if (platform === 'unknown') {
     console.error('\n❌ Plataforma não reconhecida.');
     console.error('Links suportados: mercadolivre.com.br | amzn.to | amazon.com.br | magazineluiza.com.br\n');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   // 1. Busca produto
@@ -812,7 +814,8 @@ async function main() {
     else                             throw new Error('Plataforma desconhecida');
   } catch (err) {
     console.error('\n❌ Erro ao buscar produto:', err.message, '\n');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   // Normaliza dados do produto para contexto estruturado (enriquece prompt Groq)
@@ -827,7 +830,8 @@ async function main() {
   if (isSuspiciousTitle(product.title)) {
     console.error('\n❌ Título do produto parece genérico ou inválido:');
     console.error('   ', product.title);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const slug = slugify(product.title);
