@@ -1211,6 +1211,13 @@ app.post('/api/afiliado/adicionar', adminAuthGuard, (req, res) => {
       });
     }
 
+    if (!isValidProductId(produtoId)) {
+      return res.status(400).json({
+        sucesso: false,
+        erro: 'produtoId inválido'
+      });
+    }
+
     const parsedAffiliateUrl = validateUrlSyntax(afiliado_url, {
       allowedDomains: SUPPORTED_MARKETPLACE_DOMAINS
     });
@@ -1231,7 +1238,9 @@ app.post('/api/afiliado/adicionar', adminAuthGuard, (req, res) => {
       criado_em: new Date().toISOString()
     };
 
-    fs.writeFileSync(affiliatesPath, JSON.stringify(affiliatesData, null, 2));
+    if (!process.env.VERCEL && process.env.DISABLE_AFFILIATES_FILE_WRITE !== 'true') {
+      fs.writeFileSync(affiliatesPath, JSON.stringify(affiliatesData, null, 2));
+    }
 
     res.json({
       sucesso: true,
@@ -1261,9 +1270,50 @@ app.post('/api/atualizar-afiliados', adminAuthGuard, (req, res) => {
   try {
     const dados = req.body; // { "produto-id": { "mercadolivre": "url", "amazon": "url", ... }, ... }
 
-    // Atualizar cada produto com os novos URLs
-    Object.keys(dados).forEach(produtoId => {
-      if (!affiliatesData.produtos[produtoId]) {
+    if (!dados || typeof dados !== 'object' || Array.isArray(dados)) {
+      return res.status(400).json({
+        sucesso: false,
+        erro: 'Payload inválido'
+      });
+    }
+
+    // Fase 1: validar TODAS as chaves e URLs antes de qualquer mutação em memória
+    const produtoIds = Object.keys(dados);
+    const validatedEntries = [];
+
+    for (const produtoId of produtoIds) {
+      if (!isValidProductId(produtoId)) {
+        return res.status(400).json({
+          sucesso: false,
+          erro: 'produtoId inválido'
+        });
+      }
+
+      const item = dados[produtoId];
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        return res.status(400).json({
+          sucesso: false,
+          erro: `Dados inválidos para produto ${produtoId}`
+        });
+      }
+
+      const parsedAfiliados = {};
+      for (const afiliado of ['mercadolivre', 'amazon', 'magalu']) {
+        const url = item[afiliado];
+        if (url) {
+          const parsedAffiliate = validateUrlSyntax(url, {
+            allowedDomains: SUPPORTED_MARKETPLACE_DOMAINS
+          });
+          parsedAfiliados[afiliado] = parsedAffiliate.href;
+        }
+      }
+
+      validatedEntries.push({ produtoId, parsedAfiliados });
+    }
+
+    // Fase 2: aplicar mutações em memória somente após validação completa
+    for (const { produtoId, parsedAfiliados } of validatedEntries) {
+      if (!Object.prototype.hasOwnProperty.call(affiliatesData.produtos, produtoId)) {
         affiliatesData.produtos[produtoId] = {
           titulo: produtoId.replace(/-/g, ' ').toUpperCase(),
           categoria: 'geral',
@@ -1274,29 +1324,23 @@ app.post('/api/atualizar-afiliados', adminAuthGuard, (req, res) => {
         };
       }
 
-      // Garantir que existe a estrutura de afiliados
       if (!affiliatesData.produtos[produtoId].afiliados) {
         affiliatesData.produtos[produtoId].afiliados = {};
       }
 
-      // Atualizar cada afiliado se URL foi fornecida
-      ['mercadolivre', 'amazon', 'magalu'].forEach(afiliado => {
-        const url = dados[produtoId][afiliado];
-        if (url) {
-          const parsedAffiliate = validateUrlSyntax(url, {
-            allowedDomains: SUPPORTED_MARKETPLACE_DOMAINS
-          });
-          affiliatesData.produtos[produtoId].afiliados[afiliado] = {
-            ativo: true,
-            url: parsedAffiliate.href,
-            codigo: parsedAffiliate.href // Usar a URL como código (já tem o tracking)
-          };
-        }
-      });
-    });
+      for (const [afiliado, href] of Object.entries(parsedAfiliados)) {
+        affiliatesData.produtos[produtoId].afiliados[afiliado] = {
+          ativo: true,
+          url: href,
+          codigo: href // Usar a URL como código (já tem o tracking)
+        };
+      }
+    }
 
-    // Salvar em arquivo
-    fs.writeFileSync(affiliatesPath, JSON.stringify(affiliatesData, null, 2));
+    // Fase 3: salvar em arquivo apenas quando escrita em disco estiver habilitada
+    if (!process.env.VERCEL && process.env.DISABLE_AFFILIATES_FILE_WRITE !== 'true') {
+      fs.writeFileSync(affiliatesPath, JSON.stringify(affiliatesData, null, 2));
+    }
 
     console.log('✅ Afiliados atualizados com sucesso');
     res.json({
