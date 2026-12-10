@@ -11,7 +11,7 @@ const SENSITIVE_KEY_PATTERN =
   /secret|token|password|passwd|credential|signature|authorization|api[-_]?key|app[-_]?id|cookie/i;
 
 const ADAPTER_REQUIRED_ENV = Object.freeze({
-  shopee: ['SHOPEE_AFFILIATE_APP_ID', 'SHOPEE_AFFILIATE_SECRET'],
+  shopee: ['SHOPEE_APP_ID', 'SHOPEE_APP_SECRET'],
   amazon: ['AMAZON_AFFILIATE_TAG'],
   mercadolivre: [],
 });
