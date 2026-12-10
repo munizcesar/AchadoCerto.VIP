@@ -45,7 +45,44 @@ const ROOT        = path.resolve(__dirname, '..', '..', '..');
  *   summary: string
  * }}
  */
-export function runFinalAudit({ slug, title, affiliateUrl, category, seoResult, historyCheck }) {
+const COMMERCIAL_PRICE_PATTERNS = [
+  /R\$\s*\d+(?:[.,]\d{1,2})?/gi,
+  /\b\d+\s*x\s+de\b/gi,
+  /\bpor\s+apenas\b/gi,
+  /\b\d+(?:[.,]\d{1,2})?\s*reais\b/gi,
+  /\b(?:pre[çc]o|valor\s+comercial)\s*(?:de|é|e|:)?\s*(?:R\$\s*)?\d+(?:[.,]\d{1,2})?\b/gi,
+  /\b\d{1,2}\s*%\s*(?:off|de\s+desconto)\b/gi,
+  /\b(?:s[oó]\s+hoje|[uú]ltimas\s+unidades|oferta\s+rel[aâ]mpago|por\s+tempo\s+limitado)\b/gi,
+  /^#{1,6}\s*(?:Pre[çc]o|Valor comercial|Quanto custa|Onde comprar mais barato)\b/gim,
+];
+
+/**
+ * Detecta menções a preços comerciais proibidos no Markdown,
+ * preservando especificações técnicas como 500mg, 120V, 1000ml.
+ */
+export function detectCommercialPrices(markdown) {
+  if (!markdown || typeof markdown !== 'string') {
+    return { pass: true, matches: [] };
+  }
+  const matches = [];
+  for (const pattern of COMMERCIAL_PRICE_PATTERNS) {
+    const found = markdown.match(pattern);
+    if (found) {
+      for (const m of found) {
+        const clean = m.trim();
+        if (clean && !matches.includes(clean)) {
+          matches.push(clean);
+        }
+      }
+    }
+  }
+  return {
+    pass: matches.length === 0,
+    matches,
+  };
+}
+
+export function runFinalAudit({ slug, title, affiliateUrl, category, seoResult, historyCheck, rootDir = ROOT }) {
   const checks = [];
   let passed = 0;
   let failed = 0;
@@ -53,7 +90,7 @@ export function runFinalAudit({ slug, title, affiliateUrl, category, seoResult, 
   // ── Verificações de arquivos ──
 
   // 1. Markdown existe
-  const mdPath = path.join(ROOT, 'src', 'content', 'blog', `${slug}.md`);
+  const mdPath = path.join(rootDir, 'src', 'content', 'blog', `${slug}.md`);
   const mdExists = fs.existsSync(mdPath);
   checks.push({ name: 'markdown', pass: mdExists, detail: mdExists ? `✅ ${slug}.md` : '❌ .md não encontrado' });
   if (mdExists) passed++; else failed++;
@@ -69,7 +106,7 @@ export function runFinalAudit({ slug, title, affiliateUrl, category, seoResult, 
   }
 
   // 3. Imagem existe
-  const imgPath = path.join(ROOT, 'public', 'images', 'posts', `${slug}.webp`);
+  const imgPath = path.join(rootDir, 'public', 'images', 'posts', `${slug}.webp`);
   const imgExists = fs.existsSync(imgPath);
   checks.push({ name: 'imagem', pass: imgExists, detail: imgExists ? `✅ ${slug}.webp` : '❌ Imagem não encontrada' });
   if (imgExists) passed++; else failed++;
@@ -183,6 +220,19 @@ export function runFinalAudit({ slug, title, affiliateUrl, category, seoResult, 
     const hasGenericIntro = /^O resumo do produto apresenta|^Este produto oferece|^É importante considerar/i.test(bodyStart);
     checks.push({ name: 'introducao', pass: !hasGenericIntro, detail: !hasGenericIntro ? '✅ Introdução original' : '❌ Introdução genérica detectada' });
     if (!hasGenericIntro) passed++; else failed++;
+  }
+
+  // 17. Bloqueio eliminatório de preços comerciais
+  if (mdContent) {
+    const priceCheck = detectCommercialPrices(mdContent);
+    checks.push({
+      name: 'sem_preco_comercial',
+      pass: priceCheck.pass,
+      detail: priceCheck.pass
+        ? '✅ Sem preços comerciais'
+        : `❌ Preço comercial proibido: ${priceCheck.matches.slice(0, 3).join(', ')}`,
+    });
+    if (priceCheck.pass) passed++; else failed++;
   }
 
   const total = checks.length;
