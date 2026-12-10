@@ -4,10 +4,10 @@
 > Ele é o ponto de localização de qualquer agente (Lume, Antigravity, Claude Code, Cursor ou outro) que entrar neste repositório.
 > Se algo aqui conflitar com uma instrução avulsa em chat, vale o que está aqui — salvo decisão explícita do dono do projeto, César, registrada em PR ou neste arquivo.
 
-**Última atualização:** 2026-12-08 (v2.2 — com auditoria Antigravity 08/12/2026: main local @45de4f4, workflow local perigoso, INTEGRACAO_LED17)
+**Última atualização:** 2026-12-10 (v2.3 — Etapa 4 completa, três P0s fechados, unificação da platform completa)
 **Repositório:** `https://github.com/munizcesar/AchadoCerto.VIP` (público, branch padrão `main`)
 **Produção:** `https://achadocerto.vip` (Cloudflare Pages, projeto `achadocerto`)
-**`origin/main` de referência:** `82a970e`
+**`origin/main` de referência:** `845fa16`
 **Referência estratégica:** `Diretrizes_Estrategicas_AchadoCertoVIP.docx`, v1.0, nov/2026 — direção e requisitos, não prova de implementação.
 
 ---
@@ -63,6 +63,7 @@ Estas regras valem para qualquer agente, qualquer PR e qualquer automação. Nã
 8. **Mínimo privilégio.** Não pedir, não abrir, não copiar e não mostrar valores de `.env`, tokens, chaves ou senhas. Nunca. Não gravar token em arquivo público.
 9. **PRs pequenos e isolados, a partir de `origin/main`.** Um assunto por PR, com descrição clara do que muda e do que não muda.
 10. **Monetização com transparência:** explicar por que a opção se relaciona à necessidade, para quem faz sentido, limitações verificadas e alternativas reais quando existirem. Identificar links de afiliado perto das recomendações. Não favorecer produto só por comissão, não esconder divulgação comercial, não usar superlativos sem comprovação.
+11. **Incrementos pequenos e verificados:** desenvolver uma pequena alteração por vez, terminar, verificar (testes/build/revisão) e só então commitar e dar push daquele pedaço finalizado; nunca acumular várias alterações sem relação numa mesma worktree/PR.
 
 ## 4. Método de trabalho obrigatório
 
@@ -102,7 +103,15 @@ Como isso funciona hoje, por decisão do projeto:
 Não depender de cadastro manual repetitivo de foto/título em cada artigo. Avaliar catálogo centralizado com id interno estável, id do marketplace, nome/marca/modelo/categoria, origem dos dados, data de verificação, imagens e metadados de origem, direitos, características com fontes, links de afiliado por marketplace, estado do link e histórico de alterações/falhas. Não introduzir banco ou serviço externo sem demonstrar necessidade.
 **Imagens:** priorizar APIs/feeds autorizados, verificar termos, não presumir reutilização livre, associar imagem ao id correto, não substituir ausente por produto parecido, usar fallback neutro, registrar falhas, otimizar e usar lazy loading e alt descritivo sem inventar características.
 
-## 6. Estado atual e prioridades (2026-12-08)
+## 6. Estado atual e prioridades (2026-12-10)
+
+**Estado verificado na `origin/main` (`845fa16`):**
+- **`main` em `845fa16`.**
+- **Etapa 4 completa:** limpeza do `amazon-service.js` (PR #23), validadores de imagem/Shopee (PR #24), cliente Shopee GraphQL e `link-tracker.js` (PR #25), conectores comuns + download validado de imagem Shopee + `product-discovery.js` (PR #26), `trust` (PR #27) e `strategy` + shadow mode no `editorial-planner.js` (PR #28).
+- **Três P0s fechados:** P0-c (`POST /api/cache/limpar` com `adminAuthGuard` e `express.static` restrito no PR #22), P0-b (endurecimento de `/api/afiliado/adicionar` e `/api/atualizar-afiliados` no PR #29) e P0-a (liberação do lock em falhas do `scripts/novo-post.js` no PR #30).
+- **Unificação da `platform` completa:** `circuit-breaker.js` com suporte a Shopee e correção de `HALF_OPEN` (PR #31), núcleo de governança fail-closed (`secrets.js`, `control.js`, `audit-log.js`, `rollback.js`, `data/registry/governance-control.json` no PR #32) e `sync-product.js` + `shopee.adapter.js` delegando ao `shopee-service.js` com `SHOPEE_APP_ID`/`SHOPEE_APP_SECRET` (PR #33).
+
+**Histórico anterior e pendências residuais (referência 2026-12-08):**
 
 **Ordem de prioridade — não mudar sem decisão do César:**
 
