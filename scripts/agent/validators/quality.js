@@ -17,6 +17,46 @@ const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..');
 const VALID_CATEGORIES = ['beleza', 'saude', 'casa', 'tech', 'esportes', 'automotivo'];
 
 /**
+ * Sanitiza o corpo do markdown removendo HTML/CSS residual e padrões monetários,
+ * preservando o frontmatter YAML intacto.
+ */
+export function sanitizePostMarkdown(markdown) {
+  if (!markdown || typeof markdown !== 'string') return '';
+
+  const fmMatch = markdown.match(/^(---\r?\n[\s\S]*?\r?\n---\r?\n?)([\s\S]*)$/);
+  const frontmatter = fmMatch ? fmMatch[1] : '';
+  let body = fmMatch ? fmMatch[2] : markdown;
+
+  body = body.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
+  body = body.replace(/<[^>]+>/g, '');
+  body = body.replace(/\.aplus-[a-zA-Z0-9_-]+[^{]*\{[^}]*\}/g, '');
+  body = body.replace(/#[a-zA-Z0-9_-]+\s*\{[^}]*\}/g, '');
+  body = body.replace(/\.[a-zA-Z][a-zA-Z0-9_-]*\s*\{[^}]*\}/g, '');
+
+  body = body.replace(/\b\d+\s*x\s+de\s*(?:R\$\s*)?[\d.,]+/gi, '');
+  body = body.replace(/R\$\s*[\d.,]+/gi, '');
+  body = body.replace(/\b\d+(?:[.,]\d{1,2})?\s*(?:reais|centavos?)\b/gi, '');
+  body = body.replace(/\bpre[çc]o\s*(?:é|e|de|:)?\s*(?:R\$\s*)?[\d.,]+/gi, '');
+  body = body.replace(/\bcusta\s*(?:apenas|de)?\s*(?:R\$\s*)?[\d.,]+/gi, '');
+
+  body = body
+    .split('\n')
+    .filter(l => {
+      const trimmed = l.trim();
+      if (/^\s*[r$\d.,\s]+\s*$/i.test(l) && trimmed.length > 0) return false;
+      if (/^[.#][a-zA-Z0-9_-]/.test(trimmed)) return false;
+      if (/^(background|color|margin|padding|font|display|width|height|border)[\s-]*:/i.test(trimmed)) return false;
+      if (/^[a-zA-Z0-9_-]+\s*\{[^}]*\}$/.test(trimmed)) return false;
+      return true;
+    })
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return frontmatter ? `${frontmatter}\n${body}\n` : body;
+}
+
+/**
  * Valida dados brutos do produto.
  */
 export function validateProductData(product) {
