@@ -26,46 +26,71 @@ const DEFAULT_CONFIG = {
   half_open_max_requests: 1,
 };
 
-const SERVICES = ['amazon', 'groq', 'serper', 'rapidapi', 'network'];
+const SERVICES = ['amazon', 'groq', 'serper', 'rapidapi', 'shopee', 'network'];
 
-function loadState() {
+function loadState(cbFile = CB_FILE) {
   try {
-    if (fs.existsSync(CB_FILE)) {
-      return JSON.parse(fs.readFileSync(CB_FILE, 'utf8'));
+    if (fs.existsSync(cbFile)) {
+      return JSON.parse(fs.readFileSync(cbFile, 'utf8'));
     }
   } catch (_) {}
   return {};
 }
 
-function saveState(state) {
+function saveState(state, cbFile = CB_FILE) {
   try {
-    fs.writeFileSync(CB_FILE, JSON.stringify(state, null, 2));
+    fs.mkdirSync(path.dirname(cbFile), { recursive: true });
+    fs.writeFileSync(cbFile, JSON.stringify(state, null, 2));
   } catch (_) {}
 }
 
 /**
  * Cria um circuit breaker para um serviço.
  */
-export function createCircuitBreaker(serviceName) {
-  const config = loadConfig()?.circuit_breaker || DEFAULT_CONFIG;
-  const state = loadState();
+export function createCircuitBreaker(serviceName, options = {}) {
+  const loadedCfg = loadConfig()?.circuit_breaker || DEFAULT_CONFIG;
+  const config = {
+    ...loadedCfg,
+    ...(options.failureThreshold !== undefined ? { failure_threshold: options.failureThreshold } : {}),
+    ...(options.resetTimeoutMs !== undefined ? { reset_timeout_ms: options.resetTimeoutMs } : {}),
+    ...(options.halfOpenMaxRequests !== undefined ? { half_open_max_requests: options.halfOpenMaxRequests } : {}),
+  };
+  const cbFile = options.stateFile ? path.resolve(options.stateFile) : CB_FILE;
+  const state = loadState(cbFile);
   const key = `cb_${serviceName}`;
 
   if (!state[key]) {
     state[key] = {
       state: 'CLOSED',
       failures: 0,
+      halfOpenAttempts: 0,
       lastFailure: null,
       lastSuccess: null,
       openedAt: null,
     };
-    saveState(state);
+    saveState(state, cbFile);
   }
 
   const svc = state[key];
+  if (typeof svc.halfOpenAttempts !== 'number') {
+    svc.halfOpenAttempts = 0;
+  }
 
   function persist() {
-    saveState(state);
+    saveState(state, cbFile);
+  }
+
+  function getState() {
+    // Se OPEN e já passou reset_timeout, transiciona para HALF_OPEN
+    if (svc.state === 'OPEN' && svc.openedAt !== null) {
+      const elapsed = Date.now() - svc.openedAt;
+      if (elapsed >= config.reset_timeout_ms) {
+        svc.state = 'HALF_OPEN';
+        svc.halfOpenAttempts = 0;
+        persist();
+      }
+    }
+    return svc.state;
   }
 
   return {
@@ -73,25 +98,19 @@ export function createCircuitBreaker(serviceName) {
     name: serviceName,
 
     /** Estado atual: CLOSED | OPEN | HALF_OPEN */
-    getState: () => {
-      // Se OPEN e já passou reset_timeout, transiciona para HALF_OPEN
-      if (svc.state === 'OPEN' && svc.openedAt) {
-        const elapsed = Date.now() - svc.openedAt;
-        if (elapsed >= config.reset_timeout_ms) {
-          svc.state = 'HALF_OPEN';
-          persist();
-        }
-      }
-      return svc.state;
-    },
+    getState,
 
     /** Verifica se pode fazer requisição */
     canRequest: () => {
-      const currentState = this?.getState?.() || svc.state;
+      const currentState = getState();
       if (currentState === 'CLOSED') return true;
       if (currentState === 'HALF_OPEN') {
-        // No HALF_OPEN, permite apenas 1 requisição para testar
-        return svc.failures < config.failure_threshold + config.half_open_max_requests;
+        if (svc.halfOpenAttempts < config.half_open_max_requests) {
+          svc.halfOpenAttempts++;
+          persist();
+          return true;
+        }
+        return false;
       }
       return false;
     },
@@ -100,21 +119,24 @@ export function createCircuitBreaker(serviceName) {
     recordSuccess: () => {
       svc.state = 'CLOSED';
       svc.failures = 0;
+      svc.halfOpenAttempts = 0;
       svc.lastSuccess = Date.now();
       svc.lastFailure = null;
       svc.openedAt = null;
       persist();
     },
 
-    /** Registra falha — pode abrir o circuito */
+    /** Registra falha — pode abrir ou reabrir o circuito */
     recordFailure: (error) => {
+      const currentState = getState();
       svc.failures++;
       svc.lastFailure = Date.now();
 
-      if (svc.failures >= config.failure_threshold) {
+      if (currentState === 'HALF_OPEN' || svc.failures >= config.failure_threshold) {
         const wasOpen = svc.state === 'OPEN';
         svc.state = 'OPEN';
         svc.openedAt = Date.now();
+        svc.halfOpenAttempts = 0;
         if (!wasOpen) {
           console.log(`   ⚠️  Circuit Breaker ABERTO para "${serviceName}" após ${svc.failures} falhas consecutivas`);
         }
@@ -126,6 +148,7 @@ export function createCircuitBreaker(serviceName) {
     reset: () => {
       svc.state = 'CLOSED';
       svc.failures = 0;
+      svc.halfOpenAttempts = 0;
       svc.lastFailure = null;
       svc.lastSuccess = null;
       svc.openedAt = null;
