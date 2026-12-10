@@ -153,13 +153,8 @@ function slugify(text) {
 
 // ── Run novo-post.js (APENAS geração de arquivos, sem git) ────────────────
 
-function runPostGenerator(affiliateUrl, productName, guardEnvVars, logger) {
+function runPostGenerator(affiliateUrl, productName, guardEnvVars, logger, executionId = '') {
   const projectRoot = path.join(__dirname, '..', '..');
-  const historyPreDirty = isPathDirtyInGit(projectRoot, 'scripts/agent/history.json');
-  clearApprovedStagingManifest(projectRoot, executionId);
-
-  let approvedPreBlogFiles = null;
-  let approvedPreImgFiles = null;
   logger.step(`Executando novo-post.js para gerar arquivos...`);
 
   try {
@@ -169,7 +164,12 @@ function runPostGenerator(affiliateUrl, productName, guardEnvVars, logger) {
         cwd:     projectRoot,
         stdio:   'pipe',
         timeout: 5 * 60 * 1000,
-        env: { ...process.env, ...guardEnvVars, PRODUCT_NAME_HINT: productName || '' },
+        env: {
+          ...process.env,
+          ...guardEnvVars,
+          PRODUCT_NAME_HINT: productName || '',
+          AGENT_EXECUTION_ID: executionId || '',
+        },
       }
     );
     logger.pass(`Arquivos do post gerados com sucesso`);
@@ -628,7 +628,7 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
   const execResult = createExecution({ pilar: forcePillar || getPillarForSlot(slotIndex), trigger });
   if (!execResult.lock.acquired) {
     console.log(`⏭️  Lock não adquirido: ${execResult.lock.reason}`);
-    return;
+    return { completed: false, finalState: 'LOCKED', dryRun, reason: execResult.lock.reason };
   }
 
   const executionId = execResult.executionId;
@@ -881,7 +881,7 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
         const preImgFiles = snapshotDirFiles(imgDirLocal);
 
         try {
-        const genOk = runPostGenerator(affUrl, product.name, guard.envVars, logger);
+        const genOk = runPostGenerator(affUrl, product.name, guard.envVars, logger, executionId);
 
         if (!genOk) {
           cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
@@ -900,6 +900,22 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
 
         slug = catalogSlug;
         mdPath = path.join(blogDir, `${slug}.md`);
+
+        // Bloqueia colisão com artigo/imagem preexistente antes de renomear/sobrescrever
+        const catalogCollision = hasPreExistingCollision({
+          mdPath,
+          imgPath: ['.webp', '.jpg', '.png'].map(ext => path.join(imgDirLocal, `${slug}${ext}`)).find(p => preImgFiles.has(path.basename(p))) || '',
+          preBlogFiles,
+          preImgFiles,
+        });
+        if (catalogCollision.collided) {
+          cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
+          telemetry.rejected.contentGeneration.push(product.asin);
+          logger.warn(`⚠️ Colisão bloqueada para ${product.name} [${product.asin}] — ${catalogCollision.reason}`);
+          addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'COLLISION_PREEXISTING', error: catalogCollision.reason, meta: { executionId, slug } });
+          excluded.push(product.asin);
+          continue;
+        }
 
         // Detecta arquivo gerado por novo-post.js
         let generatedSlug = null;
@@ -969,10 +985,22 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
         }
         if (!imgPath) imgPath = imgCandidates[0];
 
+        const finalCollision = hasPreExistingCollision({ mdPath, imgPath, preBlogFiles, preImgFiles });
+        if (finalCollision.collided) {
+          cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
+          telemetry.rejected.contentGeneration.push(product.asin);
+          logger.warn(`⚠️ Colisão bloqueada para ${product.name} [${product.asin}] — ${finalCollision.reason}`);
+          addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'COLLISION_PREEXISTING', error: finalCollision.reason, meta: { executionId, slug } });
+          excluded.push(product.asin);
+          continue;
+        }
+
         logger.pass(`Arquivos gerados: ${slug}`);
 
         // ── 6. VALIDAÇÃO DE COERÊNCIA PRODUTO VS CONTEÚDO ─────────
         // Garante que o título no markdown corresponde ao produto selecionado do catálogo
+        let coherenceResult = null;
+        let imgValidation = null;
         let markdownContent = '';
         try { if (fs.existsSync(mdPath)) markdownContent = fs.readFileSync(mdPath, 'utf8'); } catch (_) {}
 
@@ -1153,7 +1181,7 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
 
         // ── 9. COERÊNCIA SEMÂNTICA (Ponto 6) ───────────────────────
         if (markdownContent) {
-          const coherenceResult = analyzeSemanticCoherence(markdownContent, {
+          coherenceResult = analyzeSemanticCoherence(markdownContent, {
             name: product.name,
             productName: product.name,
             title: product.name,
@@ -1205,7 +1233,7 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
 
         // ── 12. VALIDAÇÃO DE IMAGEM (Ponto 7) ──────────────────────
         if (markdownContent) {
-          const imgValidation = validateImages({
+          imgValidation = validateImages({
             markdown: markdownContent,
             productName: product.name,
             slug,
@@ -1228,12 +1256,12 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
           const finalScore = calculateFinalScore({
             productValidation,
             category: pillar,
-            imageValidation: markdownContent ? { score: 100 } : null,
+            imageValidation: imgValidation,
             seoResult,
             editorialResult,
             auditChecks: auditResult.checks,
             markdownContent,
-            coherenceResult: { score: 100 },
+            coherenceResult,
           });
 
           logger.info('\n' + formatScoreSummary(finalScore));
@@ -1260,6 +1288,7 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
         if (!hashIntegrity) {
           telemetry.rejected.hashIntegrity.push(product.asin);
           logger.fail(`❌ HASH DO PRODUTO ALTERADO! Pipeline corrompido. ABORTANDO.`);
+          cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, preImgFiles, mdPath, imgPath, logger });
           addToDeadLetter({ asin: product.asin, productName: product.name, pillar, stage: 'HASH_VALIDATION', error: 'Hash alterado durante pipeline', meta: { executionId, initialHash: productHash, finalHash } });
           excluded.push(product.asin);
           continue;
@@ -1518,9 +1547,16 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
     console.log('🧪 DRY RUN — LIMPANDO ARTEFATOS (nada foi persistido)');
     console.log('='.repeat(70));
 
-    // Remove arquivos gerados
-    try { if (fs.existsSync(mdPath)) { fs.unlinkSync(mdPath); console.log(`   🗑️  Removido: ${mdPath}`); } } catch (_) {}
-    try { if (fs.existsSync(imgPath)) { fs.unlinkSync(imgPath); console.log(`   🗑️  Removido: ${imgPath}`); } } catch (_) {}
+    // Remove arquivos gerados na tentativa atual (preserva arquivos pré-existentes)
+    cleanupAttemptArtifacts({
+      blogDir: path.join(projectRoot, 'src', 'content', 'blog'),
+      imgDirLocal: path.join(projectRoot, 'public', 'images', 'posts'),
+      preBlogFiles: approvedPreBlogFiles,
+      preImgFiles: approvedPreImgFiles,
+      mdPath,
+      imgPath,
+      logger,
+    });
 
     // Remove state da state machine
     stateMachine.cleanup();
@@ -1605,6 +1641,7 @@ export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'sched
   logger.flush({ status: completed ? 'success' : 'fail', executionId, produto: product?.name, asin: product?.asin, pillar, dryRun });
 
   logger.info(`Pipeline finalizado: ${finalState} em ${Math.round(collector.getTotalTime())}ms`);
+  return { completed, finalState, dryRun };
   } finally {
     releaseLock();
   }
@@ -1701,7 +1738,7 @@ if (isMainModule) {
     const logger = createExecutionLogger({ pilar: forcePillar || 'auto', trigger: dryRun ? 'dry-run' : 'manual' });
     logger.info(`⚡ --now ${forcePillar ? `(pilar: ${forcePillar})` : '(rotação automática)'}${dryRun ? ' [DRY RUN]' : ''}`);
     runJob(forcePillar, slotIndex, 'manual', dryRun)
-      .then(() => process.exit(0))
+      .then((result) => process.exit(computeCliExitCode(result)))
       .catch(err => {
         const errLogger = createExecutionLogger({ pilar: 'error', trigger: 'manual' });
         errLogger.error(err.message);
