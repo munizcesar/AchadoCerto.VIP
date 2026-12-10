@@ -43,38 +43,61 @@ export function generateExecutionId() {
  * @returns {{ acquired: boolean, reason: string }}
  */
 export function acquireLock(lockFile = LOCK_FILE) {
-  try {
-    if (fs.existsSync(lockFile)) {
-      const lock = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
-      const age = Date.now() - new Date(lock.acquiredAt).getTime();
+  const MAX_LOCK_AGE_MS = 30 * 60 * 1000;
+  const executionId = generateExecutionId();
+  const payload = JSON.stringify({
+    executionId,
+    acquiredAt: new Date().toISOString(),
+    pid: process.pid,
+    host: process.env.HOSTNAME || 'local',
+  }, null, 2);
 
-      if (age < 30 * 60 * 1000) {
-        // Lock recente — outro processo está rodando
-        return {
-          acquired: false,
-          reason: `Lock ocupado por ${lock.executionId} desde ${lock.acquiredAt} (${Math.round(age / 1000)}s atrás)`,
-        };
+  fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      fs.writeFileSync(lockFile, payload, { flag: 'wx', encoding: 'utf8' });
+      return { acquired: true, reason: 'ok', executionId };
+    } catch (err) {
+      if (err.code !== 'EEXIST') {
+        return { acquired: false, reason: `Erro ao criar lock: ${err.message}` };
       }
 
-      // Lock expirado — processo anterior morreu
-      console.log(`   ⚠️  Lock expirado (${Math.round(age / 1000)}s) — removendo lock órfão de ${lock.executionId}`);
-    }
-  } catch (_) {}
+      let existingLock = null;
+      let isExpired = false;
+      try {
+        existingLock = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+        const acquiredAtMs = new Date(existingLock.acquiredAt).getTime();
+        const age = Number.isFinite(acquiredAtMs) ? Date.now() - acquiredAtMs : Infinity;
+        if (age < MAX_LOCK_AGE_MS) {
+          return {
+            acquired: false,
+            reason: `Lock ocupado por ${existingLock.executionId} desde ${existingLock.acquiredAt} (${Math.round(age / 1000)}s atrás)`,
+          };
+        }
+        isExpired = true;
+      } catch (_) {
+        // Lock ilegível/corrompido: trata como expirado apenas uma vez via rename atômico
+        isExpired = true;
+      }
 
-  // Adquire lock
-  const executionId = generateExecutionId();
-  try {
-    fs.mkdirSync(path.dirname(lockFile), { recursive: true });
-    fs.writeFileSync(lockFile, JSON.stringify({
-      executionId,
-      acquiredAt: new Date().toISOString(),
-      pid: process.pid,
-      host: process.env.HOSTNAME || 'local',
-    }, null, 2));
-    return { acquired: true, reason: 'ok', executionId };
-  } catch (err) {
-    return { acquired: false, reason: `Erro ao criar lock: ${err.message}` };
+      if (!isExpired || attempt > 0) {
+        return { acquired: false, reason: 'Lock ocupado por outra execução concorrente' };
+      }
+
+      // Remoção condicional atômica: apenas o processo que vencer renameSync limpa o lock órfão
+      const stalePath = `${lockFile}.stale.${process.pid}.${Date.now()}`;
+      try {
+        fs.renameSync(lockFile, stalePath);
+        try { fs.unlinkSync(stalePath); } catch (_) {}
+        console.log(`   ⚠️  Lock expirado — removendo lock órfão de ${existingLock?.executionId || 'desconhecido'}`);
+      } catch (_) {
+        return { acquired: false, reason: 'Lock expirado já assumido por outra execução concorrente' };
+      }
+    }
   }
+
+  return { acquired: false, reason: 'Não foi possível adquirir lock exclusivo' };
 }
 
 /**
