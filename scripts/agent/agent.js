@@ -23,7 +23,7 @@
  *   node scripts/agent/agent.js --status     ← status do agente
  */
 
-import { execSync } from 'child_process';
+import { execSync, execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -61,13 +61,14 @@ import { generateDashboard }                         from './monitoring/dashboar
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
+const isMainModule = Boolean(process.argv[1] && path.resolve(process.argv[1]) === __filename);
 
 config({ path: path.join(__dirname, '..', '..', 'backend', '.env') });
 
 // ── Config ─────────────────────────────────────────────────────────────────
 
 const AMAZON_TAG = process.env.AMAZON_AFFILIATE_TAG;
-if (!AMAZON_TAG) {
+if (!AMAZON_TAG && isMainModule) {
   console.error('❌ ERRO CRÍTICO: variável AMAZON_AFFILIATE_TAG não definida no .env!');
   process.exit(1);
 }
@@ -154,6 +155,11 @@ function slugify(text) {
 
 function runPostGenerator(affiliateUrl, productName, guardEnvVars, logger) {
   const projectRoot = path.join(__dirname, '..', '..');
+  const historyPreDirty = isPathDirtyInGit(projectRoot, 'scripts/agent/history.json');
+  clearApprovedStagingManifest(projectRoot, executionId);
+
+  let approvedPreBlogFiles = null;
+  let approvedPreImgFiles = null;
   logger.step(`Executando novo-post.js para gerar arquivos...`);
 
   try {
@@ -323,9 +329,274 @@ export function cleanupAttemptArtifacts({ blogDir, imgDirLocal, preBlogFiles, pr
   return { removed, restored };
 }
 
+export const APPROVED_STAGING_MANIFEST = 'scripts/agent/.approved-staging.json';
+
+const AUTHORIZED_STAGING_PATTERNS = [
+  /^src\/content\/blog\/[^/]+\.md$/,
+  /^public\/images\/posts\/[^/]+\.(webp|png|jpe?g)$/i,
+  /^scripts\/agent\/history\.json$/,
+];
+
+export function validateStagingPath(relPath, projectRoot) {
+  if (!relPath || typeof relPath !== 'string') {
+    throw new Error('Caminho de staging vazio ou inválido');
+  }
+  if (/[\0\r\n*?<>|]/.test(relPath) || relPath.trim() !== relPath) {
+    throw new Error(`Caminho de staging malformado: "${relPath}"`);
+  }
+  if (path.isAbsolute(relPath) || /^[a-zA-Z]:/.test(relPath) || relPath.startsWith('/') || relPath.startsWith('\\')) {
+    throw new Error(`Caminho absoluto não permitido no staging: "${relPath}"`);
+  }
+
+  const normalized = relPath.replace(/\\/g, '/');
+  if (normalized.endsWith('/')) {
+    throw new Error(`Diretórios não são permitidos no staging: "${relPath}"`);
+  }
+  if (normalized.split('/').includes('..') || normalized.includes('..')) {
+    throw new Error(`Path traversal não permitido no staging: "${relPath}"`);
+  }
+
+  const isAuthorized = AUTHORIZED_STAGING_PATTERNS.some(pattern => pattern.test(normalized));
+  if (!isAuthorized) {
+    throw new Error(`Caminho fora das áreas autorizadas para staging: "${normalized}"`);
+  }
+
+  const resolvedRoot = path.resolve(projectRoot);
+  const resolvedTarget = path.resolve(resolvedRoot, normalized);
+  if (!resolvedTarget.startsWith(`${resolvedRoot}${path.sep}`)) {
+    throw new Error(`Caminho escapa da raiz do projeto: "${normalized}"`);
+  }
+  if (!fs.existsSync(resolvedTarget) || !fs.statSync(resolvedTarget).isFile()) {
+    throw new Error(`Arquivo aprovado não existe no disco: "${normalized}"`);
+  }
+
+  return normalized;
+}
+
+export function validateApprovedStagingPaths(paths, projectRoot) {
+  if (!Array.isArray(paths)) {
+    throw new Error('Lista de caminhos aprovados inválida');
+  }
+  const unique = [];
+  const seen = new Set();
+  for (const item of paths) {
+    const validated = validateStagingPath(item, projectRoot);
+    if (!seen.has(validated)) {
+      seen.add(validated);
+      unique.push(validated);
+    }
+  }
+  return unique;
+}
+
+export function clearApprovedStagingManifest(projectRoot, expectedExecutionId = null) {
+  const manifestPath = path.join(projectRoot, APPROVED_STAGING_MANIFEST);
+  try {
+    if (fs.existsSync(manifestPath)) {
+      if (expectedExecutionId) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          if (parsed?.executionId && parsed.executionId !== expectedExecutionId) {
+            return false;
+          }
+        } catch (_) {}
+      }
+      fs.unlinkSync(manifestPath);
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+export function hasPreExistingCollision({ mdPath, imgPath, preBlogFiles, preImgFiles }) {
+  if (mdPath && preBlogFiles instanceof Map && preBlogFiles.has(path.basename(mdPath))) {
+    return { collided: true, reason: `Artigo preexistente preservado: ${path.basename(mdPath)}` };
+  }
+  if (imgPath && preImgFiles instanceof Map && preImgFiles.has(path.basename(imgPath))) {
+    return { collided: true, reason: `Imagem preexistente preservada: ${path.basename(imgPath)}` };
+  }
+  return { collided: false, reason: '' };
+}
+
+export function isPathDirtyInGit(projectRoot, relPath, gitRunner = execFileSync) {
+  try {
+    const out = gitRunner('git', ['status', '--porcelain', '--', relPath], {
+      cwd: projectRoot,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
+    const dirty = String(out || '').trim().length > 0;
+    return { checked: true, dirty, reason: dirty ? `${relPath} já possuía alterações antes da execução` : 'limpo' };
+  } catch (err) {
+    return { checked: false, dirty: true, reason: `Não foi possível comprovar estado limpo de ${relPath} no Git: ${err.message}` };
+  }
+}
+
+export function buildApprovedArtifactPaths({
+  projectRoot,
+  mdPath,
+  imgPath,
+  preBlogFiles,
+  preImgFiles,
+  historyPreDirty = { checked: true, dirty: false },
+  logger = null,
+}) {
+  if (!(preBlogFiles instanceof Map) || !(preImgFiles instanceof Map)) {
+    throw new Error('Snapshots da tentativa aprovada são obrigatórios para montar o manifesto');
+  }
+
+  const collision = hasPreExistingCollision({ mdPath, imgPath, preBlogFiles, preImgFiles });
+  if (collision.collided) {
+    throw new Error(`Colisão com arquivo preexistente bloqueada no manifesto: ${collision.reason}`);
+  }
+
+  const approvedPaths = [];
+  if (mdPath && fs.existsSync(mdPath)) {
+    approvedPaths.push(path.relative(projectRoot, mdPath).replace(/\\/g, '/'));
+  }
+  if (imgPath && fs.existsSync(imgPath)) {
+    approvedPaths.push(path.relative(projectRoot, imgPath).replace(/\\/g, '/'));
+  }
+
+  const historyFile = path.join(projectRoot, 'scripts', 'agent', 'history.json');
+  if (fs.existsSync(historyFile)) {
+    if (historyPreDirty && historyPreDirty.checked && !historyPreDirty.dirty) {
+      approvedPaths.push('scripts/agent/history.json');
+    } else if (logger) {
+      logger.warn(`⚠️ scripts/agent/history.json excluído do manifesto: ${historyPreDirty?.reason || 'alteração anterior detectada'}`);
+    }
+  }
+
+  return approvedPaths;
+}
+
+export function getGitStagedFiles(projectRoot, gitRunner = execFileSync) {
+  const out = gitRunner('git', ['diff', '--cached', '--name-only'], {
+    cwd: projectRoot,
+    encoding: 'utf8',
+    stdio: 'pipe',
+  });
+  return String(out || '')
+    .split(/\r?\n/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+export function writeApprovedStagingManifest({ projectRoot, executionId = null, paths = [] }) {
+  if (!paths || paths.length === 0) {
+    clearApprovedStagingManifest(projectRoot, executionId);
+    return null;
+  }
+  if (!executionId || typeof executionId !== 'string') {
+    throw new Error('executionId obrigatório para registrar manifesto de staging');
+  }
+
+  const manifestPath = path.join(projectRoot, APPROVED_STAGING_MANIFEST);
+  if (fs.existsSync(manifestPath)) {
+    try {
+      const existing = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      if (existing?.executionId && existing.executionId !== executionId) {
+        throw new Error(`Manifesto pendente pertence a outra execução (${existing.executionId})`);
+      }
+    } catch (err) {
+      if (err.message.includes('Manifesto pendente pertence')) throw err;
+    }
+  }
+
+  const validatedPaths = validateApprovedStagingPaths(paths, projectRoot);
+  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+  const payload = {
+    executionId,
+    generatedAt: new Date().toISOString(),
+    paths: validatedPaths,
+  };
+  fs.writeFileSync(manifestPath, JSON.stringify(payload, null, 2), 'utf8');
+  return manifestPath;
+}
+
+export function readAndValidateStagingManifest(projectRoot) {
+  const manifestPath = path.join(projectRoot, APPROVED_STAGING_MANIFEST);
+  if (!fs.existsSync(manifestPath)) {
+    return { exists: false, executionId: null, paths: [] };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  } catch (err) {
+    throw new Error(`Manifesto de staging corrompido: ${err.message}`);
+  }
+  if (!parsed || !Array.isArray(parsed.paths)) {
+    throw new Error('Manifesto de staging inválido: campo "paths" ausente');
+  }
+  if (!parsed.executionId || typeof parsed.executionId !== 'string') {
+    throw new Error('Manifesto de staging inválido: executionId ausente');
+  }
+  const validatedPaths = validateApprovedStagingPaths(parsed.paths, projectRoot);
+  return {
+    exists: true,
+    executionId: parsed.executionId,
+    paths: validatedPaths,
+  };
+}
+
+export function stageApprovedManifest(projectRoot, optionsOrGitRunner = {}) {
+  const options = typeof optionsOrGitRunner === 'function'
+    ? { gitRunner: optionsOrGitRunner }
+    : (optionsOrGitRunner || {});
+  const gitRunner = options.gitRunner || execFileSync;
+  const expectedExecutionId = options.expectedExecutionId || null;
+  const lockFile = options.lockFile || path.join(projectRoot, 'scripts', 'agent', 'agent.lock');
+
+  const lock = acquireLock(lockFile);
+  if (!lock.acquired) {
+    throw new Error(`Staging bloqueado por lock ativo: ${lock.reason}`);
+  }
+
+  try {
+    const preStaged = getGitStagedFiles(projectRoot, gitRunner);
+    if (preStaged.length > 0) {
+      throw new Error(`Git index já possui arquivos staged antes do staging automático: ${preStaged.join(', ')}`);
+    }
+
+    const manifest = readAndValidateStagingManifest(projectRoot);
+    if (!manifest.exists || manifest.paths.length === 0) {
+      clearApprovedStagingManifest(projectRoot);
+      return { staged: [], executionId: manifest.executionId || null };
+    }
+
+    if (expectedExecutionId && manifest.executionId !== expectedExecutionId) {
+      throw new Error(`Manifesto pertence à execução "${manifest.executionId}", esperado "${expectedExecutionId}"`);
+    }
+
+    for (const filePath of manifest.paths) {
+      gitRunner('git', ['add', '--', filePath], { cwd: projectRoot, stdio: 'pipe' });
+    }
+
+    const postStaged = getGitStagedFiles(projectRoot, gitRunner);
+    const expectedSet = new Set(manifest.paths);
+    const extraOrInvalid = postStaged.filter(f => !expectedSet.has(f));
+    const missing = manifest.paths.filter(f => !postStaged.includes(f));
+
+    if (extraOrInvalid.length > 0 || missing.length > 0) {
+      throw new Error(
+        `Divergência detectada no Git index após staging (extras: [${extraOrInvalid.join(', ')}], ausentes: [${missing.join(', ')}])`
+      );
+    }
+
+    clearApprovedStagingManifest(projectRoot, manifest.executionId);
+    return { staged: manifest.paths, executionId: manifest.executionId };
+  } finally {
+    releaseLock(lock.executionId, lockFile);
+  }
+}
+
+export function computeCliExitCode(result) {
+  return result && result.completed ? 0 : 1;
+}
+
 // ── Pipeline de publicação (state machine integrada) ──────────────────────
 
-async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', dryRun = false) {
+export async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', dryRun = false) {
   // 1. Execution ID + Lock
   const execResult = createExecution({ pilar: forcePillar || getPillarForSlot(slotIndex), trigger });
   if (!execResult.lock.acquired) {
@@ -339,6 +610,11 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
   const stateMachine = createStateMachine(executionId, { pilar: pillar, trigger });
   const collector = createMetricsCollector(executionId, pillar);
   const projectRoot = path.join(__dirname, '..', '..');
+  const historyPreDirty = isPathDirtyInGit(projectRoot, 'scripts/agent/history.json');
+  clearApprovedStagingManifest(projectRoot, executionId);
+
+  let approvedPreBlogFiles = null;
+  let approvedPreImgFiles = null;
 
   try {
   let pipelineFailed = false;
@@ -424,8 +700,6 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
       const MAX_ATTEMPTS = Math.min(pool.length, 15);
       let attempt = 0;
       let productSelected = false;
-      let approvedPreBlogFiles = null;
-      let approvedPreImgFiles = null;
 
       // ── TELEMETRIA DO POOL ──
       const telemetry = {
@@ -1258,6 +1532,25 @@ async function runJob(forcePillar = null, slotIndex = 0, trigger = 'schedule', d
     });
 
     logger.pass(`Post registrado no histórico`);
+
+    const approvedPaths = buildApprovedArtifactPaths({
+      projectRoot,
+      mdPath,
+      imgPath,
+      preBlogFiles: approvedPreBlogFiles,
+      preImgFiles: approvedPreImgFiles,
+      historyPreDirty,
+      logger,
+    });
+    writeApprovedStagingManifest({ projectRoot, executionId, paths: approvedPaths });
+    if (process.env.GITHUB_ENV) {
+      try {
+        fs.appendFileSync(process.env.GITHUB_ENV, `APPROVED_EXECUTION_ID=${executionId}\n`, 'utf8');
+      } catch (_) {}
+    }
+    logger.info(`📦 Manifesto de staging aprovado registrado (${approvedPaths.length} arquivo(s), executionId=${executionId})`);
+  } else {
+    clearApprovedStagingManifest(projectRoot, executionId);
   }
 
   // Métricas (sempre salva, mesmo em dry run — para referência)
@@ -1303,9 +1596,29 @@ function startScheduler() {
 
 // ── CLI ─────────────────────────────────────────────────────────────────────
 
-const args = process.argv.slice(2);
+if (isMainModule) {
+  const args = process.argv.slice(2);
 
-if (args.includes('--status')) {
+  if (args.includes('--stage-approved')) {
+    try {
+      const execArg = args.find(a => a.startsWith('--execution-id='));
+      const expectedExecutionId = execArg
+        ? execArg.slice('--execution-id='.length)
+        : (process.env.APPROVED_EXECUTION_ID || null);
+      const { staged } = stageApprovedManifest(path.join(__dirname, '..', '..'), { expectedExecutionId });
+      if (staged.length === 0) {
+        console.log('⚠️  Nenhum artefato aprovado para staging nesta execução');
+      } else {
+        console.log(`✅ Staging validado (${staged.length} arquivo(s)): ${staged.join(', ')}`);
+      }
+      process.exit(0);
+    } catch (err) {
+      console.error(`❌ Erro na validação/staging dos artefatos aprovados: ${err.message}`);
+      process.exit(1);
+    }
+  }
+
+  if (args.includes('--status')) {
   console.log(`\n📊 STATUS DO AGENTE — ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}\n`);
 
   const history = loadHistory();
@@ -1336,24 +1649,25 @@ if (args.includes('--status')) {
     console.log('  Nenhum log encontrado');
   }
 
-  console.log('');
-  process.exit(0);
-}
+    console.log('');
+    process.exit(0);
+  }
 
-if (args.includes('--now')) {
-  const dryRun = args.includes('--dry-run');
-  const forcePillar = args.find(a => PILLARS.includes(a)) || null;
-  const slotIndex = forcePillar ? 0 : getCurrentSlotIndex();
-  const logger = createExecutionLogger({ pilar: forcePillar || 'auto', trigger: dryRun ? 'dry-run' : 'manual' });
-  logger.info(`⚡ --now ${forcePillar ? `(pilar: ${forcePillar})` : '(rotação automática)'}${dryRun ? ' [DRY RUN]' : ''}`);
-  runJob(forcePillar, slotIndex, 'manual', dryRun)
-    .then(() => process.exit(0))
-    .catch(err => {
-      const errLogger = createExecutionLogger({ pilar: 'error', trigger: 'manual' });
-      errLogger.error(err.message);
-      errLogger.flush({ status: 'error', error: err.message });
-      process.exit(1);
-    });
-} else {
-  startScheduler();
+  if (args.includes('--now')) {
+    const dryRun = args.includes('--dry-run');
+    const forcePillar = args.find(a => PILLARS.includes(a)) || null;
+    const slotIndex = forcePillar ? 0 : getCurrentSlotIndex();
+    const logger = createExecutionLogger({ pilar: forcePillar || 'auto', trigger: dryRun ? 'dry-run' : 'manual' });
+    logger.info(`⚡ --now ${forcePillar ? `(pilar: ${forcePillar})` : '(rotação automática)'}${dryRun ? ' [DRY RUN]' : ''}`);
+    runJob(forcePillar, slotIndex, 'manual', dryRun)
+      .then(() => process.exit(0))
+      .catch(err => {
+        const errLogger = createExecutionLogger({ pilar: 'error', trigger: 'manual' });
+        errLogger.error(err.message);
+        errLogger.flush({ status: 'error', error: err.message });
+        process.exit(1);
+      });
+  } else {
+    startScheduler();
+  }
 }
