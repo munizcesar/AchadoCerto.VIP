@@ -66,16 +66,27 @@ async function runTests() {
     assert.equal(post200.json?.sucesso, true);
     ok('3. POST /api/cache/limpar com token valido retorna 200 e limpa o cache');
 
-    // 4. GET /package.json (e arquivos fora da allowlist) retornam 404; paineis HTML continuam acessiveis
-    const pkgRoot = await httpRequest(port, '/package.json');
-    assert.equal(pkgRoot.status, 404);
-    const pkgBackend = await httpRequest(port, '/backend/package.json');
-    assert.equal(pkgBackend.status, 404);
-    const srvFile = await httpRequest(port, '/backend/server.js');
-    assert.equal(srvFile.status, 404);
-    const panelOk = await httpRequest(port, '/teste.html');
-    assert.equal(panelOk.status, 200);
-    ok('4. GET /package.json e arquivos sensiveis retornam 404; paineis HTML seguem acessiveis');
+    // 4. GET /package.json, arquivos sensiveis e paineis publicos retornam 404; /admin-local retorna 404 com gate desligado
+    const prevAdminPanels = process.env.ENABLE_LOCAL_ADMIN_PANELS;
+    delete process.env.ENABLE_LOCAL_ADMIN_PANELS;
+    try {
+      const pkgRoot = await httpRequest(port, '/package.json');
+      assert.equal(pkgRoot.status, 404);
+      const pkgBackend = await httpRequest(port, '/backend/package.json');
+      assert.equal(pkgBackend.status, 404);
+      const srvFile = await httpRequest(port, '/backend/server.js');
+      assert.equal(srvFile.status, 404);
+      const panelRoot = await httpRequest(port, '/teste.html');
+      assert.equal(panelRoot.status, 404);
+      const panelBackend = await httpRequest(port, '/backend/teste.html');
+      assert.equal(panelBackend.status, 404);
+      const panelAdminLocal = await httpRequest(port, '/admin-local/teste.html');
+      assert.equal(panelAdminLocal.status, 404);
+      ok('4. GET /package.json, arquivos sensiveis e paineis (publicos e /admin-local desligado) retornam 404');
+    } finally {
+      if (prevAdminPanels === undefined) delete process.env.ENABLE_LOCAL_ADMIN_PANELS;
+      else process.env.ENABLE_LOCAL_ADMIN_PANELS = prevAdminPanels;
+    }
   } finally {
     if (prevToken === undefined) delete process.env.ADMIN_API_TOKEN;
     else process.env.ADMIN_API_TOKEN = prevToken;

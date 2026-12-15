@@ -8,6 +8,7 @@ const path = require('path');
 const MercadoLivreAPI = require('./mercadolivre-api');
 const Comparativo = require('./comparativo');
 const {
+  ALLOWED_ADMIN_PANELS,
   escapeHtml,
   safeJsonLd,
   sanitizeHttpUrl,
@@ -16,6 +17,8 @@ const {
   requireAdminAuth,
   isLocalEnvironment,
   isLocalPostSaveEnabled,
+  isLocalAdminPanelsEnabled,
+  isLoopbackRequest,
   buildCorsOptions,
   logSafeError
 } = require('./security');
@@ -75,19 +78,22 @@ const jsonMedium = bodyParser.json({ limit: '32kb' });
 const jsonBulkAdmin = bodyParser.json({ limit: '256kb' });
 const jsonSavePost = bodyParser.json({ limit: '10mb' });
 
-// Servir arquivos estáticos (html) - da pasta PAI (raiz do projeto)
-const ALLOWED_STATIC_PANELS = new Set([
-  'configuracao-afiliados.html',
-  'gerador-posts-ia.html',
-  'gerenciador-afiliados.html',
-  'teste.html'
-]);
-
-for (const panel of ALLOWED_STATIC_PANELS) {
-  app.get([`/${panel}`, `/backend/${panel}`], (_req, res) => {
-    res.sendFile(path.join(__dirname, panel));
-  });
-}
+// Painéis administrativos HTML somente em modo local (loopback) explicitamente habilitado
+app.get('/admin-local/:panel', (req, res) => {
+  if (!isLocalAdminPanelsEnabled()) {
+    return res.status(404).json({ sucesso: false, erro: 'Recurso não encontrado.' });
+  }
+  if (!isLoopbackRequest(req)) {
+    return res.status(403).json({ sucesso: false, erro: 'Acesso restrito ao ambiente local.' });
+  }
+  const panel = req.params.panel;
+  if (!Object.prototype.hasOwnProperty.call(ALLOWED_ADMIN_PANELS, panel)) {
+    return res.status(404).json({ sucesso: false, erro: 'Painel não encontrado.' });
+  }
+  const panelPath = path.resolve(__dirname, ALLOWED_ADMIN_PANELS[panel]);
+  res.set('Cache-Control', 'no-store');
+  return res.sendFile(panelPath);
+});
 
 // Utilitário para validar links do Mercado Livre antes de exibir ao usuário
 async function validarLinkMercadoLivre(url) {
