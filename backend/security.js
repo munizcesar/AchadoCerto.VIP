@@ -108,6 +108,10 @@ function requireAdminAuth(req, res, next) {
   return next();
 }
 
+function isLocalEnvironment() {
+  return !process.env.VERCEL && process.env.NODE_ENV !== 'production';
+}
+
 function logSafeError(context, err) {
   const code = err && err.code ? `[${err.code}] ` : '';
   const msg = err && err.message ? err.message : 'Erro desconhecido';
@@ -124,5 +128,6 @@ module.exports = {
   extractAdminToken,
   safeCompareToken,
   requireAdminAuth,
+  isLocalEnvironment,
   logSafeError
 };
