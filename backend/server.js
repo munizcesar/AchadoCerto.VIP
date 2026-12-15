@@ -92,24 +92,23 @@ for (const panel of ALLOWED_STATIC_PANELS) {
 
 // Utilitário para validar links do Mercado Livre antes de exibir ao usuário
 async function validarLinkMercadoLivre(url) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    const response = await fetch(url, {
-      method: 'GET',
-      redirect: 'follow',
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'AchadoCertoBot/1.0'
-      }
+    const result = await urlGuard.safeExpandUrl(url, {
+      allowedDomains: MERCADO_LIVRE_DOMAINS,
+      maxRedirects: 3,
+      timeoutMs: 5000,
+      maxResponseBytes: 64 * 1024
     });
-    clearTimeout(timeout);
-    const valido = response.status >= 200 && response.status < 400;
-    return { valido, status: response.status };
+    const valido = result.statusCode >= 200 && result.statusCode < 400;
+    return { valido, status: result.statusCode };
   } catch (error) {
-    clearTimeout(timeout);
-    console.warn(`⚠️ Erro ao validar link (${url}):`, error.message);
-    return { valido: false, erro: error.message };
+    logSafeError('⚠️ Erro ao validar link do Mercado Livre:', error);
+    return {
+      valido: false,
+      erro: (error instanceof UrlSecurityError || error instanceof UrlUpstreamError)
+        ? error.message
+        : 'Falha ao validar link.'
+    };
   }
 }
 
