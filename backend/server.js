@@ -16,6 +16,7 @@ const {
   requireAdminAuth,
   isLocalEnvironment,
   isLocalPostSaveEnabled,
+  buildCorsOptions,
   logSafeError
 } = require('./security');
 const {
@@ -68,10 +69,7 @@ try {
 }
 
 // Middleware
-app.use(cors({
-  origin: process.env.ALLOWED_ORIGIN?.split(',') || '*',
-  credentials: true
-}));
+app.use(cors(buildCorsOptions()));
 const jsonSmall = bodyParser.json({ limit: '16kb' });
 const jsonMedium = bodyParser.json({ limit: '32kb' });
 const jsonBulkAdmin = bodyParser.json({ limit: '256kb' });

@@ -116,6 +116,35 @@ function isLocalPostSaveEnabled() {
   return isLocalEnvironment() && process.env.ENABLE_LOCAL_POST_SAVE === 'true';
 }
 
+function buildCorsOptions() {
+  const rawAllowed = process.env.ALLOWED_ORIGIN || '';
+  const allowlist = rawAllowed
+    .split(',')
+    .map(item => item.trim())
+    .filter(item => item.length > 0 && item !== '*' && item.toLowerCase() !== 'null');
+
+  return {
+    origin(origin, callback) {
+      if (origin === undefined) {
+        return callback(null, true);
+      }
+      if (typeof origin !== 'string' || origin.trim().toLowerCase() === 'null') {
+        return callback(null, false);
+      }
+      if (allowlist.includes(origin)) {
+        return callback(null, true);
+      }
+      if (isLocalEnvironment() && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: false,
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Token'],
+    methods: ['GET', 'POST', 'OPTIONS']
+  };
+}
+
 function logSafeError(context, err) {
   const code = err && err.code ? `[${err.code}] ` : '';
   const msg = err && err.message ? err.message : 'Erro desconhecido';
@@ -134,5 +163,6 @@ module.exports = {
   requireAdminAuth,
   isLocalEnvironment,
   isLocalPostSaveEnabled,
+  buildCorsOptions,
   logSafeError
 };
