@@ -1,9 +1,9 @@
 ---
-const products = [
-  { name: 'Smartphone Samsung Galaxy A55', store: 'Mercado Livre', priceOld: 'R$ 1.299', price: 'R$ 899', badge: '-31%' },
-  { name: 'Fone JBL Tune 520BT', store: 'Amazon', priceOld: 'R$ 299', price: 'R$ 179', badge: '-40%' },
-  { name: 'Notebook Lenovo IdeaPad 3', store: 'Magalu', priceOld: 'R$ 3.199', price: 'R$ 2.399', badge: '-25%' },
-  { name: 'Smartwatch Xiaomi Band 8', store: 'Mercado Livre', priceOld: 'R$ 399', price: 'R$ 249', badge: '-38%' },
+const editorialPillars = [
+  { title: 'Casa & Cozinha', subtitle: 'Funcionamento, segurança e critérios de escolha', badge: 'Guia' },
+  { title: 'Saúde & Bem-Estar', subtitle: 'Composição, uso consciente e dúvidas frequentes', badge: 'Análise' },
+  { title: 'Beleza & Cuidados', subtitle: 'Ativos, rotina diária e adequação por perfil', badge: 'Curadoria' },
+  { title: 'Organização & Rotina', subtitle: 'Soluções práticas e durabilidade no dia a dia', badge: 'Evergreen' },
 ];
 ---
 
@@ -20,75 +20,73 @@ const products = [
       <div class="hero-copy">
         <div class="hero-badge">
           <span class="hero-badge-dot"></span>
-          Ofertas selecionadas diariamente
+          Publicação editorial independente
         </div>
 
         <h1 class="hero-title">
-          Os melhores <em>achados do dia</em><br />
-          você encontra aqui
+          Guias práticos e <em>descobertas úteis</em><br />
+          para escolher melhor
         </h1>
 
         <p class="hero-desc">
-          Curadoria diária de promoções reais no Mercado Livre, Magalu e Amazon.
-          Ofertas selecionadas, sem spam — só o que realmente vale a pena.
+          Explicações técnicas, critérios objetivos de escolha e dúvidas reais sobre produtos do dia a dia — sem preços enganosos ou falsas urgências.
         </p>
 
         <div class="hero-ctas">
+          <a href="/blog" class="btn-primary">
+            Explorar guias e análises →
+          </a>
           <a
             href="https://whatsapp.com/channel/0029VbC8hocDJ6H0vLWZlm2w"
             target="_blank" rel="noopener"
-            class="btn-primary"
+            class="btn-ghost"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            Entrar no Canal VIP
+            Canal de atualizações
           </a>
-          <a href="/blog" class="btn-ghost">Ver todos os achados →</a>
         </div>
 
         <div class="hero-stats">
           <div class="hero-stat">
-            <strong>+10k</strong>
-            <span>Membros VIP</span>
+            <strong>Evergreen</strong>
+            <span>Conteúdo útil</span>
           </div>
           <div class="hero-stat-divider"></div>
           <div class="hero-stat">
-            <strong>Diário</strong>
-            <span>Atualizado</span>
+            <strong>Técnico</strong>
+            <span>Baseado em fontes</span>
           </div>
           <div class="hero-stat-divider"></div>
           <div class="hero-stat">
-            <strong>100%</strong>
-            <span>Verificado</span>
+            <strong>Isento</strong>
+            <span>Sem preços fictícios</span>
           </div>
         </div>
       </div>
 
-      <!-- Card produtos -->
+      <!-- Card editorial -->
       <div class="hero-card" aria-hidden="true">
         <div class="hero-card-header">
           <span class="live-dot"></span>
-          <span class="live-label">Achados agora</span>
-          <span class="live-count">{products.length} ofertas</span>
+          <span class="live-label">Pilares editoriais</span>
+          <span class="live-count">{editorialPillars.length} áreas</span>
         </div>
         <div class="hero-card-list">
-          {products.map(p => (
+          {editorialPillars.map(p => (
             <div class="product-row">
               <div class="product-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(249,115,22,0.7)" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(249,115,22,0.85)" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               </div>
               <div class="product-info">
-                <span class="product-name">{p.name}</span>
-                <span class="product-store">{p.store}</span>
+                <span class="product-name">{p.title}</span>
+                <span class="product-store">{p.subtitle}</span>
               </div>
               <div class="product-pricing">
-                <span class="price-old">{p.priceOld}</span>
-                <span class="price-new">{p.price}</span>
-                <span class="price-badge">{p.badge}</span>
+                <span class="editorial-tag">{p.badge}</span>
               </div>
             </div>
           ))}
         </div>
-        <a href="/blog" class="hero-card-cta">Ver todos os achados →</a>
+        <a href="/blog" class="hero-card-cta">Ver todos os artigos →</a>
       </div>
 
     </div>
@@ -288,17 +286,15 @@ const products = [
   .product-store { font-size: 0.68rem; color: rgba(255,255,255,0.38); }
 
   .product-pricing { text-align: right; flex-shrink: 0; }
-  .price-old { display: block; font-size: 0.65rem; color: rgba(255,255,255,0.3); text-decoration: line-through; }
-  .price-new { display: block; font-size: 0.85rem; font-weight: 700; color: #fff; }
-  .price-badge {
+  .editorial-tag {
     display: inline-block;
-    background: linear-gradient(135deg, #f97316, #ec4899);
-    color: #fff;
-    font-size: 0.62rem;
-    font-weight: 800;
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
-    margin-top: 0.1rem;
+    background: rgba(249,115,22,0.16);
+    border: 1px solid rgba(249,115,22,0.35);
+    color: #fed7aa;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
   }
 
   .hero-card-cta {
