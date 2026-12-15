@@ -1202,11 +1202,15 @@ app.get('/api/afiliado/:produtoId', affiliatesRateLimiter, (req, res) => {
       }
     }
 
+    const targetUrl = produto.afiliado_url
+      || (produto.afiliados && produto.afiliados.mercadolivre && produto.afiliados.mercadolivre.url)
+      || null;
+
     console.log(`📊 Clique registrado: ${produtoId} | Página: ${paginaSegura || 'desconhecida'} | Total: ${produto.cliques}`);
 
     res.json({
       sucesso: true,
-      url: produto.afiliado_url,
+      url: targetUrl,
       produto: produto.titulo,
       cliques: produto.cliques,
       pagina: paginaSegura
