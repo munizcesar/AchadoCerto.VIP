@@ -270,20 +270,42 @@ async function testRetry(retModule) {
 
 async function testDeadLetter(dlqModule) {
   console.log('\n📌 DEAD LETTER QUEUE');
-  const { addToDeadLetter, listDeadLetter, getDeadLetterSummary } = dlqModule;
+  const [{ default: fs }, { default: os }, { default: path }] = await Promise.all([
+    import('fs'),
+    import('os'),
+    import('path'),
+  ]);
+  const prevEnv = process.env.DLQ_FILE_PATH;
+  const tempDlqFile = path.join(os.tmpdir(), `test-dlq-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`);
+  process.env.DLQ_FILE_PATH = tempDlqFile;
 
-  addToDeadLetter({
-    asin: 'TEST-001', productName: 'Produto Teste', pillar: 'test',
-    stage: 'FETCH_DATA', error: 'Fonte indisponível',
-  });
+  try {
+    const { addToDeadLetter, listDeadLetter, getDeadLetterSummary } = dlqModule;
 
-  const dlq = listDeadLetter();
-  assert(dlq.length > 0, 'Itens adicionados');
-  assert(dlq[0].asin === 'TEST-001', 'ASIN registrado');
-  assert(dlq[0].status === 'pending', 'Status pending');
+    addToDeadLetter({
+      asin: 'TEST-001', productName: 'Produto Teste', pillar: 'test',
+      stage: 'FETCH_DATA', error: 'Fonte indisponível',
+    });
 
-  const summary = getDeadLetterSummary();
-  assert(summary.total > 0, 'Resumo com total');
+    const dlq = listDeadLetter();
+    assert(dlq.length > 0, 'Itens adicionados');
+    assert(dlq[0].asin === 'TEST-001', 'ASIN registrado');
+    assert(dlq[0].status === 'pending', 'Status pending');
+
+    const summary = getDeadLetterSummary();
+    assert(summary.total > 0, 'Resumo com total');
+  } finally {
+    if (prevEnv !== undefined) {
+      process.env.DLQ_FILE_PATH = prevEnv;
+    } else {
+      delete process.env.DLQ_FILE_PATH;
+    }
+    try {
+      if (fs.existsSync(tempDlqFile)) {
+        fs.unlinkSync(tempDlqFile);
+      }
+    } catch (_) {}
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════

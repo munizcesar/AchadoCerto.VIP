@@ -15,7 +15,11 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname   = path.dirname(__filename);
-const DLQ_FILE    = path.join(__dirname, 'dead-letter-queue.json');
+const DEFAULT_DLQ_FILE = path.join(__dirname, 'dead-letter-queue.json');
+
+export function getDlqPath() {
+  return process.env.DLQ_FILE_PATH || DEFAULT_DLQ_FILE;
+}
 
 /**
  * Adiciona uma publicação falha à DLQ.
@@ -30,10 +34,11 @@ const DLQ_FILE    = path.join(__dirname, 'dead-letter-queue.json');
  */
 export function addToDeadLetter(entry) {
   let dlq = [];
+  const dlqFile = getDlqPath();
 
   try {
-    if (fs.existsSync(DLQ_FILE)) {
-      dlq = JSON.parse(fs.readFileSync(DLQ_FILE, 'utf8'));
+    if (fs.existsSync(dlqFile)) {
+      dlq = JSON.parse(fs.readFileSync(dlqFile, 'utf8'));
     }
   } catch (_) {}
 
@@ -53,8 +58,8 @@ export function addToDeadLetter(entry) {
   if (dlq.length > 200) dlq = dlq.slice(-200);
 
   try {
-    fs.mkdirSync(path.dirname(DLQ_FILE), { recursive: true });
-    fs.writeFileSync(DLQ_FILE, JSON.stringify(dlq, null, 2));
+    fs.mkdirSync(path.dirname(dlqFile), { recursive: true });
+    fs.writeFileSync(dlqFile, JSON.stringify(dlq, null, 2));
   } catch (_) {}
 }
 
@@ -63,8 +68,9 @@ export function addToDeadLetter(entry) {
  */
 export function listDeadLetter(status = null) {
   try {
-    if (!fs.existsSync(DLQ_FILE)) return [];
-    const dlq = JSON.parse(fs.readFileSync(DLQ_FILE, 'utf8'));
+    const dlqFile = getDlqPath();
+    if (!fs.existsSync(dlqFile)) return [];
+    const dlq = JSON.parse(fs.readFileSync(dlqFile, 'utf8'));
     if (status) return dlq.filter(e => e.status === status);
     return dlq;
   } catch {
@@ -77,8 +83,9 @@ export function listDeadLetter(status = null) {
  */
 export function markAsReprocessed(asin) {
   try {
-    if (!fs.existsSync(DLQ_FILE)) return false;
-    const dlq = JSON.parse(fs.readFileSync(DLQ_FILE, 'utf8'));
+    const dlqFile = getDlqPath();
+    if (!fs.existsSync(dlqFile)) return false;
+    const dlq = JSON.parse(fs.readFileSync(dlqFile, 'utf8'));
     let found = false;
     for (const entry of dlq) {
       if (entry.asin === asin && entry.status === 'pending') {
@@ -89,7 +96,7 @@ export function markAsReprocessed(asin) {
         break;
       }
     }
-    if (found) fs.writeFileSync(DLQ_FILE, JSON.stringify(dlq, null, 2));
+    if (found) fs.writeFileSync(dlqFile, JSON.stringify(dlq, null, 2));
     return found;
   } catch {
     return false;
@@ -101,11 +108,12 @@ export function markAsReprocessed(asin) {
  */
 export function cleanDeadLetter() {
   try {
-    if (!fs.existsSync(DLQ_FILE)) return 0;
-    const dlq = JSON.parse(fs.readFileSync(DLQ_FILE, 'utf8'));
+    const dlqFile = getDlqPath();
+    if (!fs.existsSync(dlqFile)) return 0;
+    const dlq = JSON.parse(fs.readFileSync(dlqFile, 'utf8'));
     const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
     const filtered = dlq.filter(e => new Date(e.failedAt).getTime() > cutoff);
-    fs.writeFileSync(DLQ_FILE, JSON.stringify(filtered, null, 2));
+    fs.writeFileSync(dlqFile, JSON.stringify(filtered, null, 2));
     return dlq.length - filtered.length;
   } catch {
     return 0;
