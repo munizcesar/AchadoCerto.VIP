@@ -339,10 +339,10 @@ app.get('/api/produtos-ml-aleatorios', rateLimiters.produtosAleatorios, async (r
     });
 
   } catch (error) {
-    console.error('❌ Erro ao buscar produtos aleatórios:', error);
+    logSafeError('❌ Erro ao buscar produtos aleatórios:', error);
     res.status(500).json({
       sucesso: false,
-      erro: error.message,
+      erro: 'Erro interno ao buscar produtos.',
       produtos: []
     });
   }
@@ -470,9 +470,9 @@ app.get('/api/post-aleatorio', rateLimiters.postAleatorio, async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Erro ao buscar post aleatório:', error);
+    logSafeError('❌ Erro ao buscar post aleatório:', error);
     res.status(500).json({
-      erro: error.message,
+      erro: 'Erro interno ao buscar post aleatório.',
       sucesso: false
     });
   }
@@ -551,9 +551,9 @@ app.post('/api/expandir-link', rateLimiters.expandirLink, jsonSmall, async (req,
         expandido: false
       });
     }
-    console.error('❌ Erro no endpoint expandir-link:', error);
+    logSafeError('❌ Erro no endpoint expandir-link:', error);
     res.status(500).json({
-      erro: error.message,
+      erro: 'Erro interno ao expandir link.',
       expandido: false
     });
   }
@@ -619,9 +619,9 @@ app.post('/api/produto', rateLimiters.produto, jsonSmall, async (req, res) => {
         sucesso: false
       });
     }
-    console.error('❌ Erro:', error);
+    logSafeError('❌ Erro em /api/produto:', error);
     res.status(500).json({
-      erro: error.message,
+      erro: 'Erro interno ao buscar produto.',
       sucesso: false
     });
   }
@@ -898,8 +898,9 @@ app.post('/api/avaliacoes', rateLimiters.avaliacoes, jsonSmall, async (req, res)
         sucesso: false
       });
     }
+    logSafeError('❌ Erro em /api/avaliacoes:', error);
     res.status(500).json({
-      erro: error.message,
+      erro: 'Erro interno ao buscar avaliações.',
       sucesso: false
     });
   }
@@ -920,8 +921,9 @@ app.get('/api/buscar/:termo', rateLimiters.buscar, async (req, res) => {
     });
 
   } catch (error) {
+    logSafeError('❌ Erro em /api/buscar:', error);
     res.status(500).json({
-      erro: error.message,
+      erro: 'Erro interno ao buscar por termo.',
       sucesso: false
     });
   }
@@ -967,7 +969,7 @@ app.post('/api/comparativo', rateLimiters.comparativo, jsonMedium, async (req, r
           if (err instanceof UrlSecurityError || err instanceof UrlUpstreamError) {
             throw err;
           }
-          console.error(`Erro ao buscar ${itemUrl}:`, err);
+          logSafeError('Erro ao buscar produto no comparativo:', err);
           return null;
         })
     );
@@ -1003,8 +1005,9 @@ app.post('/api/comparativo', rateLimiters.comparativo, jsonMedium, async (req, r
         sucesso: false
       });
     }
+    logSafeError('❌ Erro em /api/comparativo:', error);
     res.status(500).json({
-      erro: error.message,
+      erro: 'Erro interno ao gerar comparativo.',
       sucesso: false
     });
   }
@@ -1098,8 +1101,9 @@ app.post('/api/gerar-post', adminAuthGuard, jsonMedium, async (req, res) => {
         sucesso: false
       });
     }
+    logSafeError('❌ Erro em /api/gerar-post:', error);
     res.status(500).json({
-      erro: error.message,
+      erro: 'Erro interno ao gerar post.',
       sucesso: false
     });
   }
@@ -1264,10 +1268,10 @@ app.get('/api/afiliados/stats', adminAuthGuard, (req, res) => {
     });
 
   } catch (error) {
-    console.error('Erro ao obter stats:', error);
+    logSafeError('Erro ao obter stats:', error);
     res.status(500).json({
       sucesso: false,
-      erro: error.message
+      erro: 'Erro interno ao obter estatísticas.'
     });
   }
 });
@@ -1329,10 +1333,10 @@ app.post('/api/afiliado/adicionar', adminAuthGuard, jsonMedium, (req, res) => {
         codigo: error.code
       });
     }
-    console.error('Erro ao adicionar afiliado:', error);
+    logSafeError('Erro ao adicionar afiliado:', error);
     res.status(500).json({
       sucesso: false,
-      erro: error.message
+      erro: 'Erro interno ao adicionar afiliado.'
     });
   }
 });
@@ -1429,10 +1433,10 @@ app.post('/api/atualizar-afiliados', adminAuthGuard, jsonBulkAdmin, (req, res) =
         codigo: error.code
       });
     }
-    console.error('Erro ao atualizar afiliados:', error);
+    logSafeError('Erro ao atualizar afiliados:', error);
     res.status(500).json({
       sucesso: false,
-      erro: error.message
+      erro: 'Erro interno ao atualizar afiliados.'
     });
   }
 });
@@ -1508,10 +1512,10 @@ app.post('/api/gerar-post-ia', adminAuthGuard, jsonSmall, async (req, res) => {
         codigo: error.code
       });
     }
-    console.error('❌ Erro ao gerar post:', error);
+    logSafeError('❌ Erro ao gerar post:', error);
     res.status(500).json({
       sucesso: false,
-      erro: error.message || 'Erro ao gerar post'
+      erro: 'Erro interno ao gerar post.'
     });
   }
 });
@@ -1563,10 +1567,10 @@ app.post('/api/salvar-post', adminAuthGuard, jsonSavePost, (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Erro ao salvar post:', error);
+    logSafeError('❌ Erro ao salvar post:', error);
     res.status(500).json({
       sucesso: false,
-      erro: error.message
+      erro: 'Erro interno ao salvar post.'
     });
   }
 });
