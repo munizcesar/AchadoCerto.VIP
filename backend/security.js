@@ -1,5 +1,12 @@
 const crypto = require('node:crypto');
 
+const ALLOWED_ADMIN_PANELS = Object.freeze(Object.assign(Object.create(null), {
+  'configuracao-afiliados.html': 'configuracao-afiliados.html',
+  'gerenciador-afiliados.html': 'gerenciador-afiliados.html',
+  'gerador-posts-ia.html': 'gerador-posts-ia.html',
+  'teste.html': 'teste.html'
+}));
+
 const FORBIDDEN_KEYS = new Set([
   '__proto__',
   'constructor',
@@ -116,6 +123,15 @@ function isLocalPostSaveEnabled() {
   return isLocalEnvironment() && process.env.ENABLE_LOCAL_POST_SAVE === 'true';
 }
 
+function isLocalAdminPanelsEnabled() {
+  return isLocalEnvironment() && process.env.ENABLE_LOCAL_ADMIN_PANELS === 'true';
+}
+
+function isLoopbackRequest(req) {
+  const addr = (req && req.socket && req.socket.remoteAddress) || '';
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+}
+
 function buildCorsOptions() {
   const rawAllowed = process.env.ALLOWED_ORIGIN || '';
   const allowlist = rawAllowed
@@ -152,6 +168,7 @@ function logSafeError(context, err) {
 }
 
 module.exports = {
+  ALLOWED_ADMIN_PANELS,
   FORBIDDEN_KEYS,
   escapeHtml,
   safeJsonLd,
@@ -163,6 +180,8 @@ module.exports = {
   requireAdminAuth,
   isLocalEnvironment,
   isLocalPostSaveEnabled,
+  isLocalAdminPanelsEnabled,
+  isLoopbackRequest,
   buildCorsOptions,
   logSafeError
 };
