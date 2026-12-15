@@ -14,6 +14,7 @@ const {
   isValidProductId,
   sanitizePageKey,
   requireAdminAuth,
+  isLocalEnvironment,
   logSafeError
 } = require('./security');
 const {
@@ -350,7 +351,9 @@ app.get('/api/produtos-ml-aleatorios', rateLimiters.produtosAleatorios, async (r
 // 1.2. BUSCAR POST ALEATÓRIO DOS BLOGS (para fallback inteligente)
 app.get('/api/post-aleatorio', rateLimiters.postAleatorio, async (req, res) => {
   try {
-    const blogPath = path.join(__dirname, '..', 'frontend', 'blog');
+    const blogPath = (isLocalEnvironment() && process.env.BLOG_DIR_PATH)
+      ? path.resolve(process.env.BLOG_DIR_PATH)
+      : path.join(__dirname, '..', 'frontend', 'blog');
     
     // Verificar se pasta existe
     if (!fs.existsSync(blogPath)) {
