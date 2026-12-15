@@ -1049,7 +1049,7 @@ app.post('/api/gerar-post', adminAuthGuard, jsonMedium, async (req, res) => {
     <meta property="og:title" content="${produto.titulo}" />
     <meta property="og:description" content="Achado: ${produto.titulo} | R$ ${produto.preco.toFixed(2)}" />
     <meta property="og:image" content="${produto.imagem}" />
-    <meta property="og:url" content="${url}" />
+    <meta property="og:url" content="${parsed.href}" />
     <meta property="og:type" content="article" />
 </head>
 <body>
