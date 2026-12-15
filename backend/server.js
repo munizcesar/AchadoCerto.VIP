@@ -128,6 +128,62 @@ const adminAuthGuard = createAuthFailureGuard(requireAdminAuth, {
   maxEntries: 500
 });
 
+// Rate limiters em memória POR INSTÂNCIA (proteção complementar à borda)
+const rateLimiters = Object.freeze({
+  comparativo: createRateLimiter({
+    name: 'comparativo',
+    windowMs: 60 * 1000,
+    max: 6,
+    maxEntries: 1000,
+    message: 'Limite de comparativos excedido. Aguarde um minuto antes de tentar novamente.'
+  }),
+  produto: createRateLimiter({
+    name: 'produto',
+    windowMs: 60 * 1000,
+    max: 20,
+    maxEntries: 1000,
+    message: 'Limite de consultas de produto excedido. Aguarde um minuto antes de tentar novamente.'
+  }),
+  avaliacoes: createRateLimiter({
+    name: 'avaliacoes',
+    windowMs: 60 * 1000,
+    max: 20,
+    maxEntries: 1000,
+    message: 'Limite de consultas de avaliações excedido. Aguarde um minuto antes de tentar novamente.'
+  }),
+  buscar: createRateLimiter({
+    name: 'buscar',
+    windowMs: 60 * 1000,
+    max: 15,
+    maxEntries: 1000,
+    message: 'Limite de buscas excedido. Aguarde um minuto antes de tentar novamente.'
+  }),
+  produtosAleatorios: createRateLimiter({
+    name: 'produtos-ml-aleatorios',
+    windowMs: 60 * 1000,
+    max: 15,
+    maxEntries: 1000,
+    message: 'Limite de requisições excedido. Aguarde um minuto antes de tentar novamente.'
+  }),
+  expandirLink: createRateLimiter({
+    name: 'expandir-link',
+    windowMs: 60 * 1000,
+    max: 20,
+    maxEntries: 1000,
+    message: 'Limite de expansão de links excedido. Aguarde um minuto antes de tentar novamente.',
+    extraResponseFields: { expandido: false }
+  }),
+  postAleatorio: createRateLimiter({
+    name: 'post-aleatorio',
+    windowMs: 60 * 1000,
+    max: 15,
+    maxEntries: 1000,
+    message: 'Limite de requisições excedido. Aguarde um minuto antes de tentar novamente.'
+  })
+});
+
+app.rateLimiters = rateLimiters;
+
 // ============ ROTAS ============
 
 // 1. HEALTH CHECK
@@ -140,7 +196,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // 1.1. BUSCAR PRODUTOS ALEATÓRIOS COM LINK DE AFILIADO
-app.get('/api/produtos-ml-aleatorios', async (req, res) => {
+app.get('/api/produtos-ml-aleatorios', rateLimiters.produtosAleatorios, async (req, res) => {
   try {
     // Termos populares para buscar
     const termosPopulares = [
@@ -288,7 +344,7 @@ app.get('/api/produtos-ml-aleatorios', async (req, res) => {
 });
 
 // 1.2. BUSCAR POST ALEATÓRIO DOS BLOGS (para fallback inteligente)
-app.get('/api/post-aleatorio', async (req, res) => {
+app.get('/api/post-aleatorio', rateLimiters.postAleatorio, async (req, res) => {
   try {
     const blogPath = path.join(__dirname, '..', 'frontend', 'blog');
     
@@ -414,7 +470,7 @@ app.get('/api/post-aleatorio', async (req, res) => {
 });
 
 // 1.5. EXPANDIR LINK ENCURTADO (para evitar CORS no navegador)
-app.post('/api/expandir-link', async (req, res) => {
+app.post('/api/expandir-link', rateLimiters.expandirLink, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -495,7 +551,7 @@ app.post('/api/expandir-link', async (req, res) => {
 });
 
 // 2. BUSCAR PRODUTO POR URL
-app.post('/api/produto', async (req, res) => {
+app.post('/api/produto', rateLimiters.produto, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -563,7 +619,7 @@ app.post('/api/produto', async (req, res) => {
 });
 
 // NOVO: 1.5 EXPANDIR LINK ENCURTADO
-app.post('/api/expandir-link', async (req, res) => {
+app.post('/api/expandir-link', rateLimiters.expandirLink, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -635,7 +691,7 @@ app.post('/api/expandir-link', async (req, res) => {
 });
 
 // 2. BUSCAR AVALIAÇÕES
-app.post('/api/produto', async (req, res) => {
+app.post('/api/produto', rateLimiters.produto, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -797,7 +853,7 @@ function gerarImagemPlaceholder(keyword) {
 }
 
 // 3. BUSCAR AVALIAÇÕES
-app.post('/api/avaliacoes', async (req, res) => {
+app.post('/api/avaliacoes', rateLimiters.avaliacoes, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -841,7 +897,7 @@ app.post('/api/avaliacoes', async (req, res) => {
 });
 
 // 4. BUSCAR POR TERMO
-app.get('/api/buscar/:termo', async (req, res) => {
+app.get('/api/buscar/:termo', rateLimiters.buscar, async (req, res) => {
   try {
     const { termo } = req.params;
     const { limit = 10 } = req.query;
@@ -863,7 +919,7 @@ app.get('/api/buscar/:termo', async (req, res) => {
 });
 
 // 5. CRIAR COMPARATIVO
-app.post('/api/comparativo', async (req, res) => {
+app.post('/api/comparativo', rateLimiters.comparativo, async (req, res) => {
   try {
     const { urls } = req.body;
 
