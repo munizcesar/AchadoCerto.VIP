@@ -31,6 +31,8 @@ const {
 } = urlGuard;
 
 const GROQ_TIMEOUT_MS = 15000;
+const MAX_COMPARATIVO_URLS = 10;
+const MAX_POST_ALEATORIO_ATTEMPTS = 5;
 
 // Integração com Groq API para IA
 const Groq = require('groq-sdk');
@@ -68,8 +70,10 @@ app.use(cors({
   origin: process.env.ALLOWED_ORIGIN?.split(',') || '*',
   credentials: true
 }));
-app.use(bodyParser.json({ limit: '10mb' }));
-app.use(bodyParser.urlencoded({ limit: '10mb', extended: true }));
+const jsonSmall = bodyParser.json({ limit: '16kb' });
+const jsonMedium = bodyParser.json({ limit: '32kb' });
+const jsonBulkAdmin = bodyParser.json({ limit: '256kb' });
+const jsonSavePost = bodyParser.json({ limit: '10mb' });
 
 // Servir arquivos estáticos (html) - da pasta PAI (raiz do projeto)
 const ALLOWED_STATIC_PANELS = new Set([
@@ -373,7 +377,9 @@ app.get('/api/post-aleatorio', rateLimiters.postAleatorio, async (req, res) => {
       [arquivosAleatorios[i], arquivosAleatorios[j]] = [arquivosAleatorios[j], arquivosAleatorios[i]];
     }
 
-    for (const arquivoAleatorio of arquivosAleatorios) {
+    const candidatos = arquivosAleatorios.slice(0, MAX_POST_ALEATORIO_ATTEMPTS);
+
+    for (const arquivoAleatorio of candidatos) {
       const caminhoCompleto = path.join(blogPath, arquivoAleatorio);
       const conteudoHTML = fs.readFileSync(caminhoCompleto, 'utf8');
 
@@ -470,7 +476,7 @@ app.get('/api/post-aleatorio', rateLimiters.postAleatorio, async (req, res) => {
 });
 
 // 1.5. EXPANDIR LINK ENCURTADO (para evitar CORS no navegador)
-app.post('/api/expandir-link', rateLimiters.expandirLink, async (req, res) => {
+app.post('/api/expandir-link', rateLimiters.expandirLink, jsonSmall, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -551,7 +557,7 @@ app.post('/api/expandir-link', rateLimiters.expandirLink, async (req, res) => {
 });
 
 // 2. BUSCAR PRODUTO POR URL
-app.post('/api/produto', rateLimiters.produto, async (req, res) => {
+app.post('/api/produto', rateLimiters.produto, jsonSmall, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -619,7 +625,7 @@ app.post('/api/produto', rateLimiters.produto, async (req, res) => {
 });
 
 // NOVO: 1.5 EXPANDIR LINK ENCURTADO
-app.post('/api/expandir-link', rateLimiters.expandirLink, async (req, res) => {
+app.post('/api/expandir-link', rateLimiters.expandirLink, jsonSmall, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -691,7 +697,7 @@ app.post('/api/expandir-link', rateLimiters.expandirLink, async (req, res) => {
 });
 
 // 2. BUSCAR AVALIAÇÕES
-app.post('/api/produto', rateLimiters.produto, async (req, res) => {
+app.post('/api/produto', rateLimiters.produto, jsonSmall, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -853,7 +859,7 @@ function gerarImagemPlaceholder(keyword) {
 }
 
 // 3. BUSCAR AVALIAÇÕES
-app.post('/api/avaliacoes', rateLimiters.avaliacoes, async (req, res) => {
+app.post('/api/avaliacoes', rateLimiters.avaliacoes, jsonSmall, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -919,13 +925,21 @@ app.get('/api/buscar/:termo', rateLimiters.buscar, async (req, res) => {
 });
 
 // 5. CRIAR COMPARATIVO
-app.post('/api/comparativo', rateLimiters.comparativo, async (req, res) => {
+app.post('/api/comparativo', rateLimiters.comparativo, jsonMedium, async (req, res) => {
   try {
     const { urls } = req.body;
 
     if (!urls || !Array.isArray(urls) || urls.length === 0) {
       return res.status(400).json({
         erro: 'Forneça um array de URLs de produtos'
+      });
+    }
+
+    if (urls.length > MAX_COMPARATIVO_URLS) {
+      return res.status(400).json({
+        sucesso: false,
+        erro: `Máximo de ${MAX_COMPARATIVO_URLS} URLs permitidas por comparativo.`,
+        codigo: 'TOO_MANY_URLS'
       });
     }
 
@@ -994,7 +1008,7 @@ app.post('/api/comparativo', rateLimiters.comparativo, async (req, res) => {
 });
 
 // 6. GERAR TEMPLATE DE POST COM DADOS DO PRODUTO
-app.post('/api/gerar-post', adminAuthGuard, async (req, res) => {
+app.post('/api/gerar-post', adminAuthGuard, jsonMedium, async (req, res) => {
   try {
     const { titulo, url, categoria } = req.body;
 
@@ -1256,7 +1270,7 @@ app.get('/api/afiliados/stats', adminAuthGuard, (req, res) => {
 });
 
 // 10. ADICIONAR/ATUALIZAR LINK DE AFILIADO
-app.post('/api/afiliado/adicionar', adminAuthGuard, (req, res) => {
+app.post('/api/afiliado/adicionar', adminAuthGuard, jsonMedium, (req, res) => {
   try {
     const { produtoId, titulo, categoria, ml_url, afiliado_url } = req.body;
 
@@ -1322,7 +1336,7 @@ app.post('/api/afiliado/adicionar', adminAuthGuard, (req, res) => {
 
 // ============ ATUALIZAR AFILIADOS (NOVO) ============
 // Endpoint para atualizar links de afiliados em massa
-app.post('/api/atualizar-afiliados', adminAuthGuard, (req, res) => {
+app.post('/api/atualizar-afiliados', adminAuthGuard, jsonBulkAdmin, (req, res) => {
   try {
     const dados = req.body; // { "produto-id": { "mercadolivre": "url", "amazon": "url", ... }, ... }
 
@@ -1423,7 +1437,7 @@ app.post('/api/atualizar-afiliados', adminAuthGuard, (req, res) => {
 // ============ ROTAS DE GERAÇÃO DE POSTS COM IA ============
 
 // 11. GERAR POST COM IA
-app.post('/api/gerar-post-ia', adminAuthGuard, async (req, res) => {
+app.post('/api/gerar-post-ia', adminAuthGuard, jsonSmall, async (req, res) => {
   try {
     const { url } = req.body;
 
@@ -1500,7 +1514,7 @@ app.post('/api/gerar-post-ia', adminAuthGuard, async (req, res) => {
 });
 
 // 12. SALVAR POST COMO ARQUIVO
-app.post('/api/salvar-post', adminAuthGuard, (req, res) => {
+app.post('/api/salvar-post', adminAuthGuard, jsonSavePost, (req, res) => {
   try {
     const { titulo, categoria, conteudo, produto, html } = req.body;
 
@@ -1929,8 +1943,21 @@ function gerarHTMLPost(titulo, conteudo, produto = {}, url = '') {
 
 app.use((err, req, res, next) => {
   logSafeError('Erro não tratado:', err);
-  res.status(500).json({
-    erro: 'Erro interno do servidor'
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      sucesso: false,
+      erro: 'Payload JSON inválido.'
+    });
+  }
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({
+      sucesso: false,
+      erro: 'Payload excede o limite permitido.'
+    });
+  }
+  return res.status(500).json({
+    sucesso: false,
+    erro: 'Erro interno do servidor.'
   });
 });
 
