@@ -112,6 +112,10 @@ function isLocalEnvironment() {
   return !process.env.VERCEL && process.env.NODE_ENV !== 'production';
 }
 
+function isLocalPostSaveEnabled() {
+  return isLocalEnvironment() && process.env.ENABLE_LOCAL_POST_SAVE === 'true';
+}
+
 function logSafeError(context, err) {
   const code = err && err.code ? `[${err.code}] ` : '';
   const msg = err && err.message ? err.message : 'Erro desconhecido';
@@ -129,5 +133,6 @@ module.exports = {
   safeCompareToken,
   requireAdminAuth,
   isLocalEnvironment,
+  isLocalPostSaveEnabled,
   logSafeError
 };
