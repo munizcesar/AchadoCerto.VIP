@@ -15,6 +15,7 @@ const {
   sanitizePageKey,
   requireAdminAuth,
   isLocalEnvironment,
+  isLocalPostSaveEnabled,
   logSafeError
 } = require('./security');
 const {
@@ -1518,6 +1519,13 @@ app.post('/api/gerar-post-ia', adminAuthGuard, jsonSmall, async (req, res) => {
 // 12. SALVAR POST COMO ARQUIVO
 app.post('/api/salvar-post', adminAuthGuard, jsonSavePost, (req, res) => {
   try {
+    if (!isLocalPostSaveEnabled()) {
+      return res.status(403).json({
+        sucesso: false,
+        erro: 'Gravação local de posts está desativada.'
+      });
+    }
+
     const { titulo, categoria, conteudo, produto, html } = req.body;
 
     if (!html) {
