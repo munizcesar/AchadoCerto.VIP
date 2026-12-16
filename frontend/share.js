@@ -41,10 +41,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
                 break;
                 
-            case 'telegram':
-                shareUrl = `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`;
-                break;
-                
             case 'pinterest':
                 shareUrl = `https://pinterest.com/pin/create/button/?url=${encodedUrl}&description=${encodedTitle}&media=${encodedImage}`;
                 break;

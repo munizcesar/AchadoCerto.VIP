@@ -1951,7 +1951,6 @@ footer a { color: #B0B0B0; margin: 0 10px; }
 .share-btn.whatsapp  { background: linear-gradient(135deg, #25D366 0%, #1FA856 100%); color: #FFFFFF; }
 .share-btn.twitter   { background: linear-gradient(135deg, #000000 0%, #333333 100%); color: #FFFFFF; }
 .share-btn.facebook  { background: linear-gradient(135deg, #1877F2 0%, #0A66C2 100%); color: #FFFFFF; }
-.share-btn.telegram  { background: linear-gradient(135deg, #0088cc 0%, #0066aa 100%); color: #FFFFFF; }
 .share-btn.pinterest { background: linear-gradient(135deg, #E60023 0%, #C81C1C 100%); color: #FFFFFF; }
 .share-btn.copy-link { background: var(--gradient-gold); color: var(--color-cta-dark); }
 
