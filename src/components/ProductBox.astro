@@ -69,6 +69,8 @@ const storeIcon = storeIcons[store] || '🛍️';
         Consulte no {store}
       </p>
 
+      {safeUrl && <p class="product-disclaimer">Link de afiliado &mdash; sem custo extra para você</p>}
+
       {safeUrl ? (
         <a
           href={safeUrl}
@@ -85,8 +87,6 @@ const storeIcon = storeIcons[store] || '🛍️';
       ) : (
         <p class="product-link-unavailable" role="status">Link de compra indisponível no momento.</p>
       )}
-
-      {safeUrl && <p class="product-disclaimer">🔗 Link de afiliado — você não paga nada a mais</p>}
     </div>
   </div>
 </div>
