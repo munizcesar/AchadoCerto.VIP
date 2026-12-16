@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import AdSense from '../../components/AdSense.astro';
 import ChannelBanner from '../../components/ChannelBanner.astro';
+import EditorialHero from '../../components/EditorialHero.astro';
 import ProductBox from '../../components/ProductBox.astro';
 import { getCollection, getEntries } from 'astro:content';
 import { isValidLegacyUrl, resolveCommerceFromData } from '../../utils/productResolver';
@@ -225,88 +226,23 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
 >
   <article>
 
-    <div style="background: var(--c-surface); border-bottom: 1px solid var(--c-border); padding: 12px 0 0;" >
-      <div class="container" style="max-width: 1100px;">
-        <nav style="font-size:13px;color:var(--c-text-muted);margin-bottom:20px;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow:hidden;">
-          <a href="/" style="color:var(--c-brand);white-space:nowrap;">Início</a><span style="flex-shrink:0;">›</span>
-          <a href="/blog" style="color:var(--c-brand);white-space:nowrap;">Reviews</a><span style="flex-shrink:0;">›</span>
-          {post.data.category && <a href={`/categorias/${categorySlug}`} style="color:var(--c-brand);white-space:nowrap;">{post.data.category}</a>}
-          {post.data.category && <span style="flex-shrink:0;">›</span>}
-          <span style="color:var(--c-text-light);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;">{post.data.title}</span>
-        </nav>
-
-        <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--c-brand);display:block;margin-bottom:10px;">
-          {post.data.category}
-        </span>
-        <h1 style="font-size:clamp(22px,5.5vw,42px);font-weight:800;letter-spacing:-.8px;line-height:1.2;color:var(--c-text);margin-bottom:16px;">
-          {post.data.title}
-        </h1>
-        {post.data.description && (
-          <p style="font-size:clamp(15px,4vw,18px);color:var(--c-text-sub);line-height:1.7;margin-bottom:24px;max-width:680px;">
-            {post.data.description}
-          </p>
-        )}
-
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:32px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:16px;font-size:13px;color:var(--c-text-muted);flex-wrap:wrap;">
-            <span style="display:flex;align-items:center;gap:5px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <time datetime={articleDate}>{fmtDate(post.data.date)}</time>
-            </span>
-            <span style="display:flex;align-items:center;gap:5px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              {articleAuthor}
-            </span>
-            {post.data.tags?.length > 0 && post.data.tags.slice(0,3).map(tag => (
-              <span style="background:var(--c-tag-bg);color:var(--c-tag-text);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;">#{tag}</span>
-            ))}
-          </div>
-
-          <div class="share-bar">
-            <div class="share-bar-btns">
-<a href={twitterUrl} target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" class="sicon sicon-x">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              </a>
-              <a href={facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="sicon sicon-fb">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-              </a>
-<button class="sicon sicon-copy" id="share-copy-hdr" aria-label="Copiar link">
-                <svg id="icon-copy-hdr" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                <svg id="icon-check-hdr" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              <button class="sicon sicon-native" id="share-native-hdr" aria-label="Compartilhar">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    {hasRealHeroImage && safeHeroImage && (
-      <div style="background:var(--c-bg);padding:0 0 40px;">
-        <div class="container" style="max-width:1100px;" data-image-frame>
-          <picture>
-            {isHeroWebp && <source srcset={safeHeroImage} type="image/webp" />}
-            <img
-              src={safeHeroImage}
-              alt={post.data.title}
-              style="width:100%;height:auto;max-height:500px;object-fit:contain;object-position:center;border-radius:var(--r-lg);box-shadow:var(--shadow-md);margin-top:-1px;background:#fff;"
-              width="1100" height="619"
-              loading="eager"
-              fetchpriority="high"
-              data-fallback-src={FALLBACK_EDITORIAL_IMAGE}
-              data-fallback-alt="Imagem do artigo indisponível"
-              data-image-product={post.slug}
-              data-image-placement="article-hero"
-              data-image-origin={editorialHeroResolution.origin}
-              onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;if(this.dataset.fallbackSrc&&this.getAttribute('src')!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;this.alt=this.dataset.fallbackAlt||this.alt;this.dataset.imageFallbackApplied='true';}"
-            />
-          </picture>
-          <span class="image-fallback-message article-image-fallback-message" data-image-fallback-message hidden>Imagem do artigo indisponível</span>
-        </div>
-      </div>
-    )}
+    <EditorialHero
+      title={post.data.title}
+      description={post.data.description}
+      category={post.data.category}
+      categorySlug={categorySlug}
+      date={post.data.date}
+      formattedDate={fmtDate(post.data.date)}
+      author={articleAuthor}
+      tags={post.data.tags}
+      image={hasRealHeroImage ? safeHeroImage : null}
+      isWebp={isHeroWebp}
+      fallbackImage={FALLBACK_EDITORIAL_IMAGE}
+      productSlug={post.slug}
+      imageOrigin={editorialHeroResolution.origin}
+      twitterUrl={twitterUrl}
+      facebookUrl={facebookUrl}
+    />
 
     <div style="padding:32px 0 80px;background:var(--c-bg);">
       <div class="container post-content-grid" style="max-width:1100px;">
