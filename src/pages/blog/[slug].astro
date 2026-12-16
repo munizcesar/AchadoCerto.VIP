@@ -614,6 +614,49 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
       </div>
     </div>
 
+    {relatedPosts.length > 0 && (
+      <section class="related-posts-section" aria-label="Continue lendo">
+        <div class="container" style="max-width:1100px;">
+          <h2 class="related-posts-heading">Continue lendo</h2>
+          <div class="related-posts-grid">
+            {relatedPosts.map((rel) => {
+              const relImage = resolveEditorialImage(rel.data.image, { fallbackUrl: FALLBACK_EDITORIAL_IMAGE });
+              const relSrc = relImage.resolvedUrl || FALLBACK_EDITORIAL_IMAGE;
+              return (
+                <article class="related-card">
+                  <a href={`/blog/${rel.slug}`} class="related-card-link">
+                    <div class="related-card-img-wrap" data-image-frame>
+                      <img
+                        src={relSrc}
+                        alt={rel.data.title}
+                        class="related-card-img"
+                        width="400"
+                        height="260"
+                        loading="lazy"
+                        data-fallback-src={FALLBACK_EDITORIAL_IMAGE}
+                        data-fallback-alt="Imagem do artigo indisponível"
+                        data-image-product={rel.slug}
+                        data-image-placement="related-post"
+                        data-image-origin={relImage.origin}
+                        onerror="if(this.dataset.fallbackApplied)return;this.dataset.fallbackApplied='1';this.onerror=null;if(this.dataset.fallbackSrc&&this.getAttribute('src')!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;this.alt=this.dataset.fallbackAlt||this.alt;this.dataset.imageFallbackApplied='true';}"
+                      />
+                      <span class="image-fallback-message" data-image-fallback-message hidden>Imagem do artigo indisponível</span>
+                    </div>
+                    <div class="related-card-body">
+                      {rel.data.category && (
+                        <span class="related-card-cat">{rel.data.category}</span>
+                      )}
+                      <h3 class="related-card-title">{rel.data.title}</h3>
+                    </div>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    )}
+
     <ChannelBanner />
   </article>
 
@@ -854,6 +897,19 @@ const relatedDisplay = [...relatedPosts, ...relatedPlaceholders];
     .product-box-sidebar-btn { display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--c-brand);color:#fff;font-weight:700;font-size:13px;padding:10px 14px;border-radius:var(--r-sm);transition:background .2s;text-decoration:none; }
     .product-box-sidebar-btn:hover { background:var(--c-brand-dark); }
     .product-box-sidebar-disclaimer { font-size:10px;color:var(--c-text-light);text-align:center;margin-top:8px; }
+    .related-posts-section { background: var(--c-bg); padding: 0 0 48px; }
+    .related-posts-heading { font-size: 1.25rem; font-weight: 800; color: var(--c-text); margin: 0 0 20px; padding-top: 28px; border-top: 1px solid var(--c-border); letter-spacing: -0.01em; }
+    .related-posts-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 768px) { .related-posts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .related-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-md); overflow: hidden; box-shadow: var(--shadow-sm); transition: box-shadow .2s ease, border-color .2s ease; }
+    .related-card:hover { box-shadow: var(--shadow-md); border-color: var(--c-border-mid); }
+    .related-card-link { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+    .related-card-img-wrap { aspect-ratio: 16 / 10; background: var(--c-surface); border-bottom: 1px solid var(--c-border); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 10px; }
+    .related-card-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .related-card-body { padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+    .related-card-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--c-brand); }
+    .related-card-title { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--c-text); margin: 0; }
+    .related-card-link:hover .related-card-title { color: var(--c-brand); }
   </style>
   <script is:inline>
     document.addEventListener("DOMContentLoaded", () => {
