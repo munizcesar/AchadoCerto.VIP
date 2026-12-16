@@ -26,7 +26,7 @@ const storeColors: Record<string, string> = {
   'Amazon':        '#FF9900',
   'Magalu':        '#0086FF',
 };
-const storeColor = storeColors[store] || '#f97316';
+const storeColor = storeColors[store] || 'var(--c-brand)';
 
 const storeIcons: Record<string, string> = {
   'Mercado Livre': '🛒',
@@ -111,8 +111,9 @@ const storeIcon = storeIcons[store] || '🛍️';
     position: absolute;
     top: 12px;
     left: 12px;
-    background: linear-gradient(135deg, #f97316, #ec4899);
-    color: #fff;
+    background: var(--c-brand-soft);
+    color: var(--c-brand);
+    border: 1px solid var(--c-border);
     font-size: 0.72rem;
     font-weight: 800;
     padding: 0.25rem 0.65rem;
@@ -198,7 +199,7 @@ const storeIcon = storeIcons[store] || '🛍️';
     align-items: center;
     gap: 0.5rem;
     margin-top: 0.5rem;
-    background: linear-gradient(135deg, #1e1150, #2e1155);
+    background: var(--c-brand);
     color: #fff;
     font-weight: 700;
     font-size: 0.92rem;
@@ -206,11 +207,11 @@ const storeIcon = storeIcons[store] || '🛍️';
     border-radius: 10px;
     text-decoration: none;
     width: fit-content;
-    transition: opacity 0.2s, transform 0.2s;
-    box-shadow: 0 4px 14px rgba(30,17,80,0.25);
+    transition: background 0.2s, transform 0.2s;
+    box-shadow: var(--shadow-sm);
   }
   .product-cta:hover {
-    opacity: 0.88;
+    background: var(--c-brand-dark);
     transform: translateY(-1px);
   }
 
