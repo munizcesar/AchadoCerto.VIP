@@ -84,6 +84,8 @@ jobs:
             exit 1
           fi
           echo "md_file=$NEW_MD" >> $GITHUB_OUTPUT
+          NEW_IMG=$(git status --porcelain -- public/images/posts/ | awk '{print $2}')
+          echo "img_file=$NEW_IMG" >> $GITHUB_OUTPUT
         id: generate
 
       - name: "🛡️ Portão de validação (draft: true + WebP leve)"
@@ -93,6 +95,16 @@ jobs:
           INPUT_CATEGORY: ${{ inputs.categoria }}
         run: |
           node scripts/agent/validate-draft-pr.js --md "${{ steps.generate.outputs.md_file }}" --category "$INPUT_CATEGORY" --github-output
+
+      - name: "📎 Anexar rascunho reprovado como artefato (diagnóstico)"
+        if: failure() && steps.generate.outcome == 'success' && steps.validate.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rascunho-reprovado-${{ github.run_id }}
+          path: |
+            ${{ steps.generate.outputs.md_file }}
+            ${{ steps.generate.outputs.img_file }}
+          retention-days: 7
 
       - name: "🧪 Testes unitários do agente (72/72)"
         if: steps.killswitch.outputs.enabled == 'true'

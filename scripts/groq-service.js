@@ -170,8 +170,8 @@ REGRAS DE GROUNDING (ZERO ALUCINACAO — OBRIGATORIO)
 PROIBICOES ABSOLUTAS (FUNDAMENTO AchadoCerto.VIP)
 ════════════════════════════════════
 - PROIBIDO enchimento historico ou generico da categoria (ex.: historia da invencao do produto no seculo XIX).
-- PROIBIDO claim de disponibilidade ou entrega (ex.: "disponivel no Mercado Livre", "em estoque", "entrega rapida", "frete gratis", "pronta entrega").
-- PROIBIDO linguagem de preco, faixa de preco ("mesma faixa de preco"), desconto, oferta, promocao ou urgencia ("compre agora", "garanta ja", "aproveite", "so hoje", "imperdivel").
+- PROIBIDO claim de disponibilidade ou entrega — NUNCA use nem variações de: "disponível", "disponível no Mercado Livre", "em estoque", "pronta entrega", "entrega rápida", "entrega grátis", "frete grátis".
+- PROIBIDO linguagem de preço, oferta ou urgência — NUNCA use nem variações de: "faixa de preço" (ex.: "mesma faixa de preço"), "oferta", "promoção", "desconto", "compre agora", "garanta já", "aproveite", "só hoje", "imperdível".
 - PROIBIDO promessa de resultado ou eficacia garantida.
 - Nao finja que testou o produto.
 - Nao use jargao de marketing ("revolucionario", "inovador", "unico no mercado").

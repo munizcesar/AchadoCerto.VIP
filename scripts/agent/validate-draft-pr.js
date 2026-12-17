@@ -41,6 +41,37 @@ export function detectForbiddenEditorialClaims(markdown) {
   return { pass: matches.length === 0, matches };
 }
 
+function extractContextSnippet(text, index, matchLength, maxLen = 120) {
+  const half = Math.max(20, Math.floor((maxLen - matchLength) / 2));
+  const start = Math.max(0, index - half);
+  const end = Math.min(text.length, index + matchLength + half);
+  const prefix = start > 0 ? '...' : '';
+  const suffix = end < text.length ? '...' : '';
+  const snippet = text.slice(start, end).replace(/\s+/g, ' ').trim();
+  return `${prefix}${snippet}${suffix}`;
+}
+
+function collectDiagnosticOccurrences(markdown, terms) {
+  const diagnostics = [];
+  const lower = markdown.toLowerCase();
+  for (const term of terms) {
+    const needle = term.toLowerCase();
+    let from = 0;
+    let foundAny = false;
+    while (from < lower.length) {
+      const idx = lower.indexOf(needle, from);
+      if (idx === -1) break;
+      foundAny = true;
+      const snippet = extractContextSnippet(markdown, idx, term.length, 120);
+      diagnostics.push(`"${term}" -> "${snippet}"`);
+      from = idx + needle.length;
+    }
+    if (!foundAny) {
+      diagnostics.push(`"${term}"`);
+    }
+  }
+  return diagnostics;
+}
 const __filename = fileURLToPath(import.meta.url);
 const DEFAULT_ROOT = path.resolve(path.dirname(__filename), '..', '..');
 const MAX_DIMENSION = 1200;
@@ -78,9 +109,11 @@ export async function validateAndPrepareDraft({
   const priceCheck = detectCommercialPrices(markdown);
   const claimCheck = detectForbiddenEditorialClaims(markdown);
   const slugPriceMatches = SLUG_PRICE_PATTERNS.filter((re) => re.test(slug)).map(() => `slug:${slug}`);
-  const allPolicyIssues = [...priceCheck.matches, ...claimCheck.matches, ...slugPriceMatches];
+  const textDiagnostics = collectDiagnosticOccurrences(markdown, [...priceCheck.matches, ...claimCheck.matches]);
+  const slugDiagnostics = slugPriceMatches.map((s) => `"${s}" -> "slug '${slug}'"`);
+  const allPolicyIssues = [...textDiagnostics, ...slugDiagnostics];
   if (allPolicyIssues.length > 0) {
-    throw new Error(`Rascunho reprovado por conter padrão de preço comercial ou claim proibido: ${allPolicyIssues.join(', ')}`);
+    throw new Error(`Rascunho reprovado por conter padrão de preço comercial ou claim proibido: ${allPolicyIssues.join(' | ')}`);
   }
 
   const fmImages = extractFrontmatterImages(markdown);
