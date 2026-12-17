@@ -8,7 +8,8 @@ import sharp from 'sharp';
 import { buildKnowledge } from '../content/knowledge-builder.js';
 import { generateSuggestedFAQ } from '../content/normalizer.js';
 import { construirPrompt } from '../../groq-service.js';
-import { cleanTitle, extractMercadoLivreListingData, formatGenerationObservability, slugify } from '../../novo-post.js';
+import { cleanTitle, extractMercadoLivreListingData, formatGenerationObservability, inspectHtmlDiagnostics, slugify } from '../../novo-post.js';
+import { buildManufacturerSpecQuery, buscarFichaFabricante } from '../../serper-service.js';
 import { validateAndPrepareDraft } from '../validate-draft-pr.js';
 
 let passed = 0;
@@ -382,22 +383,51 @@ await runCase('Prompt inclui fatos_fabricante_com_fonte e exige atribuição exp
 });
 
 await runCase('Formata resumo de observabilidade com specs, fallback canônico, ficha do fabricante e total de fatos', async () => {
+  const mlDiag = inspectHtmlDiagnostics('<div class="andes-table"><span>__PRELOADED_STATE__</span></div>', 'https://produto.mercadolivre.com.br/MLB-123');
+  assert.equal(mlDiag.finalUrl, 'https://produto.mercadolivre.com.br/MLB-123');
+  assert.equal(mlDiag.markers['andes-table'], true);
+  assert.equal(mlDiag.markers['__PRELOADED_STATE__'], true);
+  assert.equal(mlDiag.markers['ui-vpp-striped-specs'], false);
+
   const lines = formatGenerationObservability({
     specs: ['- **Marca:** Arno', '- **Diâmetro:** 40 cm'],
-    canonicalFallback: { attempted: true, status: 200, specsFound: 2 },
+    mlDiagnostics: mlDiag,
+    canonicalFallback: { attempted: true, status: 200, specsFound: 2, diagnostics: mlDiag },
     manufacturerEnrichment: {
       attempted: true,
+      query: 'Ventilador Arno X-treme 9 ficha técnica especificações',
+      rawCount: 2,
       fatos: [{ fonte_titulo: 'Manual Oficial Arno', fonte_url: 'https://www.arno.com.br/manual', trecho: '150 W' }],
+      descartados: [{ fonte_titulo: 'Página sem snippet', fonte_url: 'https://exemplo.com', motivo: 'sem snippet' }],
+      error: null,
     },
     promptFactsCount: 4,
     listingDescription: 'Descrição do anúncio.',
   });
   const joined = lines.join('\n');
   assert.match(joined, /Specs extraídas do anúncio: 2 \(Marca, Diâmetro\)/);
-  assert.match(joined, /Fallback página canônica ML: tentado \(HTTP 200, 2 specs\)/);
-  assert.match(joined, /buscarFichaFabricante: disparado \(1 fato\(s\) retornado\(s\)\)/);
+  assert.match(joined, /HTML ML inicial: url=https:\/\/produto\.mercadolivre\.com\.br\/MLB-123/);
+  assert.match(joined, /presentes=\[andes-table, __PRELOADED_STATE__\]/);
+  assert.match(joined, /Fallback página canônica ML: tentado \(HTTP 200, 2 specs/);
+  assert.match(joined, /buscarFichaFabricante: disparado \| query="Ventilador Arno X-treme 9 ficha técnica especificações" \| brutos=2 \| aceitos=1 \| descartados=1/);
   assert.match(joined, /Manual Oficial Arno — https:\/\/www\.arno\.com\.br\/manual/);
+  assert.match(joined, /Descartado \(sem snippet\): Página sem snippet/);
   assert.match(joined, /Fatos verificados enviados ao prompt: 4/);
+});
+
+await runCase('Dedup de marca na query do Serper e diagnóstico explícito quando chave ausente', async () => {
+  assert.equal(
+    buildManufacturerSpecQuery('Ventilador Arno X-treme 9', 'Arno'),
+    'Ventilador Arno X-treme 9 ficha técnica especificações'
+  );
+  assert.equal(
+    buildManufacturerSpecQuery('Ventilador X-treme 9', 'Arno'),
+    'Ventilador X-treme 9 Arno ficha técnica especificações'
+  );
+  const res = await buscarFichaFabricante('Ventilador Arno X-treme 9', 'Arno', '');
+  assert.equal(res.rawCount, 0);
+  assert.deepEqual(res.fatos, []);
+  assert.match(res.error, /SERPER_API_KEY/i);
 });
 
 await runCase('FAQ fundamentado omite perguntas genéricas para ventilador sem specs e elimina frases de template', async () => {

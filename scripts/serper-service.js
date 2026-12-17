@@ -170,18 +170,28 @@ export async function buscarContextoProduto(produtoNome, categoria, apiKey) {
   }
 }
 
+export function buildManufacturerSpecQuery(produtoNome, marca) {
+  const nome = String(produtoNome || '').trim();
+  const brand = String(marca || '').trim();
+  const includeBrand = brand && !nome.toLowerCase().includes(brand.toLowerCase());
+  return [nome, includeBrand ? brand : '', 'ficha técnica especificações'].filter(Boolean).join(' ');
+}
+
 /**
  * Busca ficha técnica / especificações com fonte identificável via Serper.
- * Retorna apenas trechos com título e URL da fonte para atribuição explícita.
+ * Retorna diagnóstico completo (query, brutos, aceitos, descartados, erro) sem expor secrets.
  */
 export async function buscarFichaFabricante(produtoNome, marca, apiKey) {
+  const query = buildManufacturerSpecQuery(produtoNome, marca);
   const contador = carregarContador();
-  if (contador.total >= LIMITE_SEGURANCA || !apiKey || apiKey === 'sua-key-serper-aqui') {
-    return null;
+  if (!apiKey || apiKey === 'sua-key-serper-aqui') {
+    return { modelo_consultado: produtoNome, query, rawCount: 0, fatos: [], descartados: [], error: 'SERPER_API_KEY não configurada' };
+  }
+  if (contador.total >= LIMITE_SEGURANCA) {
+    return { modelo_consultado: produtoNome, query, rawCount: 0, fatos: [], descartados: [], error: `Limite local Serper atingido (${contador.total}/2500)` };
   }
 
   try {
-    const query = [produtoNome, marca || '', 'especificações técnicas ficha técnica'].filter(Boolean).join(' ');
     const res = await serperRequest(query, apiKey);
     contador.total += 1;
     contador.logs.push({
@@ -192,18 +202,33 @@ export async function buscarFichaFabricante(produtoNome, marca, apiKey) {
     salvarContador(contador);
 
     const organic = Array.isArray(res?.organic) ? res.organic : [];
-    const fatos = organic
-      .filter((item) => item?.link && item?.snippet)
-      .slice(0, 3)
-      .map((item) => ({
-        fonte_titulo: String(item.title || '').trim(),
-        fonte_url: String(item.link || '').trim(),
-        trecho: String(item.snippet || '').trim(),
-      }));
+    const fatos = [];
+    const descartados = [];
 
-    return fatos.length > 0 ? { modelo_consultado: produtoNome, fatos } : null;
-  } catch (_) {
-    return null;
+    for (const item of organic) {
+      const titulo = String(item?.title || '').trim() || 'Sem título';
+      const url = String(item?.link || '').trim();
+      const snippet = String(item?.snippet || '').trim();
+
+      if (!url) {
+        descartados.push({ fonte_titulo: titulo, fonte_url: '', motivo: 'sem link' });
+        continue;
+      }
+      if (!snippet) {
+        descartados.push({ fonte_titulo: titulo, fonte_url: url, motivo: 'sem snippet' });
+        continue;
+      }
+      if (fatos.length >= 3) {
+        descartados.push({ fonte_titulo: titulo, fonte_url: url, motivo: 'excedeu limite de 3 fatos' });
+        continue;
+      }
+      fatos.push({ fonte_titulo: titulo, fonte_url: url, trecho: snippet });
+    }
+
+    return { modelo_consultado: produtoNome, query, rawCount: organic.length, fatos, descartados, error: null };
+  } catch (err) {
+    console.log(`   ⚠️  Erro buscarFichaFabricante: ${err.message}`);
+    return { modelo_consultado: produtoNome, query, rawCount: 0, fatos: [], descartados: [], error: err.message };
   }
 }
 
