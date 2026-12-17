@@ -3,11 +3,11 @@ title: "Perfume Capilar Barbour's Beauty (Alter Ego, Living Grace e Very Sexy): 
 description: "Perfume Capilar Barbour's Beauty: saiba por que essa linha é a escolha certa para deixar o cabelo perfumado com elegância e proteção capilar."
 date: 2026-03-15
 category: beleza
-image: /images/posts/3-perfume-capilar-barbourx27s-alter-ego-living-grace-very-se.jpg
+image: /images/posts/3-perfume-capilar-barbourx27s-alter-ego-living-grace-very-se.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/2NbroFv"
-productImage: /images/posts/3-perfume-capilar-barbourx27s-alter-ego-living-grace-very-se.jpg
+productImage: /images/posts/3-perfume-capilar-barbourx27s-alter-ego-living-grace-very-se.webp
 ---
 
 ## A nova tendência da perfumaria: fragrâncias pensadas para o cabelo

@@ -4,7 +4,7 @@ description: "Descubra os 5 produtos indispensáveis para casa que facilitam a l
 date: 2026-04-21
 category: "dicas"
 tags: ["casa", "organizacao", "utilidades domesticas", "eletrodomesticos", "produtos para casa"]
-image: "/images/imagesposts/Bancada-de-cozinha-iluminada-e-acolhedora.jpg"
+image: "/images/imagesposts/Bancada-de-cozinha-iluminada-e-acolhedora.webp"
 author: "Equipe AchadoCerto"
 ---
 
