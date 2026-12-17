@@ -49,7 +49,7 @@ Usuários relatam que cooktops básicos não suportam uso diário intenso e falh
 ### Conclusão com recomendação clara
 O Cooktop Mueller 5 Bocas Ultra Chama é recomendado para quem não quer comprometer resultados e quer evitar troca precoce. É a escolha ideal para cozinheiros que buscam **performance consistente** e **durabilidade comprovada**.
 
-> Reforço de decisão: confira o preço e nota do vendedor no Mercado Livre, prefira. Esse é o cooktop que reduz a chance de arrependimento e garante menos manutenção nos próximos anos.
+> Reforço de decisão: consulte a disponibilidade, as opções atualizadas e a nota do vendedor no Mercado Livre. Esse é o cooktop que reduz a chance de arrependimento e garante menos manutenção nos próximos anos.
 
 ---
 
