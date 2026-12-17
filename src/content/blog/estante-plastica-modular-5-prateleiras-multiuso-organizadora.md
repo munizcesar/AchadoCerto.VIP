@@ -80,7 +80,7 @@ O produto tem avaliações positivas no Mercado Livre, com compradores destacand
 
 **Sim.** Para quem busca uma estante de organização de fácil montagem, com boa capacidade e preço atrativo, a Estante Plástica Modular 5 Prateleiras Marianopole entrega o que promete. É um produto sem complicações — chega, você monta em minutos e já começa a usar.
 
-Confira o preço atual e a disponibilidade no Mercado Livre clicando no botão abaixo. O estoque pode variar.
+Consulte a disponibilidade e as opções atualizadas no Mercado Livre clicando no botão abaixo. O estoque pode variar.
 
 ---
 

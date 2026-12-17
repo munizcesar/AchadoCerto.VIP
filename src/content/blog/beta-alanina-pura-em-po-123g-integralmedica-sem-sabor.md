@@ -84,7 +84,7 @@ Usuários que usam a Beta Alanina Integralmédica relatam melhora perceptível n
 
 A versão Integralmédica oferece 100% de pureza, marca confiável e preço justo. Para atletas amadores e praticantes regulares de academia, é um investimento que faz sentido.
 
-Confira o preço atual e a disponibilidade no Mercado Livre clicando no botão abaixo.
+Consulte a disponibilidade e as opções atualizadas no Mercado Livre clicando no botão abaixo.
 
 ---
 

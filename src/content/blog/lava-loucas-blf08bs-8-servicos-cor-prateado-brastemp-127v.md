@@ -56,15 +56,13 @@ O programa **Econômico** é o mais usado no cotidiano — combina limpeza adequ
 
 Essa é a pergunta que mais aparece antes de comprar. Os números reais:
 
-| Método | Água por sessão | Custo estimado/mês* |
-|---|---|---|
-| Torneira aberta | ~40 litros | R$ 18–25 |
-| Torneira com economia | ~20 litros | R$ 9–13 |
-| BLF08BS (prog. econômico) | ~9 litros | R$ 4–6 |
+| Método | Água por sessão |
+|---|---|
+| Torneira aberta | ~40 litros |
+| Torneira com economia | ~20 litros |
+| BLF08BS (prog. econômico) | ~9 litros |
 
-*Estimativa baseada em 1 ciclo/dia e tarifa média de água em SP.
-
-Além da água, a BLF08BS tem **selo Procel A** — o mais eficiente da categoria. Em energia elétrica, o ciclo normal consome cerca de **0,8 kWh**, o que representa menos de R$ 0,60 por lavagem nas tarifas residenciais atuais.
+Além da água, a BLF08BS tem **selo Procel A** — o mais eficiente da categoria. Em energia elétrica, o ciclo normal consome cerca de **0,8 kWh** por lavagem.
 
 ## Cabe na minha cozinha?
 

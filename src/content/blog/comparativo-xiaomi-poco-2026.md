@@ -111,6 +111,6 @@ Para quem quer experiência premium sem pagar pelo Pro, o Xiaomi 15T com Dimensi
 | ⭐ Quer o melhor | Xiaomi 15T Pro | Leica + Snapdragon + 120W |
 | ✅ Custo-benefício | Xiaomi 15T | Completo sem gastar no máximo |
 
-> **Dica:** antes de comprar, confira o preço atual de cada modelo clicando no botão acima — promoções relâmpago podem mudar o ranking de valor.
+> **Dica:** antes de comprar, consulte a disponibilidade e as opções atualizadas de cada modelo clicando no botão acima — promoções relâmpago podem mudar o ranking de valor.
 
 *Links deste post são afiliados. Você não paga nada a mais, mas nos ajuda a manter o site gratuito.*
