@@ -46,6 +46,8 @@ import { buildCanonicalProduct } from './agent/content/canonical-product.js';
 import { buildKnowledge } from './agent/content/knowledge-builder.js';
 import { createEditorialPlan } from './agent/content/editorial-planner.js';
 import { acquireLock, releaseLock } from './agent/core/execution.js';
+import { convertToLightWebp } from './agent/media/webp-converter.js';
+import { validateImageBufferSignature } from './agent/validators/image-validator.js';
 
 // ── Carrega links de afiliado salvos ───────────────────────────────────────
 function carregarProdutosAfiliados() {
@@ -228,31 +230,82 @@ function get(urlStr, redirectCount = 0) {
   });
 }
 
-async function downloadImage(imgUrl, destPath, redirectCount = 0) {
-  if (redirectCount > 8) throw new Error('Muitos redirecionamentos na imagem');
+const MAX_IMAGE_DOWNLOAD_BYTES = 10 * 1024 * 1024;
+
+function fetchImageBuffer(imgUrl, redirectCount = 0) {
+  if (redirectCount > 8) return Promise.reject(new Error('Muitos redirecionamentos na imagem'));
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const done = (fn, val) => {
+      if (settled) return;
+      settled = true;
+      fn(val);
+    };
+
     const lib = imgUrl.startsWith('https') ? https : http;
-    const file = fs.createWriteStream(destPath);
     const req = lib.get(imgUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (res) => {
-      if ([301,302,303,307,308].includes(res.statusCode) && res.headers.location) {
-        file.close(); try { fs.unlinkSync(destPath); } catch(_) {}
-        return resolve(downloadImage(res.headers.location, destPath, redirectCount + 1));
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+        res.resume();
+        let nextUrl;
+        try {
+          nextUrl = new URL(res.headers.location, imgUrl).toString();
+        } catch (err) {
+          return done(reject, new Error(`URL de redirecionamento inválida: ${err.message}`));
+        }
+        return fetchImageBuffer(nextUrl, redirectCount + 1).then(
+          val => done(resolve, val),
+          err => done(reject, err)
+        );
       }
-      res.pipe(file);
-      file.on('finish', () => {
-        file.close(() => {
-          const size = fs.statSync(destPath).size;
-          if (size < 500) {
-            try { fs.unlinkSync(destPath); } catch (_) {}
-            return reject(new Error(`Imagem inválida (${size} bytes) — possível tracking pixel`));
-          }
-          resolve();
-        });
+
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        res.resume();
+        return done(reject, new Error(`HTTP ${res.statusCode} ao baixar imagem`));
+      }
+
+      const contentLength = Number(res.headers['content-length'] || 0);
+      if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_DOWNLOAD_BYTES) {
+        req.destroy();
+        return done(reject, new Error(`Imagem excede limite máximo de ${MAX_IMAGE_DOWNLOAD_BYTES} bytes`));
+      }
+
+      const chunks = [];
+      let totalBytes = 0;
+      res.on('data', (chunk) => {
+        totalBytes += chunk.length;
+        if (totalBytes > MAX_IMAGE_DOWNLOAD_BYTES) {
+          req.destroy();
+          return done(reject, new Error(`Imagem excede limite máximo de ${MAX_IMAGE_DOWNLOAD_BYTES} bytes`));
+        }
+        chunks.push(chunk);
       });
+      res.on('end', () => done(resolve, Buffer.concat(chunks)));
+      res.on('error', (err) => done(reject, err));
     });
-    req.on('error', err => { try { fs.unlinkSync(destPath); } catch(_){} reject(err); });
-    req.setTimeout(15000, () => { req.destroy(); reject(new Error('Timeout imagem')); });
+
+    req.on('error', (err) => done(reject, err));
+    req.setTimeout(15000, () => {
+      req.destroy();
+      done(reject, new Error('Timeout imagem'));
+    });
   });
+}
+
+export async function downloadImage(imgUrl, destPath, redirectCount = 0) {
+  const rawBuffer = await fetchImageBuffer(imgUrl, redirectCount);
+  if (rawBuffer.length < 500) {
+    throw new Error(`Imagem inválida (${rawBuffer.length} bytes) — possível tracking pixel`);
+  }
+
+  const sigCheck = validateImageBufferSignature(rawBuffer);
+  if (!sigCheck.valid) {
+    throw new Error(`Imagem rejeitada na validação binária: ${sigCheck.reason}`);
+  }
+
+  const webpBuffer = await convertToLightWebp(rawBuffer);
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  fs.writeFileSync(destPath, webpBuffer);
+  return webpBuffer;
 }
 
 // ── Detecta plataforma ───────────────────────────────────────────────────
@@ -897,24 +950,28 @@ async function main() {
   console.log(`🌍  URL: https://achadocerto.vip/blog/${slug}\n`);
 }
 
-const managedByAgent = Boolean(process.env.AGENT_EXECUTION_ID);
-let directLock = null;
+const isCliEntry = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === path.resolve(__filename);
 
-if (!managedByAgent) {
-  directLock = acquireLock();
-  if (!directLock.acquired) {
-    console.error(`⏭️  Execução bloqueada pelo lock: ${directLock.reason}`);
-    process.exit(1);
-  }
-}
+if (isCliEntry) {
+  const managedByAgent = Boolean(process.env.AGENT_EXECUTION_ID);
+  let directLock = null;
 
-main()
-  .catch(err => {
-    console.error(err);
-    process.exitCode = 1;
-  })
-  .finally(() => {
-    if (directLock?.acquired) {
-      releaseLock(directLock.executionId);
+  if (!managedByAgent) {
+    directLock = acquireLock();
+    if (!directLock.acquired) {
+      console.error(`⏭️  Execução bloqueada pelo lock: ${directLock.reason}`);
+      process.exit(1);
     }
-  });
+  }
+
+  main()
+    .catch(err => {
+      console.error(err);
+      process.exitCode = 1;
+    })
+    .finally(() => {
+      if (directLock?.acquired) {
+        releaseLock(directLock.executionId);
+      }
+    });
+}
