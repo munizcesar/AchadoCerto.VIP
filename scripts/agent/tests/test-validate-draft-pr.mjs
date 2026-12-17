@@ -263,6 +263,12 @@ await runCase('Prompt exige grounding em fatos verificados e proíbe enchimento 
   assert.match(systemPrompt, /nao informado pelo anuncio/i);
   assert.match(systemPrompt, /PROIBIDO enchimento historico/i);
   assert.match(systemPrompt, /PROIBIDO claim de disponibilidade ou entrega/i);
+  assert.match(systemPrompt, /"faixa de preço"/i);
+  assert.match(systemPrompt, /"disponível"/i);
+  assert.match(systemPrompt, /"entrega rápida"/i);
+  assert.match(systemPrompt, /"entrega grátis"/i);
+  assert.match(systemPrompt, /"oferta"/i);
+  assert.match(systemPrompt, /"promoção"/i);
   assert.match(userPrompt, /FATOS VERIFICADOS DO PRODUTO/);
   assert.match(userPrompt, /fatos_verificados_anuncio/);
   assert.match(userPrompt, /Diâmetro:\*\* 40 cm/);
@@ -286,7 +292,10 @@ await runCase('Reprova trecho real do PR #97 com claim de disponibilidade e entr
 
     await assert.rejects(
       () => validateAndPrepareDraft({ mdPath, rootDir: tmpRoot }),
-      /claim proibido/i
+      (err) =>
+        /claim proibido/i.test(err.message) &&
+        /"Disponível no Mercado Livre" -> ".*Disponível no Mercado Livre com entrega rápida/i.test(err.message) &&
+        /"entrega rápida" -> ".*entrega rápida para todo o Brasil/i.test(err.message)
     );
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
@@ -311,7 +320,7 @@ await runCase('Reprova trecho real do PR #97 com linguagem de faixa de preço no
 
     await assert.rejects(
       () => validateAndPrepareDraft({ mdPath, rootDir: tmpRoot }),
-      /claim proibido/i
+      (err) => /claim proibido/i.test(err.message) && /"faixa de preço" -> ".*concorrentes de mesma faixa de preço apresentam\."/i.test(err.message)
     );
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
