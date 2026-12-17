@@ -3,11 +3,11 @@ title: "Garrafa Térmica Stanley Quick Flip 710ml: Guia Completo Antes de Compra
 description: "Entenda o que considerar ao escolher uma garrafa térmica e conheça os diferenciais da Stanley Quick Flip 710ml."
 date: 2026-03-12
 category: casa
-image: /images/posts/garrafa-termica-quick-flip-stanley-preto-710ml.jpg
+image: /images/posts/garrafa-termica-quick-flip-stanley-preto-710ml.webp
 tags: [esportes]
 draft: false
 affiliateUrl: "https://meli.la/16UdwU2"
-productImage: /images/posts/garrafa-termica-quick-flip-stanley-preto-710ml.jpg
+productImage: /images/posts/garrafa-termica-quick-flip-stanley-preto-710ml.webp
 ---
 
 ## Garrafa Térmica Stanley Quick Flip 710ml: Guia Completo Antes de Comprar

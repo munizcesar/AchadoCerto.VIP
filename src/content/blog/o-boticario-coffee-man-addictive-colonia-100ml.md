@@ -3,11 +3,11 @@ title: "O Boticário Coffee Man Addictive Colônia 100ml"
 description: "Conheça o O Boticário Coffee Man Addictive Colônia 100ml. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-09
 category: beleza
-image: /images/posts/o-boticario-coffee-man-addictive-colonia-100ml.jpg
+image: /images/posts/o-boticario-coffee-man-addictive-colonia-100ml.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/2ouR2wN"
-productImage: /images/posts/o-boticario-coffee-man-addictive-colonia-100ml.jpg
+productImage: /images/posts/o-boticario-coffee-man-addictive-colonia-100ml.webp
 ---
 
 ## O que ninguém te conta antes de comprar beleza

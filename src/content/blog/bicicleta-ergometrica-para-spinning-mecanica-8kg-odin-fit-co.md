@@ -3,11 +3,11 @@ title: "Bicicleta de Spinning em casa: por que esse equipamento pode transformar
 description: "Descubra por que ter uma bicicleta de spinning em casa pode transformar sua rotina, trazendo consistência, praticidade e resultados reais."
 date: 2026-03-20
 category: esportes
-image: /images/posts/bicicleta-ergometrica-para-spinning-mecanica-8kg-odin-fit-co.jpg
+image: /images/posts/bicicleta-ergometrica-para-spinning-mecanica-8kg-odin-fit-co.webp
 tags: [esportes]
 draft: false
 affiliateUrl: "https://meli.la/15iS7Pg"
-productImage: /images/posts/bicicleta-ergometrica-para-spinning-mecanica-8kg-odin-fit-co.jpg
+productImage: /images/posts/bicicleta-ergometrica-para-spinning-mecanica-8kg-odin-fit-co.webp
 ---
 
 ## Bicicleta de Spinning em casa: por que esse equipamento pode transformar sua rotina

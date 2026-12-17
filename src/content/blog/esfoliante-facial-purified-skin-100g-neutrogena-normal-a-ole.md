@@ -3,11 +3,11 @@ title: "Esfoliante Facial Purified Skin 100g Neutrogena — Review Completo"
 description: "Review do Esfoliante Facial Purified Skin 100g Neutrogena: ideal para pele normal a oleosa, elimina impurezas, desobstrói poros e pode ser usado dia e noite. Confira!"
 date: 2026-03-27
 category: beleza
-image: /images/posts/esfoliante-facial-purified-skin-100g-neutrogena-normal-a-ole.jpg
+image: /images/posts/esfoliante-facial-purified-skin-100g-neutrogena-normal-a-ole.webp
 tags: [beleza, skincare, esfoliante, neutrogena, cuidados-com-a-pele]
 draft: false
 affiliateUrl: "https://meli.la/1GZhoru"
-productImage: /images/posts/esfoliante-facial-purified-skin-100g-neutrogena-normal-a-ole.jpg
+productImage: /images/posts/esfoliante-facial-purified-skin-100g-neutrogena-normal-a-ole.webp
 ---
 
 Pele oleosa, poros visivelmente abertos e aquela sensação de impureza no rosto ao final do dia? O **Esfoliante Facial Purified Skin 100g da Neutrogena** foi desenvolvido exatamente para isso — e vem sendo um dos mais buscados por quem quer um resultado visível sem irritar a pele.

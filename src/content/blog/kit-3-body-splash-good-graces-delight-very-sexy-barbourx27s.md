@@ -3,11 +3,11 @@ title: "Kit de Body Splash Barbour’s Beauty: fragrâncias Good Graces, Delight
 description: "Descubra como aproveitar o kit de body splashes Barbour’s Beauty (Good Graces, Delight e Very Sexy) para variar fragrâncias no dia a dia com elegância."
 date: 2026-03-15
 category: beleza
-image: /images/posts/kit-3-body-splash-good-graces-delight-very-sexy-barbourx27s.jpg
+image: /images/posts/kit-3-body-splash-good-graces-delight-very-sexy-barbourx27s.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/2s2j2rb"
-productImage: /images/posts/kit-3-body-splash-good-graces-delight-very-sexy-barbourx27s.jpg
+productImage: /images/posts/kit-3-body-splash-good-graces-delight-very-sexy-barbourx27s.webp
 ---
 
 ## Kit de Body Splash Barbour’s Beauty: fragrâncias Good Graces, Delight e Very Sexy (guia completo de aromas, famílias olfativas e inspirações)

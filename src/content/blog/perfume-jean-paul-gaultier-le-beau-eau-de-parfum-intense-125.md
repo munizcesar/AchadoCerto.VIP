@@ -3,11 +3,11 @@ title: "Perfume Jean Paul Gaultier Le Beau Eau De Parfum Intense 125 Ml Masculin
 description: "Conheça o Perfume Jean Paul Gaultier Le Beau Eau De Parfum Intense 125 Ml Masculino. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-29
 category: beleza
-image: /images/posts/perfume-jean-paul-gaultier-le-beau-eau-de-parfum-intense-125.jpg
+image: /images/posts/perfume-jean-paul-gaultier-le-beau-eau-de-parfum-intense-125.webp
 tags: [beleza, perfume]
 draft: false
 affiliateUrl: "https://meli.la/1puFxio"
-productImage: /images/posts/perfume-jean-paul-gaultier-le-beau-eau-de-parfum-intense-125.jpg
+productImage: /images/posts/perfume-jean-paul-gaultier-le-beau-eau-de-parfum-intense-125.webp
 ---
 
 ## O que você precisa saber sobre beleza

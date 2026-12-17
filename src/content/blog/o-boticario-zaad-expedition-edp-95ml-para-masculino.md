@@ -3,11 +3,11 @@ title: "O Boticário Zaad Expedition Edp 95ml Para Masculino"
 description: "Conheça o O Boticário Zaad Expedition Edp 95ml Para Masculino. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-21
 category: beleza
-image: /images/posts/o-boticario-zaad-expedition-edp-95ml-para-masculino.jpg
+image: /images/posts/o-boticario-zaad-expedition-edp-95ml-para-masculino.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/1burkQB"
-productImage: /images/posts/o-boticario-zaad-expedition-edp-95ml-para-masculino.jpg
+productImage: /images/posts/o-boticario-zaad-expedition-edp-95ml-para-masculino.webp
 ---
 
 ## Por que o Zaad Expedition Eau de Parfum vale a pena?

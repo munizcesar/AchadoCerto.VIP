@@ -4,8 +4,8 @@ description: "Comparativo completo entre os melhores smartphones Xiaomi e Poco d
 date: 2026-02-22
 updatedAt: 2026-03-28
 category: tech
-image: "/images/imagesposts/produtos_xiaomi.jpg"
-productImage: "/images/imagesposts/produtos_xiaomi.jpg"
+image: "/images/imagesposts/produtos_xiaomi.webp"
+productImage: "/images/imagesposts/produtos_xiaomi.webp"
 tags: ["xiaomi", "poco", "smartphone", "android", "comparativo", "melhor smartphone"]
 affiliateUrl: "https://meli.la/2DGy5Cr"
 draft: false

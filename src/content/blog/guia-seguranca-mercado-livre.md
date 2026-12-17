@@ -3,7 +3,7 @@ title: "Mercado Livre é Seguro? Guia Completo para Comprar com Confiança"
 description: "Descubra por que a Compra Garantida e a entrega FULL fazem do Mercado Livre o marketplace favorito dos brasileiros. Dicas práticas para comprar sem risco e evitar golpes."
 date: 2026-02-05
 category: dicas
-image: "/images/imagesposts/seguranca-ml.jpg"
+image: "/images/imagesposts/seguranca-ml.webp"
 tags: ["mercado-livre", "compra-segura", "ecommerce", "dicas", "marketplace"]
 affiliateUrl: "https://www.mercadolivre.com.br/social/muc1576372"
 draft: false

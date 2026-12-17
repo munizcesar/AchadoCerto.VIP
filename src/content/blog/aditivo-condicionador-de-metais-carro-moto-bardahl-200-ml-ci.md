@@ -3,11 +3,11 @@ title: "Bardahl Condicionador de Metais 200ml: Proteção Extra para o Motor do 
 description: "O Bardahl Condicionador de Metais 200ml reduz o atrito interno do motor, prolonga a vida útil das peças e melhora a eficiência do veículo. Confira como usar."
 date: 2026-03-08
 category: automotivo
-image: /images/posts/aditivo-condicionador-de-metais-carro-moto-bardahl-200-ml-ci.jpg
+image: /images/posts/aditivo-condicionador-de-metais-carro-moto-bardahl-200-ml-ci.webp
 tags: [automotivo, aditivos, manutenção]
 draft: false
 affiliateUrl: "https://meli.la/2xT23zv"
-productImage: /images/posts/aditivo-condicionador-de-metais-carro-moto-bardahl-200-ml-ci.jpg
+productImage: /images/posts/aditivo-condicionador-de-metais-carro-moto-bardahl-200-ml-ci.webp
 ---
 
 ## O que é o Bardahl Condicionador de Metais?

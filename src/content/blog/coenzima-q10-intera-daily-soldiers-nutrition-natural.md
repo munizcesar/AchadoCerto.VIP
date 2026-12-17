@@ -3,11 +3,11 @@ title: "Coenzima Q10 Íntera Daily Soldiers Nutrition: Energia, Saúde Cardiovas
 description: "Descubra como a Coenzima Q10 Íntera Daily Soldiers Nutrition pode melhorar sua energia, saúde do coração e qualidade de vida. Veja benefícios, diferenciais, dúvidas respondidas e como escolher o melhor suplemento."
 date: 2026-03-22
 category: saude
-image: /images/posts/coenzima-q10-intera-daily-soldiers-nutrition-natural.jpg
+image: /images/posts/coenzima-q10-intera-daily-soldiers-nutrition-natural.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/1Xq9XWL"
-productImage: /images/posts/coenzima-q10-intera-daily-soldiers-nutrition-natural.jpg
+productImage: /images/posts/coenzima-q10-intera-daily-soldiers-nutrition-natural.webp
 ---
 
 

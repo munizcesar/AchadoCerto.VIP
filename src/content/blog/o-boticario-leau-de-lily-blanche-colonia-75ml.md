@@ -3,11 +3,11 @@ title: "O Boticário Leau De Lily Blanche Colônia 75ml"
 description: "Conheça o O Boticário Leau De Lily Blanche Colônia 75ml. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-09
 category: beleza
-image: /images/posts/o-boticario-leau-de-lily-blanche-colonia-75ml.jpg
+image: /images/posts/o-boticario-leau-de-lily-blanche-colonia-75ml.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/2s6A5NN"
-productImage: /images/posts/o-boticario-leau-de-lily-blanche-colonia-75ml.jpg
+productImage: /images/posts/o-boticario-leau-de-lily-blanche-colonia-75ml.webp
 ---
 
 ## Escolhendo o Perfume Certo

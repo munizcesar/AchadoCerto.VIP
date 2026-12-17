@@ -3,11 +3,11 @@ title: "Ar-condicionado Split Samsung Inverter Windfree Ai 12.000 Btus Frio Sem 
 description: "Conheça o Ar-condicionado Split Samsung Inverter Windfree Ai 12.000 Btus Frio Sem Vento Ar12dyfaawknaz Branco 220v: funcionamento, eficiência e critérios de escolha."
 date: 2026-03-21
 category: casa
-image: /images/posts/ar-condicionado-split-samsung-inverter-windfree-ai-12000-btu.jpg
+image: /images/posts/ar-condicionado-split-samsung-inverter-windfree-ai-12000-btu.webp
 tags: [tech]
 draft: false
 affiliateUrl: "https://meli.la/1Ts9RCZ"
-productImage: /images/posts/ar-condicionado-split-samsung-inverter-windfree-ai-12000-btu.jpg
+productImage: /images/posts/ar-condicionado-split-samsung-inverter-windfree-ai-12000-btu.webp
 ---
 
 ## Ar-condicionado Samsung WindFree Inverter 12.000 BTUs vale a pena? Guia completo antes de comprar

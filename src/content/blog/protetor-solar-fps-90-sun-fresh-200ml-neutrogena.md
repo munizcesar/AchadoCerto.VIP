@@ -3,11 +3,11 @@ title: "Protetor Solar FPS 90 Sun Fresh 200ml Neutrogena — Vale a Pena?"
 description: "Review completo do Protetor Solar FPS 90 Sun Fresh 200ml da Neutrogena: proteção UVA/UVB, textura leve, resistente ao suor e ideal para o dia a dia. Confira!"
 date: 2026-03-28
 category: beleza
-image: /images/posts/protetor-solar-fps-90-sun-fresh-200ml-neutrogena.jpg
+image: /images/posts/protetor-solar-fps-90-sun-fresh-200ml-neutrogena.webp
 tags: [beleza, protetor-solar, skincare, neutrogena, cuidados-com-a-pele]
 draft: false
 affiliateUrl: "https://meli.la/1fTjTv7"
-productImage: /images/posts/protetor-solar-fps-90-sun-fresh-200ml-neutrogena.jpg
+productImage: /images/posts/protetor-solar-fps-90-sun-fresh-200ml-neutrogena.webp
 ---
 
 Proteger a pele do sol todos os dias não é luxo — é saúde. E se você quer um protetor solar com alto FPS, textura leve e que dure o dia inteiro, o **Protetor Solar FPS 90 Sun Fresh 200ml da Neutrogena** é um dos mais bem avaliados do mercado brasileiro.

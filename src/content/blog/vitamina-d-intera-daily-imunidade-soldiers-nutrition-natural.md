@@ -3,11 +3,11 @@ title: "Vitamina D Íntera Daily Soldiers Nutrition: Guia Completo para Imunidad
 description: "Descubra como a Vitamina D Íntera Daily Soldiers Nutrition pode fortalecer sua imunidade, saúde óssea e qualidade de vida. Veja benefícios, diferenciais, dúvidas respondidas e como escolher o melhor suplemento."
 date: 2026-03-22
 category: saude
-image: /images/posts/vitamina-d-intera-daily-imunidade-soldiers-nutrition-natural.jpg
+image: /images/posts/vitamina-d-intera-daily-imunidade-soldiers-nutrition-natural.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/2YyvUUU"
-productImage: /images/posts/vitamina-d-intera-daily-imunidade-soldiers-nutrition-natural.jpg
+productImage: /images/posts/vitamina-d-intera-daily-imunidade-soldiers-nutrition-natural.webp
 ---
 
 

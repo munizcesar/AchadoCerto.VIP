@@ -3,11 +3,11 @@ title: "O Boticário Malbec Desodorante Colônia 20 100ml"
 description: "Conheça o O Boticário Malbec Desodorante Colônia 20 100ml. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-09
 category: beleza
-image: /images/posts/o-boticario-malbec-desodorante-colonia-20-100ml.jpg
+image: /images/posts/o-boticario-malbec-desodorante-colonia-20-100ml.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/2SrvoWi"
-productImage: /images/posts/o-boticario-malbec-desodorante-colonia-20-100ml.jpg
+productImage: /images/posts/o-boticario-malbec-desodorante-colonia-20-100ml.webp
 ---
 
 ## O Boticário Malbec 20 Desodorante Colônia: Vale a Pena ou Existem Alternativas Melhores?

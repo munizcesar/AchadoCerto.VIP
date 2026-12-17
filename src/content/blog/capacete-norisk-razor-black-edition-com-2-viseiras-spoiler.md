@@ -3,11 +3,11 @@ title: "Capacetes Norisk: Qualidade, Segurança e Estilo para Motociclistas"
 description: "Descubra por que os capacetes Norisk são a escolha preferida de motociclistas exigentes no Brasil. Segurança homologada, conforto superior e design arrojado em diversas linhas — veja as melhores opções no Mercado Livre."
 date: 2026-03-25
 category: automotivo
-image: /images/posts/capacete-norisk-razor-black-edition-com-2-viseiras-spoiler.jpg
+image: /images/posts/capacete-norisk-razor-black-edition-com-2-viseiras-spoiler.webp
 tags: [automotivo, capacetes, moto, seguranca, norisk]
 draft: false
 affiliateUrl: "https://meli.la/1jziCAS"
-productImage: /images/posts/capacete-norisk-razor-black-edition-com-2-viseiras-spoiler.jpg
+productImage: /images/posts/capacete-norisk-razor-black-edition-com-2-viseiras-spoiler.webp
 ---
 
 Quando o assunto é proteção nas duas rodas, a escolha do capacete certo pode salvar vidas — e a Norisk sabe disso melhor do que ninguém. Com mais de 30 anos de história no mercado brasileiro e homologações reconhecidas internacionalmente, a marca entrega uma combinação rara de segurança real, conforto de uso prolongado e design que não envergonha.

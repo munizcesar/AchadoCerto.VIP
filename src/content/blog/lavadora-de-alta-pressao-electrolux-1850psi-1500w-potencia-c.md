@@ -3,11 +3,11 @@ title: "Lavadora de Alta Pressão Electrolux 1850psi 1500W PowerWash: Guia Compl
 description: "Descubra tudo sobre a Lavadora de Alta Pressão Electrolux 1850psi 1500W PowerWash: diferenciais, análise de mercado, dúvidas frequentes, comparativo com concorrentes e dicas para acertar na escolha da sua lavadora."
 date: 2026-03-23
 category: casa
-image: /images/posts/lavadora-de-alta-pressao-electrolux-1850psi-1500w-potencia-c.jpg
+image: /images/posts/lavadora-de-alta-pressao-electrolux-1850psi-1500w-potencia-c.webp
 tags: [casa]
 draft: false
 affiliateUrl: "https://meli.la/2jr3kPK"
-productImage: /images/posts/lavadora-de-alta-pressao-electrolux-1850psi-1500w-potencia-c.jpg
+productImage: /images/posts/lavadora-de-alta-pressao-electrolux-1850psi-1500w-potencia-c.webp
 ---
 
 ## Lavadora de Alta Pressão Electrolux 1850psi 1500W PowerWash: Vale a Pena? Guia Completo para Decidir com Segurança

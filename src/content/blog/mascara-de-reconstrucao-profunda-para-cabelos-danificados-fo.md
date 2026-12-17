@@ -3,11 +3,11 @@ title: "Máscara Kérastase Résistance Thérapiste 200ml: Vale a Pena? Veja a A
 description: "A Kérastase Résistance Thérapiste reconstrói cabelos super danificados com tecnologia Pro-Kératine. Veja se vale o investimento antes de comprar."
 date: 2026-03-28
 category: beleza
-image: /images/posts/mascara-de-reconstrucao-profunda-para-cabelos-danificados-fo.jpg
+image: /images/posts/mascara-de-reconstrucao-profunda-para-cabelos-danificados-fo.webp
 tags: [beleza, cabelo, mascara-capilar, kerastase, reconstrucao, tratamento-capilar]
 draft: false
 affiliateUrl: "https://meli.la/2RhDQ3W"
-productImage: /images/posts/mascara-de-reconstrucao-profunda-para-cabelos-danificados-fo.jpg
+productImage: /images/posts/mascara-de-reconstrucao-profunda-para-cabelos-danificados-fo.webp
 ---
 
 Se o seu cabelo quebra com facilidade, perde brilho e parece "palha" mesmo depois de hidratar, provavelmente o problema não é hidratação — é falta de **reconstrução de massa**. A Kérastase Résistance Thérapiste foi desenvolvida exatamente para esse caso: cabelos com dano extremo, onde a estrutura interna do fio já está comprometida.

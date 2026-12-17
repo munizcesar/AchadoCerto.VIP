@@ -3,11 +3,11 @@ title: "Smartphone Motorola Moto G06 - 128gb 12gb (4gb Ram + 8gb Ram Boost) E Ca
 description: "Conheça o Smartphone Motorola Moto G06 - 128gb 12gb (4gb Ram + 8gb Ram Boost) E Camera 50mp Com Ai Bateria De 5200 Mah Tela 6.9 - Azul Marinho. Disponível "
 date: 2026-03-08
 category: tech
-image: /images/posts/smartphone-motorola-moto-g06-128gb-12gb-4gb-ram-8gb-ram-boos.jpg
+image: /images/posts/smartphone-motorola-moto-g06-128gb-12gb-4gb-ram-8gb-ram-boos.webp
 tags: [tech]
 draft: false
 affiliateUrl: "https://meli.la/1DaAjqv"
-productImage: /images/posts/smartphone-motorola-moto-g06-128gb-12gb-4gb-ram-8gb-ram-boos.jpg
+productImage: /images/posts/smartphone-motorola-moto-g06-128gb-12gb-4gb-ram-8gb-ram-boos.webp
 ---
 
 ## Smartphone Motorola Moto G06: vale a pena comprar ou existe opção melhor?

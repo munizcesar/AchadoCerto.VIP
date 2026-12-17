@@ -3,11 +3,11 @@ title: "Geladeira Electrolux Frost Free 431l Autosense Inox (tf70s)"
 description: "Conheça o Geladeira Electrolux Frost Free 431l Autosense Inox (tf70s). Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-20
 category: casa
-image: /images/posts/geladeira-electrolux-frost-free-431l-autosense-inox-tf70s.jpg
+image: /images/posts/geladeira-electrolux-frost-free-431l-autosense-inox-tf70s.webp
 tags: [casa]
 draft: false
 affiliateUrl: "https://meli.la/2gE7gWi"
-productImage: /images/posts/geladeira-electrolux-frost-free-431l-autosense-inox-tf70s.jpg
+productImage: /images/posts/geladeira-electrolux-frost-free-431l-autosense-inox-tf70s.webp
 ---
 
 ## Geladeira Electrolux 431L Frost Free AutoSense: análise completa e se vale a pena

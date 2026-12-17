@@ -3,11 +3,11 @@ title: "Notebook Samsung Galaxy Book4 Pro, Windows 11 Home, Intel® Core Ultra 5
 description: "Conheça o Notebook Samsung Galaxy Book4 Pro, Windows 11 Home, Intel® Core Ultra 5 125h, 16gb, 512gb Ssd, 14'' Full Hd Amoled, Touchscreen, 1.23. "
 date: 2026-03-10
 category: tech
-image: /images/posts/notebook-samsung-galaxy-book4-pro-windows-11-home-intel-core.jpg
+image: /images/posts/notebook-samsung-galaxy-book4-pro-windows-11-home-intel-core.webp
 tags: [tech]
 draft: false
 affiliateUrl: "https://meli.la/2V6FpA6"
-productImage: /images/posts/notebook-samsung-galaxy-book4-pro-windows-11-home-intel-core.jpg
+productImage: /images/posts/notebook-samsung-galaxy-book4-pro-windows-11-home-intel-core.webp
 ---
 
 Samsung Galaxy Book4 Pro: Vale a Pena? Análise Completa do Notebook Premium da Samsung

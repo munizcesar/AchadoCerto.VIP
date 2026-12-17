@@ -3,11 +3,11 @@ title: "Jean Paul Gaultier Le Male EDT 200ml Masculino — Review Completo"
 description: "Review do Jean Paul Gaultier Le Male Eau de Toilette 200ml: notas olfativas, fixação, para quem é ideal e por que o frasco icônico ainda domina após décadas. Confira."
 date: 2026-03-21
 category: beleza
-image: /images/posts/perfume-jean-paul-gaultier-le-male-eau-de-toilette-200-ml-ma.jpg
+image: /images/posts/perfume-jean-paul-gaultier-le-male-eau-de-toilette-200-ml-ma.webp
 tags: [perfume masculino, jean paul gaultier, le male, eau de toilette, clássico, presente masculino]
 draft: false
 affiliateUrl: "https://meli.la/2nYchg9"
-productImage: /images/posts/perfume-jean-paul-gaultier-le-male-eau-de-toilette-200-ml-ma.jpg
+productImage: /images/posts/perfume-jean-paul-gaultier-le-male-eau-de-toilette-200-ml-ma.webp
 ---
 
 # Jean Paul Gaultier Le Male EDT 200ml — O Clássico que Nunca Sai de Moda

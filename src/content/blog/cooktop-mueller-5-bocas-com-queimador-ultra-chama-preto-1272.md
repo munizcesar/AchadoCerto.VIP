@@ -3,11 +3,11 @@ title: "Cooktop Mueller 5 Bocas Com Queimador Ultra Chama Preto 127/220v"
 description: "Conheça o Cooktop Mueller 5 Bocas Com Queimador Ultra Chama Preto 127/220v. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-22
 category: casa
-image: /images/posts/cooktop-mueller-5-bocas-com-queimador-ultra-chama-preto-1272.jpg
+image: /images/posts/cooktop-mueller-5-bocas-com-queimador-ultra-chama-preto-1272.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/2Yv4evQ"
-productImage: /images/posts/cooktop-mueller-5-bocas-com-queimador-ultra-chama-preto-1272.jpg
+productImage: /images/posts/cooktop-mueller-5-bocas-com-queimador-ultra-chama-preto-1272.webp
 ---
 
 ## Cooktop Mueller 5 Bocas Ultra Chama (127/220v) — guia estratégico para escolher o melhor cooktop
