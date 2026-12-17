@@ -125,6 +125,6 @@ Com esses 5 produtos, você tem tudo para uma **rotina de beleza completa e efic
 
 Simples, eficiente e com ingredientes validados pela ciência.
 
-Explore nossa [categoria de Beleza](/beleza) com os melhores produtos testados e avaliados, com preços atualizados e ofertas exclusivas.
+Explore nossa [categoria de Beleza](/categorias/beleza) com guias baseados em especificações, ingredientes e critérios claros de escolha.
 
-👉 **[Ver todos os produtos de Beleza →](/beleza)**
+👉 **[Ver todos os guias de Beleza →](/categorias/beleza)**
