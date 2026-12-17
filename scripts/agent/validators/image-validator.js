@@ -21,6 +21,56 @@ const ROOT        = path.resolve(__dirname, '..', '..', '..');
 
 const VALID_EXTENSIONS = ['.webp', '.jpg', '.jpeg', '.png'];
 const ALLOWED_FM_PREFIX = '/images/posts/';
+export const LIGHT_WEBP_MAX_BYTES = 200 * 1024;
+export const MAX_RAW_IMAGE_BYTES = 10 * 1024 * 1024;
+
+/**
+ * Verifica assinatura binária de um Buffer de imagem.
+ * Quando `expectedExt` é omitido, detecta entre PNG, JPEG e WebP.
+ */
+export function validateImageBufferSignature(buf, expectedExt = null) {
+  if (!Buffer.isBuffer(buf) || buf.length === 0) {
+    return { valid: false, reason: 'Buffer de imagem vazio ou inválido' };
+  }
+
+  const isPng = () => {
+    if (buf.length < 8) return { valid: false, reason: 'Arquivo PNG truncado (< 8 bytes)' };
+    const pngSig = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    return pngSig.every((b, idx) => buf[idx] === b)
+      ? { valid: true, format: 'png' }
+      : { valid: false, reason: 'Assinatura binária não corresponde a PNG válido' };
+  };
+
+  const isJpg = () => {
+    if (buf.length < 3) return { valid: false, reason: 'Arquivo JPEG truncado (< 3 bytes)' };
+    return (buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF)
+      ? { valid: true, format: 'jpg' }
+      : { valid: false, reason: 'Assinatura binária não corresponde a JPEG válido' };
+  };
+
+  const isWebp = () => {
+    if (buf.length < 12) return { valid: false, reason: 'Arquivo WebP truncado (< 12 bytes)' };
+    const riff = buf.subarray(0, 4).toString('ascii') === 'RIFF';
+    const webp = buf.subarray(8, 12).toString('ascii') === 'WEBP';
+    return (riff && webp)
+      ? { valid: true, format: 'webp' }
+      : { valid: false, reason: 'Assinatura binária não corresponde a WebP válido (RIFF/WEBP)' };
+  };
+
+  if (!expectedExt) {
+    for (const check of [isWebp, isPng, isJpg]) {
+      const res = check();
+      if (res.valid) return res;
+    }
+    return { valid: false, reason: 'Assinatura binária não corresponde a WebP, PNG ou JPEG válido' };
+  }
+
+  const ext = expectedExt.toLowerCase();
+  if (ext === '.png') return isPng();
+  if (ext === '.jpg' || ext === '.jpeg') return isJpg();
+  if (ext === '.webp') return isWebp();
+  return { valid: false, reason: `Extensão não suportada para verificação binária: ${ext}` };
+}
 
 /**
  * Verifica assinatura binária real da imagem compatível com sua extensão.
@@ -31,30 +81,7 @@ export function validateImageBinarySignature(filePath, ext) {
     const buf = Buffer.alloc(16);
     fd = fs.openSync(filePath, 'r');
     const bytesRead = fs.readSync(fd, buf, 0, 16, 0);
-
-    if (ext === '.png') {
-      if (bytesRead < 8) return { valid: false, reason: 'Arquivo PNG truncado (< 8 bytes)' };
-      const pngSig = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-      const ok = pngSig.every((b, idx) => buf[idx] === b);
-      return ok ? { valid: true } : { valid: false, reason: 'Assinatura binária não corresponde a PNG válido' };
-    }
-
-    if (ext === '.jpg' || ext === '.jpeg') {
-      if (bytesRead < 3) return { valid: false, reason: 'Arquivo JPEG truncado (< 3 bytes)' };
-      const ok = buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF;
-      return ok ? { valid: true } : { valid: false, reason: 'Assinatura binária não corresponde a JPEG válido' };
-    }
-
-    if (ext === '.webp') {
-      if (bytesRead < 12) return { valid: false, reason: 'Arquivo WebP truncado (< 12 bytes)' };
-      const isRiff = buf.toString('ascii', 0, 4) === 'RIFF';
-      const isWebp = buf.toString('ascii', 8, 12) === 'WEBP';
-      return (isRiff && isWebp)
-        ? { valid: true }
-        : { valid: false, reason: 'Assinatura binária não corresponde a WebP válido (RIFF/WEBP)' };
-    }
-
-    return { valid: false, reason: `Extensão não suportada para verificação binária: ${ext}` };
+    return validateImageBufferSignature(buf.subarray(0, bytesRead), ext);
   } catch (err) {
     return { valid: false, reason: `Erro ao ler assinatura binária da imagem: ${err.message}` };
   } finally {
@@ -66,9 +93,10 @@ export function validateImageBinarySignature(filePath, ext) {
 
 /**
  * Valida estritamente o caminho da imagem declarada no frontmatter.
- * Aceita apenas caminhos locais em `/images/posts/<arquivo>.(webp|jpg|jpeg|png)`.
+ * Por padrão aceita `/images/posts/<arquivo>.(webp|jpg|jpeg|png)` para preservar acervo legado.
+ * Com `{ enforceLightWebp: true }` (produção nova), exige extensão `.webp`.
  */
-export function validateFrontmatterImagePath(rawUrl, rootDir = ROOT) {
+export function validateFrontmatterImagePath(rawUrl, rootDir = ROOT, { enforceLightWebp = false } = {}) {
   if (!rawUrl || typeof rawUrl !== 'string') {
     return { valid: false, reason: 'Caminho de imagem no frontmatter vazio ou inválido' };
   }
@@ -102,7 +130,8 @@ export function validateFrontmatterImagePath(rawUrl, rootDir = ROOT) {
   }
 
   const ext = path.extname(relativePart).toLowerCase();
-  if (!VALID_EXTENSIONS.includes(ext)) {
+  const allowedExts = enforceLightWebp ? ['.webp'] : VALID_EXTENSIONS;
+  if (!allowedExts.includes(ext)) {
     return { valid: false, reason: `Extensão inválida no frontmatter: "${ext}"` };
   }
 
@@ -223,7 +252,7 @@ function validateAltText(productName, altText) {
 /**
  * Valida o arquivo de imagem no disco.
  */
-function validateImageFile(imagePath, allowedDir = null) {
+function validateImageFile(imagePath, allowedDir = null, { enforceLightWebp = false, maxBytes } = {}) {
   const errors = [];
 
   if (!imagePath) {
@@ -252,17 +281,20 @@ function validateImageFile(imagePath, allowedDir = null) {
   }
 
   const stat = fs.statSync(imagePath);
+  const effectiveMaxBytes = maxBytes ?? (enforceLightWebp ? LIGHT_WEBP_MAX_BYTES : MAX_RAW_IMAGE_BYTES);
   if (stat.size < 1024) {
     errors.push(`Imagem muito pequena: ${stat.size} bytes (mín 1KB)`);
   }
-  if (stat.size > 10 * 1024 * 1024) {
-    errors.push(`Imagem muito grande: ${(stat.size / 1024 / 1024).toFixed(1)}MB (máx 10MB)`);
+  if (stat.size > effectiveMaxBytes) {
+    const limitLabel = enforceLightWebp ? `${Math.round(effectiveMaxBytes / 1024)}KB` : `${(effectiveMaxBytes / 1024 / 1024).toFixed(1)}MB`;
+    errors.push(`Imagem muito grande: ${Math.round(stat.size / 1024)}KB (máx ${limitLabel})`);
   }
 
   const ext = path.extname(imagePath).toLowerCase();
-  if (!VALID_EXTENSIONS.includes(ext)) {
-    errors.push(`Extensão de imagem inválida: ${ext} (válidas: ${VALID_EXTENSIONS.join(', ')})`);
-  } else if (stat.size >= 1024 && stat.size <= 10 * 1024 * 1024) {
+  const allowedExts = enforceLightWebp ? ['.webp'] : VALID_EXTENSIONS;
+  if (!allowedExts.includes(ext)) {
+    errors.push(`Extensão de imagem inválida: ${ext} (válidas: ${allowedExts.join(', ')})`);
+  } else if (stat.size >= 1024 && stat.size <= effectiveMaxBytes) {
     const sigCheck = validateImageBinarySignature(imagePath, ext);
     if (!sigCheck.valid) {
       errors.push(sigCheck.reason);
@@ -307,7 +339,7 @@ export function extractFrontmatterImages(markdown) {
  *   score: number
  * }}
  */
-export function validateImages({ markdown, productName, slug, imageFile, imagePath, rootDir = ROOT } = {}) {
+export function validateImages({ markdown, productName, slug, imageFile, imagePath, rootDir = ROOT, enforceLightWebp = false, maxBytes } = {}) {
   const checks = [];
   const allErrors = [];
   let passedChecks = 0;
@@ -317,7 +349,7 @@ export function validateImages({ markdown, productName, slug, imageFile, imagePa
   const fmImages = markdown ? extractFrontmatterImages(markdown) : [];
   const fmValidations = fmImages.map(fm => ({
     ...fm,
-    validation: validateFrontmatterImagePath(fm.url, rootDir),
+    validation: validateFrontmatterImagePath(fm.url, rootDir, { enforceLightWebp }),
   }));
 
   let primaryFmDiskPath = null;
@@ -341,7 +373,7 @@ export function validateImages({ markdown, productName, slug, imageFile, imagePa
 
   // 1. Arquivo de imagem no disco
   if (resolvedImagePath) {
-    const fileCheck = validateImageFile(resolvedImagePath, allowedDir);
+    const fileCheck = validateImageFile(resolvedImagePath, allowedDir, { enforceLightWebp, maxBytes });
     for (const e of fileCheck.errors) allErrors.push(e);
     checks.push({ name: 'imagem_arquivo', pass: fileCheck.pass, detail: fileCheck.pass ? `✅ Imagem válida: ${resolvedImagePath}` : `❌ ${fileCheck.errors[0]}` });
     if (fileCheck.pass) passedChecks++; else failedChecks++;
@@ -367,7 +399,7 @@ export function validateImages({ markdown, productName, slug, imageFile, imagePa
         const fmBasename = path.basename(primaryFm.url);
         const fmCoherent = !expectedName || fmBasename.includes(slug || '') || fmBasename === expectedName;
         const fmDiskPath = primaryFm.validation.valid ? primaryFm.validation.diskPath : '';
-        const fmFileOk = fmDiskPath ? validateImageFile(fmDiskPath, allowedDir).pass : false;
+        const fmFileOk = fmDiskPath ? validateImageFile(fmDiskPath, allowedDir, { enforceLightWebp, maxBytes }).pass : false;
         const fmConsistent = !(imageEntry && productImageEntry) || (
           imageEntry.validation.valid &&
           productImageEntry.validation.valid &&
