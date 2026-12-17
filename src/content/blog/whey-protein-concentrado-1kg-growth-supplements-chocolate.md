@@ -16,7 +16,7 @@ Cada dose de 30g entrega 23g de proteína pura do soro do leite. Não tem segred
 
 ## 💪 O problema que o whey concentrado resolve
 
-Construir músculo exige proteína. Não é teoria — é bioquímica básica: após o treino, as fibras musculares danificadas precisam de aminoácidos essenciais para se reconstruir maiores e mais fortes, um processo chamado síntese proteíca. O problema é que a maioria das pessoas não consegue atingir a ingestão diária recomendada (1,6 a 2,2g de proteína por quilo de peso corporal) apenas com alimentação sólida — especialmente quem tem rotina corrida.
+Construir músculo exige proteína. Após o treino, as fibras musculares utilizam aminoácidos essenciais na síntese proteica. Para quem tem rotina corrida, atingir a ingestão diária recomendada por um nutricionista apenas com alimentação sólida nem sempre é simples.
 
 É aí que o whey entra. Não como substituto de refeição, mas como complemento estratégico: de rápida absorção, altíssimo valor biológico e praticidade incomparável. O concentrado, especificamente, tem absorção um pouco mais lenta que o isolado justamente por conter pequenas quantidades de gordura e carboidrato — o que na prática significa liberação de aminoácidos mais sustentada, ideal para o pós-treino de quem não vai comer na sequência.
 
@@ -26,9 +26,9 @@ A matéria-prima do Whey Concentrado Growth é exclusivamente proteína do soro 
 
 **Perfil de aminoácidos por dose (30g):**
 
-- **Leucina** — o aminoácido mais importante para ativar a síntese proteíca muscular via mTOR; o whey concentrado da Growth tem concentração natural de leucina suficiente para disparar esse processo sem necessidade de suplementação adicional de BCAAs
-- **BCAAs totais (leucina + isoleucina + valina)** — presentes naturalmente em alta concentração; esses três aminoácidos são os principais responsáveis pela recuperação e crescimento muscular
-- **Glutamina** — aminoácido mais abundante no músculo, essencial para recuperação e imunidade; o whey concentrado fornece glutamina de forma natural, sem precisar adicionar glutamina em pó separado
+- **Leucina** — aminoácido essencial envolvido na síntese proteica muscular, naturalmente presente no whey concentrado da Growth sem necessidade de suplementação adicional isolada de BCAAs
+- **BCAAs totais (leucina + isoleucina + valina)** — aminoácidos de cadeia ramificada naturalmente presentes na proteína do soro do leite
+- **Glutamina** — aminoácido presente naturalmente no soro do leite, dispensando adição isolada quando o objetivo é apenas aporte proteico básico
 - **Aminoácidos essenciais completos** — todos os 9 aminoácidos essenciais que o corpo não produz sozinho estão presentes, classificando o whey como proteína de alto valor biológico
 
 A versão chocolate usa cacau em pó como aromatizante, o que explica por que o sabor tem profundidade de verdade — não é aquela versão artificial adocicada em excesso que cansa depois de uma semana.

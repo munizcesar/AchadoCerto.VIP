@@ -35,69 +35,30 @@ A versão utilizada nesse suplemento é o colágeno tipo II não desnaturado, qu
 O diferencial do produto está na combinação de três pilares:
 
 1. Colágeno Tipo II não desnaturado
-- Atua diretamente na manutenção da cartilagem
-- Pode auxiliar na redução de desconfortos articulares
-- Associado à melhora de mobilidade em uso contínuo
+- Proteína estrutural presente na cartilagem articular
 
 2. Magnésio
-- Participa da contração muscular
-- Auxilia na saúde óssea
-- Contribui para prevenção de cãibras e fadiga muscular
+- Participa da função muscular e do metabolismo energético
 
 3. Vitamina D
-- Fundamental para absorção de cálcio
-- Atua na densidade óssea
-- Importante para o sistema imunológico
+- Participa da absorção de cálcio e da manutenção óssea
 
-## Leitura estratégica da fórmula
+## Leitura da fórmula
 
-Essa combinação não é aleatória. Ela trabalha em três níveis:
+A combinação reúne três nutrientes em uma única cápsula: colágeno tipo II, vitamina D e magnésio.
 
-- Articulação (colágeno tipo II)
-- Estrutura óssea (vitamina D)
-- Suporte muscular e metabólico (magnésio)
-
-Resultado: abordagem mais completa, não apenas paliativa.
-
-## Principais benefícios (com aplicação real)
-
-### Suporte à mobilidade
-
-Indicado para quem sente:
-
-- rigidez ao acordar
-- desconforto ao movimentar articulações
-- limitação em atividades físicas
-- redução de desgaste articular
-
-Especialmente relevante para:
-
-- praticantes de musculação
-- corredores
-- pessoas com rotina ativa
-
-### Fortalecimento ósseo
-
-Importante para:
-
-- prevenção com avanço da idade
-- pessoas com baixa exposição solar
-- quem busca suporte estrutural
+## Pontos Práticos do Uso
 
 ### Praticidade no uso
 
 - cápsulas fáceis de ingerir
-- uso simples no dia a dia
+- uso simples no dia a dia conforme orientação do rótulo
 - não exige preparo
 
-### Para quem esse suplemento faz mais sentido
+### Para quem esse suplemento costuma fazer sentido
 
-Perfil ideal:
-
-- pessoas com dores articulares leves a moderadas
-- indivíduos acima de 30–40 anos (prevenção)
-- atletas ou praticantes de atividade física
-- pessoas com histórico familiar de problemas articulares
+- adultos que desejam complementar a ingestão de colágeno tipo II, magnésio e vitamina D na dieta
+- praticantes de atividade física que buscam fórmula combinada em cápsula única (sempre com avaliação médica caso haja dor articular ou condição clínica)
 
 ## O que dizem os usuários (análise de percepção)
 
@@ -141,9 +102,8 @@ A resposta depende do seu objetivo.
 
 Faz sentido se você busca:
 
-- prevenção de desgaste articular
-- redução de desconfortos leves
-- suporte contínuo para mobilidade
+- complementar a rotina nutricional com colágeno tipo II, magnésio e vitamina D em cápsulas
+- praticidade de fórmula combinada, alinhada com orientação de médico ou nutricionista
 
 Pode não ser prioridade se:
 
