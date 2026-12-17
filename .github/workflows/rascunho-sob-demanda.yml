@@ -74,6 +74,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           AMAZON_AFFILIATE_TAG: ${{ secrets.AMAZON_AFFILIATE_TAG }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
           INPUT_URL: ${{ inputs.url }}
         run: |
           node scripts/novo-post.js "$INPUT_URL"
