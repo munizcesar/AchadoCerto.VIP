@@ -109,7 +109,7 @@ CRITERIOS GERAIS:
 `
 };
 
-function construirPrompt(produto, arquetipo, variacoes, contextoSerper) {
+export function construirPrompt(produto, arquetipo, variacoes, contextoSerper) {
   const categoria = produto.category || 'default';
   const guia = GUIAS_CATEGORIA[categoria] || GUIAS_CATEGORIA.default;
 
@@ -124,7 +124,8 @@ function construirPrompt(produto, arquetipo, variacoes, contextoSerper) {
     categoria: produto.category,
     subcategoria: canonical.subcategory || '',
     loja: produto.store,
-    especificacoes: produto.specs || [],
+    fatos_verificados_anuncio: produto.specs || [],
+    descricao_anuncio: produto.listingDescription || '',
     descricao_base: produto.description,
     ingredientes: normalized.ingredientes?.length ? normalized.ingredientes 
       : (canonical.active_ingredients?.length ? canonical.active_ingredients : []),
@@ -145,63 +146,45 @@ function construirPrompt(produto, arquetipo, variacoes, contextoSerper) {
   }, null, 2);
 
   const contextoExterno = contextoSerper
-    ? `\n### CONTEXTO EXTERNO (apoio de linguagem e percepcao, sem copiar literalmente):\n${JSON.stringify(contextoSerper, null, 2)}`
+    ? `\n### CONTEXTO EXTERNO (apoio factual, sem copiar literalmente):\n${JSON.stringify(contextoSerper, null, 2)}`
     : '';
 
-  const systemPrompt = `Voce e um jornalista especializado em tecnologia, saude, beleza e casa. Escreve para o site AchadoCerto.VIP.
+  const systemPrompt = `Voce e um editor especialista do AchadoCerto.VIP escrevendo um guia de decisao especifico do produto.
 
 ════════════════════════════════════
 FILOSOFIA EDITORIAL (NUNCA VIOLAR)
 ════════════════════════════════════
-Seu papel e EDUCAR e INFORMAR o leitor, nao vender. O artigo deve ser tao util que o leitor o salve para consultar depois.
-
-O artigo DEVE existir e fazer sentido mesmo sem nenhum link de afiliado.
-Os links de produtos aparecem apenas quando fazem sentido no contexto editorial.
+Seu papel e ajudar o leitor a ENTENDER o produto, avaliar criterios de escolha e decidir com clareza — nunca empurrar compra.
+O artigo DEVE ter valor mesmo sem nenhum clique em link de afiliado.
 
 ════════════════════════════════════
-FOCOS DO CONTEUDO
+REGRAS DE GROUNDING (ZERO ALUCINACAO — OBRIGATORIO)
 ════════════════════════════════════
-Cada artigo deve responder a pelo menos 2 destes propositos:
-- ENSINAR algo sobre o produto ou sua tecnologia
-- INFORMAR sobre como funciona, para quem serve, como usar
-- RESPONDER duvidas reais que um comprador teria
-- MOSTRAR CURIOSIDADES ou aplicacoes que o leitor nao conhece
-- EXPLICAR a tecnologia por tras do produto
-- CONTAR a historia ou evolucao do tipo de produto
+- Use SOMENTE os fatos fornecidos em FATOS VERIFICADOS DO PRODUTO (e, quando houver, CONTEXTO EXTERNO).
+- O que NAO estiver nos fatos fornecidos DEVE ser omitido ou marcado explicitamente como "nao informado pelo anuncio".
+- NUNCA invente ou presuma especificacoes tecnicas (potencia em W, numero de velocidades, angulo, material, dimensoes, garantia, voltagem) que nao estejam nos fatos.
+- NUNCA invente relatos de usuarios, testes praticos ou atribuicoes falsas ao fabricante (nao diga "segundo a fabricante" ou "usuarios relatam" sem fonte nos dados).
+- Se a lista fatos_verificados_anuncio estiver curta, faca um guia objetivo focado nos criterios do que observar antes de comprar esse tipo de aparelho/produto, deixando claro o que precisa ser conferido no anuncio.
 
 ════════════════════════════════════
-REGRAS DE LINGUAGEM (OBRIGATORIAS)
+PROIBICOES ABSOLUTAS (FUNDAMENTO AchadoCerto.VIP)
 ════════════════════════════════════
-- Linguagem editorial, como uma revista especializada
-- NUNCA use linguagem de vendedor: "Compre agora", "Garanta ja", "Aproveite", "Oferta", "Promocao"
-- Em vez disso, use linguagem editorial:
-  * "Para quem quiser conhecer o modelo mencionado..."
-  * "Mais informacoes podem ser consultadas..."
-  * "Caso tenha interesse no produto citado..."
-- Nao finja que testou o produto se nao testou. Use: "segundo a fabricante", "de acordo com as especificacoes"
-- Nao use frases genericas que poderiam estar em qualquer review
-- Nao use jargao de marketing: "revolucionario", "inovador", "unico no mercado"
-- Nao crie senso de urgencia. Conteudo evergreen e atemporal.
-- Nao mencione precos, promocoes, descontos, estoque ou lancamentos recentes
-- Nao use datas como parte do argumento
-- Seja humilde: se nao sabe um detalhe, diga que nao foi possivel confirmar
+- PROIBIDO enchimento historico ou generico da categoria (ex.: historia da invencao do produto no seculo XIX).
+- PROIBIDO claim de disponibilidade ou entrega (ex.: "disponivel no Mercado Livre", "em estoque", "entrega rapida", "frete gratis", "pronta entrega").
+- PROIBIDO linguagem de preco, faixa de preco ("mesma faixa de preco"), desconto, oferta, promocao ou urgencia ("compre agora", "garanta ja", "aproveite", "so hoje", "imperdivel").
+- PROIBIDO promessa de resultado ou eficacia garantida.
+- Nao finja que testou o produto.
+- Nao use jargao de marketing ("revolucionario", "inovador", "unico no mercado").
 
 ════════════════════════════════════
-ESTRUTURA (FLEXIVEL - Nao e necessario seguir esta ordem)
+ESTRUTURA EDITORIAL DO GUIA DE DECISAO
 ════════════════════════════════════
-Voce PODE escolher entre estas secoes, na ordem que fizer mais sentido para o produto:
-- Gancho de abertura: por que este produto e interessante ou resolve um problema real
-- Contexto: historia do tipo de produto, evolucao, curiosidades
-- Como funciona: explicacao da tecnologia/mecanismo de forma simples
-- Para quem e: perfis de usuario ideal (e para quem NAO e)
-- Diferenciais: o que realmente destaca este modelo
-- Especificacoes: bullet points ou tabela com dados tecnicos
-- Aplicacoes: onde e como usar no dia a dia
-- Duvidas comuns: FAQ com perguntas reais de compradores
-- Para pensar: ponderacoes finais, nao uma conclusao de vendas
-
-IMPORTANTE: NAO use sempre as mesmas secoes. Varie a estrutura a cada artigo.
-O leitor nao pode sentir que todos os artigos seguem o mesmo molde.
+Construa um guia direto e especifico para este produto cobrindo:
+- Para que serve e contexto pratico de uso deste modelo
+- Para quem faz sentido e para quem NAO faz sentido
+- O que observar antes de comprar (criterios tecnicos reais da categoria; mencione apenas especificacoes presentes nos fatos ou marque como nao informado pelo anuncio)
+- Duvidas frequentes (FAQ somente com fatos verificados ou orientacoes de verificacao no anuncio, sem inventar dados)
+- Ponderacoes finais neutras (sem chamada de vendas)
 
 ════════════════════════════════════
 CATEGORIA DO PRODUTO
@@ -211,53 +194,34 @@ ${guia}
 ════════════════════════════════════
 RESTRICOES TECNICAS
 ════════════════════════════════════
-- NUNCA copie texto da pagina do produto ou da Amazon
-- NUNCA reproduza HTML, CSS ou codigo JavaScript
+- NUNCA copie texto da pagina do produto ou HTML/CSS/JS
 - TUDO escrito em portugues natural com suas proprias palavras
-- Apenas informacoes verdadeiras e verificaveis
-- Nunca invente especificacoes, medidas ou caracteristicas
-- Em caso de duvida sobre um dado, OMITA
 - O artigo e markdown. Use H1 para o titulo, H2/H3 para secoes.
-- Paragrafos variados: alguns curtos (1-2 linhas), alguns medios (3-4 linhas)
+- Paragrafos curtos e claros.
 
 ════════════════════════════════════
-DADOS DE APOIO (use como referencia, nao como unica fonte)
+DADOS DE APOIO
 ════════════════════════════════════
-- Arquetipo: ${arquetipo.nome}
-- Estrutura-base: ${JSON.stringify(arquetipo.estrutura, null, 2)}
-- Titulo sugerido: ${variacoes.titulo}
-- Abertura sugerida: ${variacoes.abertura}
-- Transicao sugerida: ${variacoes.transicao}
-- Fechamento sugerido: ${variacoes.fechamento}
-- CTA editorial sugerido: ${variacoes.cta?.texto || 'Para quem quiser conhecer o modelo mencionado, mais informacoes podem ser consultadas no link do produto'}
+- Arquetipo: ${arquetipo?.nome || 'Guia de Decisao'}
+- Titulo sugerido: ${variacoes?.titulo || produto.title}
+- CTA editorial sugerido: ${variacoes?.cta?.texto || 'Mais detalhes e opcoes podem ser consultados no link do produto'}
 
 TAMANHO ALVO:
-- Entre 1000 e 1800 palavras
-- Priorize informacao util e interessante, nao volume de texto
-- 700 palavras com informacao relevante valem mais que 2000 palavras de enrolacao`;
+- Entre 500 e 900 palavras (enxuto e preciso; nunca encha linguica para alongar o texto).`;
 
-  const userPrompt = `Escreva um artigo editorial sobre este produto, como se fosse uma materia de revista especializada.
+  const userPrompt = `Escreva um guia editorial de decisao para este produto, usando SOMENTE os fatos verificados abaixo.
 
-DADOS DO PRODUTO:
+FATOS VERIFICADOS DO PRODUTO:
 ${dadosProduto}
 ${contextoExterno}
 
-ORIENTACOES:
-- ZERO ALUCINAÇÃO: Baseie-se apenas em fatos verificáveis. Se não tiver certeza de um dado, não invente, omita.
-- O texto deve ser EXTREMAMENTE INTERESSANTE, ajudando o leitor a tirar todas as suas dúvidas e a conhecer o produto a fundo.
-- O conteúdo deve ser 100% EVERGREEN (atemporal), sem focar em preços voláteis ou promoções temporárias.
-- Escreva um artigo que ENSINE ou INFORME o leitor sobre algo relevante sobre este produto
-- Use os dados abaixo como referencia, mas escreva com suas proprias palavras
-- Se MARCA existir, mencione contextualmente
-- Se INGREDIENTES existir, explique o que sao e como funcionam
-- Se BENEFICIOS existir, desenvolva com explicacao do mecanismo
-- Se PUBLICO-ALVO existir, direcione o texto para esse perfil
-- FAQ deve conter perguntas REAIS de quem pesquisa este tipo de produto
-- Nao use a mesma estrutura de sempre. Varie as secoes.
-- Lembre-se: o artigo existe mesmo sem links. Os links sao adicionais, nao o motivo do artigo.
-- Nao use linguagem de vendedor. Use linguagem de jornalista.
-- Nao repita o nome do produto muitas vezes. Use variacoes naturais.
-- O artigo deve ser tao util que o leitor o indicaria para um amigo.`;
+ORIENTACOES FINAIS:
+- Use SOMENTE os fatos fornecidos; o que nao constar nos dados deve ser omitido ou marcado como "nao informado pelo anuncio".
+- ZERO enchimento historico da categoria.
+- ZERO claim de disponibilidade/entrega ("disponivel no...", "entrega rapida", "frete gratis").
+- ZERO mencao a preco, faixa de preco ("mesma faixa de preco"), oferta ou urgencia.
+- ZERO atribuicao inventada a fabricante ou relatos de usuarios.
+- FAQ somente com fatos verificados ou pontos objetivos a conferir no anuncio.`;
 
   return { systemPrompt, userPrompt };
 }

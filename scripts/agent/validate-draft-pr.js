@@ -14,6 +14,33 @@ const SLUG_PRICE_PATTERNS = [
   /(?:^|-)(?:por-apenas|reais)(?:-|$)/i,
 ];
 
+const FORBIDDEN_EDITORIAL_CLAIM_PATTERNS = [
+  /\bdispon[ií]vel\s+no\s+(?:mercado\s+livre|amazon|magalu|shopee)\b/gi,
+  /\b(?:em\s+estoque|pronta\s+entrega)\b/gi,
+  /\b(?:entrega\s+r[aá]pida|entrega\s+gr[aá]tis|frete\s+gr[aá]tis|envio\s+imediato)\b/gi,
+  /\bfaixa\s+de\s+pre[çc]o\b/gi,
+  /\b(?:compre\s+agora|garanta\s+j[aá]|imperd[ií]vel|promo[çc][aã]o)\b/gi,
+];
+
+export function detectForbiddenEditorialClaims(markdown) {
+  if (!markdown || typeof markdown !== 'string') {
+    return { pass: true, matches: [] };
+  }
+  const matches = [];
+  for (const pattern of FORBIDDEN_EDITORIAL_CLAIM_PATTERNS) {
+    const found = markdown.match(pattern);
+    if (found) {
+      for (const m of found) {
+        const clean = m.trim();
+        if (clean && !matches.includes(clean)) {
+          matches.push(clean);
+        }
+      }
+    }
+  }
+  return { pass: matches.length === 0, matches };
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const DEFAULT_ROOT = path.resolve(path.dirname(__filename), '..', '..');
 const MAX_DIMENSION = 1200;
@@ -49,10 +76,11 @@ export async function validateAndPrepareDraft({
 
   const slug = path.basename(resolvedMdPath, '.md');
   const priceCheck = detectCommercialPrices(markdown);
-  const slugPriceMatches = SLUG_PRICE_PATTERNS.filter((re) => re.test(slug)).map((re) => `slug:${slug}`);
-  const allPriceIssues = [...priceCheck.matches, ...slugPriceMatches];
-  if (allPriceIssues.length > 0) {
-    throw new Error(`Rascunho reprovado por conter padrão de preço comercial: ${allPriceIssues.join(', ')}`);
+  const claimCheck = detectForbiddenEditorialClaims(markdown);
+  const slugPriceMatches = SLUG_PRICE_PATTERNS.filter((re) => re.test(slug)).map(() => `slug:${slug}`);
+  const allPolicyIssues = [...priceCheck.matches, ...claimCheck.matches, ...slugPriceMatches];
+  if (allPolicyIssues.length > 0) {
+    throw new Error(`Rascunho reprovado por conter padrão de preço comercial ou claim proibido: ${allPolicyIssues.join(', ')}`);
   }
 
   const fmImages = extractFrontmatterImages(markdown);
