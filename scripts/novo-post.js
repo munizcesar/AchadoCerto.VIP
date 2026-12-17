@@ -533,6 +533,52 @@ export function cleanTitle(title) {
   return cleaned.trim();
 }
 
+export function extractSpecKeys(specs = []) {
+  return (Array.isArray(specs) ? specs : [])
+    .map((line) => {
+      const m = String(line || '').match(/\*\*([^*:]+):\*\*/);
+      return m ? m[1].trim() : null;
+    })
+    .filter(Boolean);
+}
+
+export function formatGenerationObservability({
+  specs = [],
+  canonicalFallback = null,
+  manufacturerEnrichment = null,
+  promptFactsCount = 0,
+  listingDescription = '',
+} = {}) {
+  const keys = extractSpecKeys(specs);
+  const lines = [
+    `📊 [OBS] Specs extraídas do anúncio: ${specs.length}${keys.length ? ` (${keys.join(', ')})` : ' (nenhuma)'}`,
+  ];
+
+  if (canonicalFallback?.attempted) {
+    lines.push(
+      `📊 [OBS] Fallback página canônica ML: tentado (HTTP ${canonicalFallback.status ?? 'N/A'}, ${canonicalFallback.specsFound ?? 0} specs)`
+    );
+  } else {
+    lines.push(`📊 [OBS] Fallback página canônica ML: não necessário (${specs.length} specs já extraídas)`);
+  }
+
+  if (manufacturerEnrichment?.attempted) {
+    const fatos = manufacturerEnrichment.fatos || [];
+    lines.push(`📊 [OBS] buscarFichaFabricante: disparado (${fatos.length} fato(s) retornado(s))`);
+    for (const f of fatos) {
+      lines.push(`   🔗 Fonte fabricante: ${f.fonte_titulo || 'Sem título'} — ${f.fonte_url || ''}`);
+    }
+  } else {
+    lines.push(`📊 [OBS] buscarFichaFabricante: não disparado (${manufacturerEnrichment?.reason || 'não aplicável'})`);
+  }
+
+  lines.push(
+    `📊 [OBS] Fatos verificados enviados ao prompt: ${promptFactsCount} (anúncio=${specs.length}, descrição_anúncio=${listingDescription ? 1 : 0}, fabricante=${manufacturerEnrichment?.fatos?.length || 0})`
+  );
+
+  return lines;
+}
+
 export function extractMercadoLivreListingData(html) {
   const body = String(html || '');
   const specsMap = new Map();
@@ -638,18 +684,24 @@ async function fetchMLScraping(inputUrl, itemId) {
   }
 
   let { specs, listingDescription } = extractMercadoLivreListingData(body);
+  let canonicalFallback = { attempted: false, status: null, specsFound: 0 };
 
   // Se a página inicial (ex.: link /social/) veio sem ficha técnica, tenta a página canônica do item apenas para leitura de specs
   if (specs.length === 0 && itemId) {
+    canonicalFallback.attempted = true;
     try {
       const numId = String(itemId).replace(/^MLB-?/i, '');
       const itemPage = await get(`https://produto.mercadolivre.com.br/MLB-${numId}`);
+      canonicalFallback.status = itemPage.status;
       if (itemPage.status === 200 && itemPage.body) {
         const extra = extractMercadoLivreListingData(itemPage.body);
+        canonicalFallback.specsFound = extra.specs.length;
         if (extra.specs.length > 0) specs = extra.specs;
         if (!listingDescription && extra.listingDescription) listingDescription = extra.listingDescription;
       }
-    } catch (_) {}
+    } catch (_) {
+      canonicalFallback.status = 'ERR';
+    }
   }
 
   const cleanedTitle = cleanTitle(title.replace(/\s+/g, ' ')).slice(0, 150);
@@ -662,6 +714,7 @@ async function fetchMLScraping(inputUrl, itemId) {
     imageUrl,
     specs,
     listingDescription,
+    canonicalFallback,
     store: 'Mercado Livre',
     affiliateUrl: processarLinkAfiliado(inputUrl, 'mercado-livre'),
   };
@@ -842,13 +895,19 @@ async function generateMarkdown(produto, imageFile, slug) {
   // 6. Busca contexto e ficha do fabricante via Serper quando necessário
   let contextoSerper = null;
   const serperKey = process.env.SERPER_API_KEY;
+  const manufacturerEnrichment = { attempted: false, reason: '', fatos: [] };
   if (serperKey && serperKey !== 'sua-key-serper-aqui') {
     if ((produto.specs || []).length < 4) {
+      manufacturerEnrichment.attempted = true;
       try {
         produto.fatosFabricante = await buscarFichaFabricante(title, canonical.brand, serperKey);
+        manufacturerEnrichment.fatos = produto.fatosFabricante?.fatos || [];
       } catch (e) {
+        manufacturerEnrichment.reason = 'erro na consulta';
         console.log('   ⚠️  Busca de ficha técnica indisponível');
       }
+    } else {
+      manufacturerEnrichment.reason = `anúncio já possui ${(produto.specs || []).length} specs`;
     }
     if (!knowledge || knowledge.sources.length === 0) {
       try {
@@ -857,6 +916,23 @@ async function generateMarkdown(produto, imageFile, slug) {
         console.log('   ⚠️  Serper indisponível, continuando sem contexto externo');
       }
     }
+  } else {
+    manufacturerEnrichment.reason = 'SERPER_API_KEY não configurada';
+  }
+
+  const promptFactsCount =
+    (produto.specs?.length || 0) +
+    (produto.listingDescription ? 1 : 0) +
+    (manufacturerEnrichment.fatos?.length || 0);
+
+  for (const obsLine of formatGenerationObservability({
+    specs: produto.specs || [],
+    canonicalFallback: produto.canonicalFallback || null,
+    manufacturerEnrichment,
+    promptFactsCount,
+    listingDescription: produto.listingDescription || '',
+  })) {
+    console.log(obsLine);
   }
   
   // 7. Gera conteúdo via Groq

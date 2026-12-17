@@ -201,15 +201,8 @@ export async function buildKnowledge(canonicalProduct) {
     entities.push(...canonicalProduct.active_ingredients.map(i => i.toLowerCase()));
   }
 
-  // 4. FAQ Candidates
+  // 4. FAQ Candidates (apenas quando houver contexto verificado; sem template genérico)
   const faqCandidates = [];
-  if (catData) faqCandidates.push(...catData.default_faq);
-  if (canonicalProduct.product_name) {
-    faqCandidates.push({
-      q: `${canonicalProduct.product_name.split(' ').slice(0, 4).join(' ')} funciona?`,
-      a: 'Os resultados variam conforme o perfil de uso e consistência.',
-    });
-  }
 
   // 5. Monta resultado
   const knowledge = {

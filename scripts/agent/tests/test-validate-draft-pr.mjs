@@ -6,8 +6,9 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 import { buildKnowledge } from '../content/knowledge-builder.js';
+import { generateSuggestedFAQ } from '../content/normalizer.js';
 import { construirPrompt } from '../../groq-service.js';
-import { cleanTitle, extractMercadoLivreListingData, slugify } from '../../novo-post.js';
+import { cleanTitle, extractMercadoLivreListingData, formatGenerationObservability, slugify } from '../../novo-post.js';
 import { validateAndPrepareDraft } from '../validate-draft-pr.js';
 
 let passed = 0;
@@ -378,6 +379,47 @@ await runCase('Prompt inclui fatos_fabricante_com_fonte e exige atribuição exp
   assert.match(systemPrompt, /fatos_fabricante_com_fonte/);
   assert.match(systemPrompt, /atribua explicitamente/i);
   assert.match(userPrompt, /Site Oficial Arno/);
+});
+
+await runCase('Formata resumo de observabilidade com specs, fallback canônico, ficha do fabricante e total de fatos', async () => {
+  const lines = formatGenerationObservability({
+    specs: ['- **Marca:** Arno', '- **Diâmetro:** 40 cm'],
+    canonicalFallback: { attempted: true, status: 200, specsFound: 2 },
+    manufacturerEnrichment: {
+      attempted: true,
+      fatos: [{ fonte_titulo: 'Manual Oficial Arno', fonte_url: 'https://www.arno.com.br/manual', trecho: '150 W' }],
+    },
+    promptFactsCount: 4,
+    listingDescription: 'Descrição do anúncio.',
+  });
+  const joined = lines.join('\n');
+  assert.match(joined, /Specs extraídas do anúncio: 2 \(Marca, Diâmetro\)/);
+  assert.match(joined, /Fallback página canônica ML: tentado \(HTTP 200, 2 specs\)/);
+  assert.match(joined, /buscarFichaFabricante: disparado \(1 fato\(s\) retornado\(s\)\)/);
+  assert.match(joined, /Manual Oficial Arno — https:\/\/www\.arno\.com\.br\/manual/);
+  assert.match(joined, /Fatos verificados enviados ao prompt: 4/);
+});
+
+await runCase('FAQ fundamentado omite perguntas genéricas para ventilador sem specs e elimina frases de template', async () => {
+  const emptyFaq = generateSuggestedFAQ('Ventilador Arno X-treme 9 Mesa 40cm Ve90', 'casa', []);
+  assert.deepEqual(emptyFaq, []);
+
+  const groundedFaq = generateSuggestedFAQ('Ventilador Arno X-treme 9 Mesa 40cm Ve90', 'casa', [
+    '- **Marca:** Arno',
+    '- **Diâmetro:** 40 cm',
+  ]);
+  assert.equal(groundedFaq.length, 1);
+  assert.match(groundedFaq[0].resposta, /Marca: Arno; Diâmetro: 40 cm/);
+  assert.doesNotMatch(groundedFaq[0].resposta, /padrões de mercado|poucos concorrentes/i);
+
+  const knowledge = await buildKnowledge({
+    product_name: 'Ventilador Arno X-treme 9 Sem FAQ Generico Teste',
+    category: 'casa',
+    active_ingredients: [],
+    benefits: [],
+    faq: [],
+  });
+  assert.deepEqual(knowledge.faq, []);
 });
 
 console.log('='.repeat(60));
