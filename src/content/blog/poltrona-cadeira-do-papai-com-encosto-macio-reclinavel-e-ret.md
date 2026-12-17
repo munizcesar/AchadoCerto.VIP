@@ -3,11 +3,11 @@ title: "Poltrona Cadeira do Papai Reclinável em Corino: Vale a Pena Para Sala e
 description: "Poltrona do papai reclinável e retrátil revestida em corino premium. Ideal para descanso e amamentação. Veja detalhes, medidas, como usar e onde comprar."
 date: 2026-03-28
 category: casa
-image: /images/posts/poltrona-cadeira-do-papai-com-encosto-macio-reclinavel-e-ret.jpg
+image: /images/posts/poltrona-cadeira-do-papai-com-encosto-macio-reclinavel-e-ret.webp
 tags: [casa, decoracao, sala, poltrona, reclinavel, amamentacao, corino, cadeira-do-papai]
 draft: false
 affiliateUrl: "https://meli.la/1uvVSAb"
-productImage: /images/posts/poltrona-cadeira-do-papai-com-encosto-macio-reclinavel-e-ret.jpg
+productImage: /images/posts/poltrona-cadeira-do-papai-com-encosto-macio-reclinavel-e-ret.webp
 ---
 
 Se você está montando uma sala de descanso, um cantinho para ler, ou precisa de uma poltrona confortável para amamentação, a **Poltrona Cadeira do Papai reclinável em corino** é um dos modelos mais buscados do segmento. A combinação de encosto macio, movimento retrátil e revestimento resistente entrega conforto diário com visual sofisticado — sem o preço de uma poltrona importada.

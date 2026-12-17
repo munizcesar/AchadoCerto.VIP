@@ -4,7 +4,7 @@ description: "Conheça os 5 produtos de beleza indispensáveis para cuidar da pe
 date: 2026-03-28
 category: "dicas"
 tags: ["beleza", "skincare", "cuidados pessoais", "cabelo", "cuidados com a pele"]
-image: "/images/imagesposts/Produtos-de-skincare-e-folhagem-verde-2.jpg"
+image: "/images/imagesposts/Produtos-de-skincare-e-folhagem-verde-2.webp"
 author: "Equipe AchadoCerto"
 ---
 

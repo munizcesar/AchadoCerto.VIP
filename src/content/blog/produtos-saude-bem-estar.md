@@ -4,7 +4,7 @@ description: "Confira os 5 produtos de saúde e bem-estar essenciais para ter em
 date: 2026-03-28
 category: "dicas"
 tags: ["saude", "bem-estar", "qualidade de vida", "suplementos", "saude em casa"]
-image: "/images/imagesposts/Termometro-digital-e-suplemento-vitaminico-3.jpg"
+image: "/images/imagesposts/Termometro-digital-e-suplemento-vitaminico-3.webp"
 author: "Equipe AchadoCerto"
 ---
 
