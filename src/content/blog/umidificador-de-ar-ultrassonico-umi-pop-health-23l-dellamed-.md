@@ -15,7 +15,7 @@ O ar seco é um dos principais vilões do bem-estar em casa, especialmente no in
 
 ## Por que a umidade do ar importa para a saúde?
 
-A umidade relativa do ar ideal para ambientes internos fica entre **40% e 60%**. Abaixo disso, o organismo sente: narinas secas, garganta irritada, pele ressecada, piora de rinite e até dificuldade para dormir. Crianças, idosos e pessoas com alergias respiratórias são os mais afetados pelo ar seco.
+A umidade relativa do ar em ambientes internos costuma ficar mais confortável entre **40% e 60%**. Abaixo disso, o ar seco pode causar sensação de ressecamento nasal, garganta seca e desconforto na pele, especialmente durante o uso prolongado de ar-condicionado ou no inverno.
 
 O Dellamed Umi Pop Health usa a tecnologia **ultrasssônica** para transformar a água em micropartículas de vapor frio, umidificando o ar de forma silenciosa e segura — sem aquecimento, ideal até para quartos de bebês.
 
@@ -43,17 +43,15 @@ Para aproveitar ao máximo o umidificador e garantir sua durabilidade e higiene:
 6. **Regule o fluxo de vapor** — comece no nível médio e ajuste conforme a necessidade do ambiente
 7. **Deixe funcionar em ciclos** — ligue por algumas horas, desligue, repita; evita umidade excessiva que pode causar mofo
 
-## 🌬️ Benefícios para a saúde
+## 🌬️ Para Que Serve na Rotina Doméstica
 
-Manter a umidade ideal no ambiente traz vantagens concretas para o corpo e para o dia a dia:
+Manter a umidade relativa do ar em faixa confortável traz vantagens práticas no ambiente:
 
-- **Alivia sintomas de rinite e sinusite** — o vapor umedece as mucosas nasais, facilitando a respiração
-- **Reduz o ressecamento da pele** — especialmente no inverno, quando o ar frio rouba a hidratação cutânea
-- **Melhora a qualidade do sono** — narinas desobstuídas e garganta hidratada permitem dormir mais tranquilo
-- **Protege bebês e crianças** — as vias respiratórias infantis são mais sensíveis ao ar seco
-- **Diminui a eletricidade estática** — aqueles choques incômodos ficam bem mais raros com o ar umidificado
-- **Ajuda quem usa ar-condicionado** — o ar-condicionado resseca intensamente o ambiente; o umidificador compensa esse efeito
-- **Protege instrumentos e móveis de madeira** — o ar seco pode ressecar e rachar madeira, violões e pisos
+- **Umidifica ambientes secos** — repõe umidade do ar em dias áridos ou com ar-condicionado ligado
+- **Menos desconforto com ar seco** — ajuda a reduzir a sensação de ressecamento em mucosas e pele (sem substituir tratamento médico para doenças respiratórias)
+- **Operação fria e silenciosa** — adequado para uso noturno em quartos, escritórios e quartos infantis
+- **Diminui a eletricidade estática** — reduz choques estáticos comuns em ambientes muito secos
+- **Protege madeira e instrumentos** — evita ressecamento excessivo de móveis, pisos e instrumentos musicais de madeira
 
 ## 🔍 Ficha Técnica
 
@@ -69,20 +67,16 @@ Manter a umidade ideal no ambiente traz vantagens concretas para o corpo e para 
 | Marca | Dellamed |
 | Modelo | Umi Pop Health |
 
-## 💬 O que compradores dizem
+## 💬 O que compradores relatam
 
-O Dellamed Umi Pop Health é muito elogiado por compradores que sofriam com ar seco, rinite e pele ressecada. Usuários destacam o **funcionamento silencioso** como um dos maiores diferenciais — sendo comum o relato de uso a noite toda sem incomodar o sono. Mães e pais de bebês aprovam a segurança do vapor frio e o desligamento automático, que elimina a preocupação de deixar o aparelho ligado sem supervisão.
-
-Vários compradores também mencionam a melhora perceptível em sintomas de rinite e garganta seca já nas primeiras noites de uso, refletindo diretamente na qualidade do sono e na disposição durante o dia.
+O Dellamed Umi Pop Health recebe avaliações positivas principalmente pelo **funcionamento silencioso**, sendo comum o relato de uso durante a noite sem incomodar o sono. Famílias com crianças também destacam a segurança da névoa fria e o desligamento automático quando o reservatório esvazia.
 
 ## 👥 Indicado para
 
-- Pessoas com rinite alérgica, sinusite ou bronquite
-- Famílias com bebês e crianças pequenas
-- Quem usa ar-condicionado com frequência em casa ou no trabalho
-- Pessoas que acordam com garganta seca ou narinas ressecadas
-- Quem mora em cidades com clima seco (Centro-Oeste, Sudeste no inverno)
-- Idosos e pessoas com pele sensível ao ressecamento
+- Quartos e escritórios em regiões ou épocas de clima seco
+- Ambientes com uso frequente de ar-condicionado
+- Famílias que buscam umidificador compacto, silencioso e com desligamento automático
+- Quem sente desconforto com ar seco ao acordar (em quadros respiratórios persistentes, consulte um médico)
 
 ---
 
