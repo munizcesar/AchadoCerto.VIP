@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 
-import { cleanTitle, slugify } from '../../novo-post.js';
+import { construirPrompt } from '../../groq-service.js';
+import { cleanTitle, extractMercadoLivreListingData, slugify } from '../../novo-post.js';
 import { validateAndPrepareDraft } from '../validate-draft-pr.js';
 
 let passed = 0;
@@ -223,6 +224,94 @@ await runCase('Reprova rascunho com preço comercial no corpo', async () => {
     await assert.rejects(
       () => validateAndPrepareDraft({ mdPath, rootDir: tmpRoot }),
       /preço comercial/i
+    );
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+await runCase('Extrai atributos reais andes-table, JSON e descrição do anúncio ML', async () => {
+  const html = `
+    <table class="andes-table">
+      <tr class="andes-table__row"><th class="andes-table__header">Marca</th><td class="andes-table__column">Arno</td></tr>
+      <tr class="andes-table__row"><th class="andes-table__header">Diâmetro</th><td class="andes-table__column">40 cm</td></tr>
+    </table>
+    <script>{"attributes":[{"name":"Potência","value_name":"150 W"}]}</script>
+    <div class="ui-pdp-description__content">Ventilador de mesa com 9 pás e grade removível para limpeza.</div>
+  `;
+  const data = extractMercadoLivreListingData(html);
+  assert.ok(data.specs.some((s) => s.includes('**Marca:** Arno')));
+  assert.ok(data.specs.some((s) => s.includes('**Diâmetro:** 40 cm')));
+  assert.ok(data.specs.some((s) => s.includes('**Potência:** 150 W')));
+  assert.ok(data.listingDescription.includes('Ventilador de mesa com 9 pás'));
+});
+
+await runCase('Prompt exige grounding em fatos verificados e proíbe enchimento histórico e claims', async () => {
+  const { systemPrompt, userPrompt } = construirPrompt(
+    {
+      title: 'Ventilador Arno X-treme 9 Mesa 40cm Ve90',
+      category: 'casa',
+      store: 'Mercado Livre',
+      specs: ['- **Diâmetro:** 40 cm'],
+      listingDescription: 'Modelo de mesa 40 cm.',
+      description: 'Guia prático sobre Ventilador Arno X-treme 9 Mesa 40cm Ve90.',
+    },
+    { nome: 'Guia de Decisão' },
+    { titulo: 'Ventilador Arno X-treme 9 Mesa 40cm Ve90' },
+    null
+  );
+  assert.match(systemPrompt, /nao informado pelo anuncio/i);
+  assert.match(systemPrompt, /PROIBIDO enchimento historico/i);
+  assert.match(systemPrompt, /PROIBIDO claim de disponibilidade ou entrega/i);
+  assert.match(userPrompt, /FATOS VERIFICADOS DO PRODUTO/);
+  assert.match(userPrompt, /fatos_verificados_anuncio/);
+  assert.match(userPrompt, /Diâmetro:\*\* 40 cm/);
+});
+
+await runCase('Reprova trecho real do PR #97 com claim de disponibilidade e entrega rápida na description', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-draft-pr97-desc-'));
+  try {
+    const blogDir = path.join(tmpRoot, 'src', 'content', 'blog');
+    const imgDir = path.join(tmpRoot, 'public', 'images', 'posts');
+    fs.mkdirSync(blogDir, { recursive: true });
+    fs.mkdirSync(imgDir, { recursive: true });
+
+    const mdPath = path.join(blogDir, 'ventilador-arno-x-treme-9-mesa-40cm-ve90.md');
+    fs.writeFileSync(path.join(imgDir, 'ventilador-arno-x-treme-9-mesa-40cm-ve90.webp'), validWebp);
+    fs.writeFileSync(
+      mdPath,
+      `---\ntitle: "Ventilador Arno X-treme 9 Mesa 40cm Ve90"\ndescription: "Conheça o Ventilador Arno X-treme 9 Mesa 40cm Ve90. Disponível no Mercado Livre com entrega rápida para todo o Brasil."\ncategory: casa\nimage: /images/posts/ventilador-arno-x-treme-9-mesa-40cm-ve90.webp\ndraft: true\n---\n\nGuia editorial.\n`,
+      'utf8'
+    );
+
+    await assert.rejects(
+      () => validateAndPrepareDraft({ mdPath, rootDir: tmpRoot }),
+      /claim proibido/i
+    );
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+await runCase('Reprova trecho real do PR #97 com linguagem de faixa de preço no corpo', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-draft-pr97-faixa-'));
+  try {
+    const blogDir = path.join(tmpRoot, 'src', 'content', 'blog');
+    const imgDir = path.join(tmpRoot, 'public', 'images', 'posts');
+    fs.mkdirSync(blogDir, { recursive: true });
+    fs.mkdirSync(imgDir, { recursive: true });
+
+    const mdPath = path.join(blogDir, 'ventilador-arno-limpo.md');
+    fs.writeFileSync(path.join(imgDir, 'ventilador-arno-limpo.webp'), validWebp);
+    fs.writeFileSync(
+      mdPath,
+      `---\ntitle: "Ventilador Arno X-treme 9"\ndescription: "Guia prático sobre Ventilador Arno X-treme 9."\ncategory: casa\nimage: /images/posts/ventilador-arno-limpo.webp\ndraft: true\n---\n\nOferece flexibilidade que nem todos os concorrentes de mesma faixa de preço apresentam.\n`,
+      'utf8'
+    );
+
+    await assert.rejects(
+      () => validateAndPrepareDraft({ mdPath, rootDir: tmpRoot }),
+      /claim proibido/i
     );
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });

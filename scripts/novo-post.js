@@ -533,6 +533,52 @@ export function cleanTitle(title) {
   return cleaned.trim();
 }
 
+export function extractMercadoLivreListingData(html) {
+  const body = String(html || '');
+  const specsMap = new Map();
+
+  const addSpec = (rawName, rawVal) => {
+    const name = decodeHtmlEntities(String(rawName || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const val = decodeHtmlEntities(String(rawVal || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    if (!name || !val || name.length < 2 || name.length > 50 || val.length > 100) return;
+    if (!specsMap.has(name.toLowerCase())) {
+      specsMap.set(name.toLowerCase(), `- **${name}:** ${val}`);
+    }
+  };
+
+  // 1. Pares <dt>/<dd>
+  for (const m of body.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/gi)) {
+    addSpec(m[1], m[2]);
+  }
+
+  // 2. Tabelas andes-table do Mercado Livre (<th> / <td>)
+  for (const m of body.matchAll(/<tr[^>]*class="[^"]*andes-table__row[^"]*"[^>]*>[\s\S]*?<th[^>]*>([\s\S]*?)<\/th>[\s\S]*?<td[^>]*>([\s\S]*?)<\/td>/gi)) {
+    addSpec(m[1], m[2]);
+  }
+
+  // 3. JSON embutido ("name":"...","value_name":"...")
+  for (const m of body.matchAll(/"name"\s*:\s*"([^"]{2,50})"\s*,\s*"value_name"\s*:\s*"([^"]{1,100})"/g)) {
+    addSpec(m[1], m[2]);
+  }
+
+  // 4. Descrição do anúncio
+  let listingDescription = '';
+  const descHtmlMatch = body.match(/<div[^>]*class="[^"]*ui-pdp-description__content[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+  if (descHtmlMatch) {
+    listingDescription = decodeHtmlEntities(descHtmlMatch[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 400);
+  } else {
+    const plainDescMatch = body.match(/"plain_text"\s*:\s*"([^"]{20,800})"/);
+    if (plainDescMatch) {
+      listingDescription = decodeHtmlEntities(plainDescMatch[1].replace(/\\n/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 400);
+    }
+  }
+
+  return {
+    specs: [...specsMap.values()].slice(0, 12),
+    listingDescription,
+  };
+}
+
 // ── Mercado Livre Scraping (fallback) ────────────────────────────────
 
 async function fetchMLScraping(inputUrl, itemId) {
@@ -584,22 +630,18 @@ async function fetchMLScraping(inputUrl, itemId) {
       .replace(/\.webp$/, '.webp');
   }
 
-  // Specs básicos
-  const specs = [];
-  const attrsMatches = body.matchAll(/<dt[^>]*>([^<]{2,50})<\/dt>\s*<dd[^>]*>([^<]{1,80})<\/dd>/g);
-  for (const m of attrsMatches) {
-    if (specs.length < 6 && !['Linha','Cor','Modelo','Marca'].includes(m[1].trim())) {
-      specs.push(`- **${m[1].trim()}:** ${m[2].trim()}`);
-    }
-  }
+  const { specs, listingDescription } = extractMercadoLivreListingData(body);
 
+  const cleanedTitle = cleanTitle(title.replace(/\s+/g, ' ')).slice(0, 150);
   const category = mapCategory(title);
   return {
-    title: cleanTitle(title.replace(/\s+/g, ' ')).slice(0, 150),
-    description: `Conheça o ${cleanTitle(title)}. Disponível no Mercado Livre com entrega rápida para todo o Brasil.`,
+    title: cleanedTitle,
+    description: `Guia prático sobre ${cleanedTitle}: características informadas, critérios de escolha e para quem faz sentido.`,
     category,
     tags: buildTags(title, category),
-    imageUrl, specs,
+    imageUrl,
+    specs,
+    listingDescription,
     store: 'Mercado Livre',
     affiliateUrl: processarLinkAfiliado(inputUrl, 'mercado-livre'),
   };
@@ -643,9 +685,10 @@ async function fetchML(inputUrl) {
   const combinedCategoryText = `${item.title} ${categoryNameFromApi}`.trim();
   const category = mapCategory(combinedCategoryText);
 
+  const cleanedApiTitle = cleanTitle(item.title);
   return {
-    title: cleanTitle(item.title),
-    description: `Conheça o ${cleanTitle(item.title)}. Disponível no Mercado Livre com entrega rápida para todo o Brasil.`,
+    title: cleanedApiTitle,
+    description: `Guia prático sobre ${cleanedApiTitle}: características informadas, critérios de escolha e para quem faz sentido.`,
     category,
     tags: buildTags(item.title, category),
     imageUrl, specs,
