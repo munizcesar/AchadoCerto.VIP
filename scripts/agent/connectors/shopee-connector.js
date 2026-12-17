@@ -29,6 +29,7 @@ import {
   validateTrackingId,
 } from '../affiliate/link-tracker.js';
 import { validateImageBinarySignature } from '../validators/image-validator.js';
+import { convertToLightWebp } from '../media/webp-converter.js';
 import { createEditorialProductCandidate } from './connector-contract.js';
 
 export const SHOPEE_MARKETPLACE = 'shopee';
@@ -400,9 +401,21 @@ export async function downloadShopeeProductImage(
       };
     }
 
+    let webpBuffer;
+    try {
+      webpBuffer = await convertToLightWebp(bytes);
+    } catch (err) {
+      return {
+        ok: false,
+        localPath: null,
+        frontmatterPath: null,
+        error: `Falha ao converter imagem Shopee para WebP: ${err.message}`,
+      };
+    }
+
     const postsImgDir = path.resolve(rootDir, 'public', 'images', 'posts');
     fs.mkdirSync(postsImgDir, { recursive: true });
-    const destFile = path.resolve(postsImgDir, `${safeSlug}${ext}`);
+    const destFile = path.resolve(postsImgDir, `${safeSlug}.webp`);
     if (!destFile.startsWith(`${postsImgDir}${path.sep}`)) {
       return {
         ok: false,
@@ -412,11 +425,11 @@ export async function downloadShopeeProductImage(
       };
     }
 
-    fs.copyFileSync(tmpFile, destFile);
+    fs.writeFileSync(destFile, webpBuffer);
     return {
       ok: true,
       localPath: destFile,
-      frontmatterPath: `/images/posts/${safeSlug}${ext}`,
+      frontmatterPath: `/images/posts/${safeSlug}.webp`,
       error: null,
     };
   } finally {
