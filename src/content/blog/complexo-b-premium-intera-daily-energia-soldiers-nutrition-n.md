@@ -3,11 +3,11 @@ title: "Complexo B Premium Íntera Daily Soldiers Nutrition: Energia, Saúde Neu
 description: "Review completo do Complexo B Premium Íntera Daily da Soldiers Nutrition: 8 vitaminas B em formas metiladas + colina. Ficha técnica, benefícios reais, para quem é indicado e pontos de atenção."
 date: 2026-03-22
 category: saude
-image: /images/posts/complexo-b-premium-intera-daily-energia-soldiers-nutrition-n.jpg
+image: /images/posts/complexo-b-premium-intera-daily-energia-soldiers-nutrition-n.webp
 tags: ["complexo b", "vitaminas", "suplemento", "energia", "saúde neurológica", "soldiers nutrition"]
 draft: false
 affiliateUrl: "https://meli.la/2KSE3eZ"
-productImage: /images/posts/complexo-b-premium-intera-daily-energia-soldiers-nutrition-n.jpg
+productImage: /images/posts/complexo-b-premium-intera-daily-energia-soldiers-nutrition-n.webp
 ---
 
 > **💪 Nota do Editor:** Este conteúdo é informativo e independente. Os links são de afiliado — você não paga nada a mais, e isso nos ajuda a manter o site gratuito.
@@ -17,7 +17,7 @@ productImage: /images/posts/complexo-b-premium-intera-daily-energia-soldiers-nut
 As vitaminas do Complexo B são oito nutrientes hidrossolúveis essenciais que o organismo não armazena com eficiência — ou seja, precisam ser repostos regularmente pela dieta ou suplemetação. Elas atuam de forma interdependente em processos fundamentais como **produção de energia celular**, **formação de glóbulos vermelhos**, **síntese de neurotransmissores** e **manutenção da bainha de mielina** (proteção dos nervos). Deficiências mesmo que leves — comuns em veganos, vegetarianos, pessoas com estresse crônico e idosos — se manifestam como cansaço, falta de foco, irritãbilidade e formigamentos.
 
 <div style="display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#fffbf0,#fff8e1);border:2px solid var(--c-brand);border-radius:12px;padding:20px 24px;margin:24px 0;box-shadow:0 4px 20px rgba(200,150,0,.10);">
-  <img src="/images/posts/complexo-b-premium-intera-daily-energia-soldiers-nutrition-n.jpg" alt="Complexo B Premium Íntera Daily Soldiers Nutrition" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
+  <img src="/images/posts/complexo-b-premium-intera-daily-energia-soldiers-nutrition-n.webp" alt="Complexo B Premium Íntera Daily Soldiers Nutrition" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
   <div style="flex:1;min-width:0;">
     <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--c-brand);margin-bottom:4px;">🏆 Destaque em Saúde e Suplementação</p>
     <p style="font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:12px;line-height:1.3;">Complexo B Premium Íntera Daily — Soldiers Nutrition</p>

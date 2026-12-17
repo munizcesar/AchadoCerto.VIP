@@ -3,11 +3,11 @@ title: "Suplemento Alimentar Vitasay A-Z Mulher: Guia Completo para Saúde Femin
 description: "Descubra como o Suplemento Alimentar Vitasay A-Z Mulher pode transformar sua saúde, energia e bem-estar. Veja benefícios, diferenciais, dúvidas respondidas e como escolher o melhor suplemento."
 date: 2026-03-22
 category: saude
-image: /images/posts/suplemento-alimentar-vitasay-a-z-mulher-30-comprimidos-reves.jpg
+image: /images/posts/suplemento-alimentar-vitasay-a-z-mulher-30-comprimidos-reves.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/1Q5NP9q"
-productImage: /images/posts/suplemento-alimentar-vitasay-a-z-mulher-30-comprimidos-reves.jpg
+productImage: /images/posts/suplemento-alimentar-vitasay-a-z-mulher-30-comprimidos-reves.webp
 ---
 
 

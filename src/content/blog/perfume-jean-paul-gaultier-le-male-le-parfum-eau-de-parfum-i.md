@@ -3,11 +3,11 @@ title: "Perfume Jean Paul Gaultier Le Male Le Parfum Eau De Parfum Intense 125 M
 description: "Conheça o Perfume Jean Paul Gaultier Le Male Le Parfum Eau De Parfum Intense 125 Ml Masculino. Disponível no Mercado Livre com entrega rápida para todo o B"
 date: 2026-03-21
 category: beleza
-image: /images/posts/perfume-jean-paul-gaultier-le-male-le-parfum-eau-de-parfum-i.jpg
+image: /images/posts/perfume-jean-paul-gaultier-le-male-le-parfum-eau-de-parfum-i.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/11ewv9s"
-productImage: /images/posts/perfume-jean-paul-gaultier-le-male-le-parfum-eau-de-parfum-i.jpg
+productImage: /images/posts/perfume-jean-paul-gaultier-le-male-le-parfum-eau-de-parfum-i.webp
 ---
 
 ## Jean Paul Gaultier Le Male Le Parfum 125ml é bom? Guia completo para não errar na escolha

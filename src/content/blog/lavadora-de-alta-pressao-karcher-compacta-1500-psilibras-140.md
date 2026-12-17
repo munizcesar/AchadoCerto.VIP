@@ -3,11 +3,11 @@ title: "Lavadora de Alta Pressão Kärcher Compacta 1500 PSI 1400W: Guia Complet
 description: "Descubra tudo sobre a Lavadora de Alta Pressão Kärcher Compacta 1500 PSI 1400W: diferenciais, análise de mercado, dúvidas frequentes, comparativo com concorrentes e dicas para acertar na escolha da sua lavadora."
 date: 2026-03-23
 category: casa
-image: /images/posts/lavadora-de-alta-pressao-karcher-compacta-1500-psilibras-140.jpg
+image: /images/posts/lavadora-de-alta-pressao-karcher-compacta-1500-psilibras-140.webp
 tags: [casa]
 draft: false
 affiliateUrl: "https://meli.la/1SqaoB6"
-productImage: /images/posts/lavadora-de-alta-pressao-karcher-compacta-1500-psilibras-140.jpg
+productImage: /images/posts/lavadora-de-alta-pressao-karcher-compacta-1500-psilibras-140.webp
 ---
 
 ## Lavadora de Alta Pressão Kärcher Compacta 1500 PSI 1400W: Vale a Pena? Guia Completo para Decidir com Segurança

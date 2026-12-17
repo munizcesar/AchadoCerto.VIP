@@ -3,11 +3,11 @@ title: "Perfume Jean Paul Gaultier Scandal Eau De Parfum 80 Ml Feminino"
 description: "Conheça o Perfume Jean Paul Gaultier Scandal Eau De Parfum 80 Ml Feminino. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-21
 category: beleza
-image: /images/posts/perfume-jean-paul-gaultier-scandal-eau-de-parfum-80-ml-femin.jpg
+image: /images/posts/perfume-jean-paul-gaultier-scandal-eau-de-parfum-80-ml-femin.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/2hMeUrv"
-productImage: /images/posts/perfume-jean-paul-gaultier-scandal-eau-de-parfum-80-ml-femin.jpg
+productImage: /images/posts/perfume-jean-paul-gaultier-scandal-eau-de-parfum-80-ml-femin.webp
 ---
 
 ## Jean Paul Gaultier Scandal Eau de Parfum 80ml vale a pena? Guia definitivo antes de decidir

@@ -3,11 +3,11 @@ title: "Tênis Nike Precision 7 Unissex"
 description: "Conheça o Tênis Nike Precision 7 Unissex. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-10
 category: esportes
-image: /images/posts/tenis-nike-precision-7-unissex.jpg
+image: /images/posts/tenis-nike-precision-7-unissex.webp
 tags: [esportes]
 draft: false
 affiliateUrl: "https://meli.la/1r8W98K"
-productImage: /images/posts/tenis-nike-precision-7-unissex.jpg
+productImage: /images/posts/tenis-nike-precision-7-unissex.webp
 ---
 
 ## Vale a Pena Comprar o Tênis Nike Precision 7? O Que Avaliar Antes da Escolha

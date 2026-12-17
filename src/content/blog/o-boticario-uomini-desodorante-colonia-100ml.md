@@ -3,11 +3,11 @@ title: "O Boticário Uomini Desodorante Colônia 100ml"
 description: "Conheça o O Boticário Uomini Desodorante Colônia 100ml. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-09
 category: beleza
-image: /images/posts/o-boticario-uomini-desodorante-colonia-100ml.jpg
+image: /images/posts/o-boticario-uomini-desodorante-colonia-100ml.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/2bkYfyk"
-productImage: /images/posts/o-boticario-uomini-desodorante-colonia-100ml.jpg
+productImage: /images/posts/o-boticario-uomini-desodorante-colonia-100ml.webp
 ---
 
 ## Tudo sobre O Boticário Uomini Desodorante: do que importa ao que ignorar

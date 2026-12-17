@@ -3,11 +3,11 @@ title: "Capacete Moto Fechado Pro Tork Evolution 788 G8 Evo Cristal"
 description: "Conheça o Capacete Moto Fechado Pro Tork Evolution 788 G8 Evo Cristal. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-25
 category: automotivo
-image: /images/posts/capacete-moto-fechado-pro-tork-evolution-788-g8-evo-cristal.jpg
+image: /images/posts/capacete-moto-fechado-pro-tork-evolution-788-g8-evo-cristal.webp
 tags: [automotivo]
 draft: false
 affiliateUrl: "https://meli.la/1jCTuwt"
-productImage: /images/posts/capacete-moto-fechado-pro-tork-evolution-788-g8-evo-cristal.jpg
+productImage: /images/posts/capacete-moto-fechado-pro-tork-evolution-788-g8-evo-cristal.webp
 ---
 
 ## Capacete Moto Fechado Pro Tork Evolution 788 G8 Evo Cristal: análise completa para escolher com segurança

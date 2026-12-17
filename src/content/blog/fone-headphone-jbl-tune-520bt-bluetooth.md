@@ -3,11 +3,11 @@ title: "Fone Headphone Jbl Tune 520bt Bluetooth"
 description: "Conheça o Fone Headphone Jbl Tune 520bt Bluetooth. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-12
 category: tech
-image: /images/posts/fone-headphone-jbl-tune-520bt-bluetooth.jpg
+image: /images/posts/fone-headphone-jbl-tune-520bt-bluetooth.webp
 tags: [tech]
 draft: false
 affiliateUrl: "https://meli.la/2j1gX3T"
-productImage: /images/posts/fone-headphone-jbl-tune-520bt-bluetooth.jpg
+productImage: /images/posts/fone-headphone-jbl-tune-520bt-bluetooth.webp
 ---
 
 ## JBL Tune 520BT: Guia Completo Antes de Escolher um Headphone Bluetooth

@@ -3,11 +3,11 @@ title: "Playstation 5 Slim Branco 1TB Mídia Física: Guia Completo, Vantagens, 
 description: "Descubra tudo sobre o Playstation 5 Slim Branco 1TB Mídia Física: diferenciais, análise de mercado, dúvidas frequentes, comparativo com concorrentes e dicas para acertar na escolha do seu console."
 date: 2026-03-23
 category: tech
-image: /images/posts/playstation-5-slim-cor-branco-1-tb-versao-midia-fisica.jpg
+image: /images/posts/playstation-5-slim-cor-branco-1-tb-versao-midia-fisica.webp
 tags: [tech]
 draft: false
 affiliateUrl: "https://meli.la/32twkYz"
-productImage: /images/posts/playstation-5-slim-cor-branco-1-tb-versao-midia-fisica.jpg
+productImage: /images/posts/playstation-5-slim-cor-branco-1-tb-versao-midia-fisica.webp
 ---
 
 ## Playstation 5 Slim Branco 1TB Mídia Física: Vale a Pena? Guia Completo para Decidir com Segurança

@@ -3,11 +3,11 @@ title: "Perfume Bad Boy Le Parfum 150ml Carolina Herrera — Review Completo"
 description: "Review completo do Carolina Herrera Bad Boy Le Parfum Masculino 150ml: notas olfativas, fixação, sillage, diferença do EDT e EDP, e onde comprar. Vale a pena?"
 date: 2026-03-29
 category: beleza
-image: /images/posts/perfume-carolina-herrera-bad-boy-le-parfum-eau-de-parfum-150.jpg
+image: /images/posts/perfume-carolina-herrera-bad-boy-le-parfum-eau-de-parfum-150.webp
 tags: [perfume masculino, carolina herrera, bad boy, le parfum, eau de parfum, presente masculino]
 draft: false
 affiliateUrl: "https://meli.la/31ep9xw"
-productImage: /images/posts/perfume-carolina-herrera-bad-boy-le-parfum-eau-de-parfum-150.jpg
+productImage: /images/posts/perfume-carolina-herrera-bad-boy-le-parfum-eau-de-parfum-150.webp
 ---
 
 # Carolina Herrera Bad Boy Le Parfum 150ml — O Lado Mais Intenso do Bad Boy

@@ -3,11 +3,11 @@ title: "Kérastase Genesis Bain Hydra-Fortifiant: Shampoo Antiqueda que Realment
 description: "O Kérastase Genesis Bain Hydra-Fortifiant combina Edelweiss e raiz de gengibre para fortalecer fios finos e oleosos. Análise completa antes de comprar."
 date: 2026-03-28
 category: beleza
-image: /images/posts/shampoo-antiqueda-fortificante-com-celulas-nativas-de-edelwe.jpg
+image: /images/posts/shampoo-antiqueda-fortificante-com-celulas-nativas-de-edelwe.webp
 tags: [beleza, cabelo, shampoo, antiqueda, kerastase, genesis, cabelo-fino, cabelo-oleoso]
 draft: false
 affiliateUrl: "https://meli.la/1Wn9yPQ"
-productImage: /images/posts/shampoo-antiqueda-fortificante-com-celulas-nativas-de-edelwe.jpg
+productImage: /images/posts/shampoo-antiqueda-fortificante-com-celulas-nativas-de-edelwe.webp
 ---
 
 Se o seu cabelo é fino, tende à oleosidade e você vê fios caindo no ralo com frequência, o problema pode estar na **fragilidade da fibra capilar** — não na queda em si. O Kérastase Genesis Bain Hydra-Fortifiant foi desenvolvido para atacar exatamente essa causa: fortalecer o fio antes que ele quebre, reduzindo a queda por fragilidade desde o primeiro uso.

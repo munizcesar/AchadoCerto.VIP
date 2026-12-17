@@ -3,11 +3,11 @@ title: "Smart Tv 4k 50 LG Nanocell 50nanoa Processador 7 Ai Ger8 4k Super Upscal
 description: "Conheça o Smart Tv 4k 50  LG Nanocell 50nanoa Processador 7 Ai Ger8 4k Super Upscaling Google Cast Alexa Integrado Controle Ai Smart Magic Webos 25. Dispon"
 date: 2026-03-22
 category: tech
-image: /images/posts/smart-tv-4k-50-lg-nanocell-50nanoa-processador-7-ai-ger8-4k-.jpg
+image: /images/posts/smart-tv-4k-50-lg-nanocell-50nanoa-processador-7-ai-ger8-4k-.webp
 tags: [tech]
 draft: false
 affiliateUrl: "https://meli.la/2GG1MM9"
-productImage: /images/posts/smart-tv-4k-50-lg-nanocell-50nanoa-processador-7-ai-ger8-4k-.jpg
+productImage: /images/posts/smart-tv-4k-50-lg-nanocell-50nanoa-processador-7-ai-ger8-4k-.webp
 ---
 
 ## Guia completo: Smart TV 4K 50" LG NanoCell 50NANOA — vale a pena comprar?

@@ -3,11 +3,11 @@ title: "Multivitamínico 12 Vitaminas 5 Minerais Soldiers Nutrition: Guia Comple
 description: "Descubra como o Multivitamínico 12 Vitaminas 5 Minerais Soldiers Nutrition pode transformar sua saúde, energia e imunidade. Veja benefícios, diferenciais, dúvidas respondidas e como escolher o melhor suplemento."
 date: 2026-03-22
 category: saude
-image: /images/posts/multivitaminico-12-vitaminas-5-minerais-60-capsulas-soldiers.jpg
+image: /images/posts/multivitaminico-12-vitaminas-5-minerais-60-capsulas-soldiers.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/21RVzqe"
-productImage: /images/posts/multivitaminico-12-vitaminas-5-minerais-60-capsulas-soldiers.jpg
+productImage: /images/posts/multivitaminico-12-vitaminas-5-minerais-60-capsulas-soldiers.webp
 ---
 
 

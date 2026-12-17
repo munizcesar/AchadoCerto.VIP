@@ -3,11 +3,11 @@ title: "Egeo Choc High Colônia O Boticario 90ml"
 description: "Conheça o Egeo Choc High Colônia O Boticario 90ml. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-09
 category: beleza
-image: /images/posts/egeo-choc-high-colonia-o-boticario-90ml.jpg
+image: /images/posts/egeo-choc-high-colonia-o-boticario-90ml.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/1wjASRn"
-productImage: /images/posts/egeo-choc-high-colonia-o-boticario-90ml.jpg
+productImage: /images/posts/egeo-choc-high-colonia-o-boticario-90ml.webp
 ---
 
 ## Egeo Choc High O Boticário: Perfume Doce com Chocolate e Morango Vale a Pena?

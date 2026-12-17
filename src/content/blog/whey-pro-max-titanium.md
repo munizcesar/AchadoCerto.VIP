@@ -3,8 +3,8 @@ title: "Whey Pro Max Titanium Baunilha 900g: Vale a Pena?"
 description: "Review completo do Whey Protein Pro Max Titanium sabor Baunilha 900g. Analisamos proteína por dose, sabor, solubilidade e custo por grama de proteína."
 date: 2026-02-10
 category: saude
-image: "/images/imagesposts/whey-pro-max-titanium-premium.jpg"
-productImage: "/images/imagesposts/whey-pro-max-titanium-baunilha.jpg"
+image: "/images/imagesposts/whey-pro-max-titanium-premium.webp"
+productImage: "/images/imagesposts/whey-pro-max-titanium-baunilha.webp"
 tags: ["whey", "proteina", "suplemento", "titanium", "fitness"]
 affiliateUrl: "https://mercadolivre.com/sec/2UuxwxW"
 draft: false
@@ -15,7 +15,7 @@ draft: false
 A linha Pro Max da Titanium é uma das mais vendidas no Brasil há anos. O sabor Baunilha 900g é o carro-chefe da marca, prometendo alto teor de proteína com ótimo custo-benefício.
 
 <div style="display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#fff8f0,#fff3e0);border:2px solid var(--c-brand);border-radius:12px;padding:20px 24px;margin:24px 0;box-shadow:0 4px 20px rgba(220,80,30,.12);">
-  <img src="/images/imagesposts/whey-pro-max-titanium-baunilha.jpg" alt="Whey Pro Max Titanium Baunilha" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
+  <img src="/images/imagesposts/whey-pro-max-titanium-baunilha.webp" alt="Whey Pro Max Titanium Baunilha" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
   <div style="flex:1;min-width:0;">
     <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--c-brand);margin-bottom:4px;">🥛 Melhor Whey Nacional</p>
     <p style="font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:12px;line-height:1.3;">Whey Pro Max Titanium Baunilha 900g</p>

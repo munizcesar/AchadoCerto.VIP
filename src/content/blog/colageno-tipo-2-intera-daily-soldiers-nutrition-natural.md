@@ -3,11 +3,11 @@ title: "Colágeno Tipo 2 Íntera Daily Soldiers Nutrition: vale a pena? Guia com
 description: "Tomar decisões certas no mercado de suplementos evita perda de dinheiro e resultado. Veja análise completa do Colágeno Tipo 2 Íntera Daily Soldiers Nutrition Natural antes de comprar."
 date: 2026-03-22
 category: saude
-image: /images/posts/colageno-tipo-2-intera-daily-soldiers-nutrition-natural.jpg
+image: /images/posts/colageno-tipo-2-intera-daily-soldiers-nutrition-natural.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/2mmfRgG"
-productImage: /images/posts/colageno-tipo-2-intera-daily-soldiers-nutrition-natural.jpg
+productImage: /images/posts/colageno-tipo-2-intera-daily-soldiers-nutrition-natural.webp
 ---
 
 ## Colágeno Tipo 2 Íntera Daily Soldiers Nutrition: vale a pena? Guia completo antes de comprar

@@ -3,11 +3,11 @@ title: "Militec-1 Condicionador De Metais Moto 40ml Original"
 description: "Conheça o Militec-1 Condicionador De Metais Moto 40ml Original. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-09
 category: automotivo
-image: /images/posts/militec-1-condicionador-de-metais-moto-40ml-original.jpg
+image: /images/posts/militec-1-condicionador-de-metais-moto-40ml-original.webp
 tags: [automotivo]
 draft: false
 affiliateUrl: "https://meli.la/1jKnB1x"
-productImage: /images/posts/militec-1-condicionador-de-metais-moto-40ml-original.jpg
+productImage: /images/posts/militec-1-condicionador-de-metais-moto-40ml-original.webp
 ---
 
 ## Condicionador de Metais para Moto: Como Escolher Sem se Arrepender
