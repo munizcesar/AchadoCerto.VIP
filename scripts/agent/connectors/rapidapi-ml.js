@@ -6,20 +6,16 @@ export function buildRapidApiListingRequest({ itemId = '', productUrl = '', apiK
   const host = String(apiHost || DEFAULT_RAPIDAPI_HOST).trim();
   const numId = String(itemId || '').replace(/^MLB-?/i, '').trim();
   const targetUrl = numId ? `https://produto.mercadolivre.com.br/MLB-${numId}` : String(productUrl || '').trim();
-  const endpoint = `https://${host}/listing_data`;
-  const body = JSON.stringify({ listing_url: targetUrl });
+  const endpoint = `https://${host}/listing_data?listing_url=${encodeURIComponent(targetUrl)}`;
 
   return {
-    method: 'POST',
+    method: 'GET',
     endpoint,
     targetUrl,
     host,
-    body,
     headers: {
       'x-rapidapi-key': String(apiKey || ''),
       'x-rapidapi-host': host,
-      'Content-Type': 'application/json',
-      'Content-Length': Buffer.byteLength(body),
     },
   };
 }
@@ -156,7 +152,6 @@ export function fetchRapidApiMercadoLivre({ itemId = '', productUrl = '', apiKey
       });
     });
 
-    req.write(reqInfo.body);
     req.end();
   });
 }
