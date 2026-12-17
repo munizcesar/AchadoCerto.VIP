@@ -533,6 +533,39 @@ export function cleanTitle(title) {
   return cleaned.trim();
 }
 
+const ML_HTML_MARKERS = [
+  'andes-table',
+  'ui-vpp-striped-specs',
+  'ui-pdp-features',
+  '__PRELOADED_STATE__',
+  'value_name',
+  'plain_text',
+  'ui-pdp-description',
+];
+
+export function inspectHtmlDiagnostics(html, finalUrl = '') {
+  const text = String(html || '');
+  const markers = {};
+  for (const marker of ML_HTML_MARKERS) {
+    markers[marker] = text.includes(marker);
+  }
+  return {
+    finalUrl: String(finalUrl || ''),
+    htmlBytes: Buffer.byteLength(text, 'utf8'),
+    markers,
+  };
+}
+
+function formatMarkerFlags(markers = {}) {
+  const present = [];
+  const absent = [];
+  for (const [k, v] of Object.entries(markers)) {
+    if (v) present.push(k);
+    else absent.push(k);
+  }
+  return `presentes=[${present.join(', ') || 'nenhum'}] ausentes=[${absent.join(', ') || 'nenhum'}]`;
+}
+
 export function extractSpecKeys(specs = []) {
   return (Array.isArray(specs) ? specs : [])
     .map((line) => {
@@ -544,6 +577,7 @@ export function extractSpecKeys(specs = []) {
 
 export function formatGenerationObservability({
   specs = [],
+  mlDiagnostics = null,
   canonicalFallback = null,
   manufacturerEnrichment = null,
   promptFactsCount = 0,
@@ -554,9 +588,19 @@ export function formatGenerationObservability({
     `📊 [OBS] Specs extraídas do anúncio: ${specs.length}${keys.length ? ` (${keys.join(', ')})` : ' (nenhuma)'}`,
   ];
 
-  if (canonicalFallback?.attempted) {
+  if (mlDiagnostics) {
     lines.push(
-      `📊 [OBS] Fallback página canônica ML: tentado (HTTP ${canonicalFallback.status ?? 'N/A'}, ${canonicalFallback.specsFound ?? 0} specs)`
+      `📊 [OBS] HTML ML inicial: url=${mlDiagnostics.finalUrl || 'N/A'} | bytes=${mlDiagnostics.htmlBytes} | ${formatMarkerFlags(mlDiagnostics.markers)}`
+    );
+  }
+
+  if (canonicalFallback?.attempted) {
+    const cDiag = canonicalFallback.diagnostics;
+    const extraInfo = cDiag
+      ? ` | url=${cDiag.finalUrl || 'N/A'} | bytes=${cDiag.htmlBytes} | ${formatMarkerFlags(cDiag.markers)}`
+      : '';
+    lines.push(
+      `📊 [OBS] Fallback página canônica ML: tentado (HTTP ${canonicalFallback.status ?? 'N/A'}, ${canonicalFallback.specsFound ?? 0} specs${extraInfo})`
     );
   } else {
     lines.push(`📊 [OBS] Fallback página canônica ML: não necessário (${specs.length} specs já extraídas)`);
@@ -564,9 +608,15 @@ export function formatGenerationObservability({
 
   if (manufacturerEnrichment?.attempted) {
     const fatos = manufacturerEnrichment.fatos || [];
-    lines.push(`📊 [OBS] buscarFichaFabricante: disparado (${fatos.length} fato(s) retornado(s))`);
+    const descartados = manufacturerEnrichment.descartados || [];
+    lines.push(
+      `📊 [OBS] buscarFichaFabricante: disparado | query="${manufacturerEnrichment.query || ''}" | brutos=${manufacturerEnrichment.rawCount ?? 0} | aceitos=${fatos.length} | descartados=${descartados.length}${manufacturerEnrichment.error ? ` | erro=${manufacturerEnrichment.error}` : ''}`
+    );
     for (const f of fatos) {
-      lines.push(`   🔗 Fonte fabricante: ${f.fonte_titulo || 'Sem título'} — ${f.fonte_url || ''}`);
+      lines.push(`   🔗 Aceito: ${f.fonte_titulo || 'Sem título'} — ${f.fonte_url || ''}`);
+    }
+    for (const d of descartados) {
+      lines.push(`   ⏭️  Descartado (${d.motivo}): ${d.fonte_titulo || 'Sem título'} — ${d.fonte_url || ''}`);
     }
   } else {
     lines.push(`📊 [OBS] buscarFichaFabricante: não disparado (${manufacturerEnrichment?.reason || 'não aplicável'})`);
@@ -684,7 +734,8 @@ async function fetchMLScraping(inputUrl, itemId) {
   }
 
   let { specs, listingDescription } = extractMercadoLivreListingData(body);
-  let canonicalFallback = { attempted: false, status: null, specsFound: 0 };
+  const mlDiagnostics = inspectHtmlDiagnostics(body, res.url || inputUrl);
+  let canonicalFallback = { attempted: false, status: null, specsFound: 0, diagnostics: null };
 
   // Se a página inicial (ex.: link /social/) veio sem ficha técnica, tenta a página canônica do item apenas para leitura de specs
   if (specs.length === 0 && itemId) {
@@ -693,6 +744,7 @@ async function fetchMLScraping(inputUrl, itemId) {
       const numId = String(itemId).replace(/^MLB-?/i, '');
       const itemPage = await get(`https://produto.mercadolivre.com.br/MLB-${numId}`);
       canonicalFallback.status = itemPage.status;
+      canonicalFallback.diagnostics = inspectHtmlDiagnostics(itemPage.body || '', itemPage.url || '');
       if (itemPage.status === 200 && itemPage.body) {
         const extra = extractMercadoLivreListingData(itemPage.body);
         canonicalFallback.specsFound = extra.specs.length;
@@ -714,6 +766,7 @@ async function fetchMLScraping(inputUrl, itemId) {
     imageUrl,
     specs,
     listingDescription,
+    mlDiagnostics,
     canonicalFallback,
     store: 'Mercado Livre',
     affiliateUrl: processarLinkAfiliado(inputUrl, 'mercado-livre'),
@@ -895,15 +948,20 @@ async function generateMarkdown(produto, imageFile, slug) {
   // 6. Busca contexto e ficha do fabricante via Serper quando necessário
   let contextoSerper = null;
   const serperKey = process.env.SERPER_API_KEY;
-  const manufacturerEnrichment = { attempted: false, reason: '', fatos: [] };
+  const manufacturerEnrichment = { attempted: false, reason: '', query: '', rawCount: 0, fatos: [], descartados: [], error: null };
   if (serperKey && serperKey !== 'sua-key-serper-aqui') {
     if ((produto.specs || []).length < 4) {
       manufacturerEnrichment.attempted = true;
       try {
-        produto.fatosFabricante = await buscarFichaFabricante(title, canonical.brand, serperKey);
-        manufacturerEnrichment.fatos = produto.fatosFabricante?.fatos || [];
+        const fichaRes = await buscarFichaFabricante(title, canonical.brand, serperKey);
+        produto.fatosFabricante = fichaRes;
+        manufacturerEnrichment.query = fichaRes?.query || '';
+        manufacturerEnrichment.rawCount = fichaRes?.rawCount ?? 0;
+        manufacturerEnrichment.fatos = fichaRes?.fatos || [];
+        manufacturerEnrichment.descartados = fichaRes?.descartados || [];
+        manufacturerEnrichment.error = fichaRes?.error || null;
       } catch (e) {
-        manufacturerEnrichment.reason = 'erro na consulta';
+        manufacturerEnrichment.error = e.message;
         console.log('   ⚠️  Busca de ficha técnica indisponível');
       }
     } else {
@@ -927,6 +985,7 @@ async function generateMarkdown(produto, imageFile, slug) {
 
   for (const obsLine of formatGenerationObservability({
     specs: produto.specs || [],
+    mlDiagnostics: produto.mlDiagnostics || null,
     canonicalFallback: produto.canonicalFallback || null,
     manufacturerEnrichment,
     promptFactsCount,
