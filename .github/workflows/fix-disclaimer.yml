@@ -4,9 +4,13 @@ on:
   # Roda manualmente quando precisar corrigir em massa
   workflow_dispatch:
 
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   fix:
-    name: Corrigir disclaimers em todos os posts
+    name: Corrigir disclaimers em todos os posts (via PR)
     runs-on: ubuntu-latest
 
     steps:
@@ -35,11 +39,17 @@ jobs:
             git diff --name-only
           fi
 
-      - name: Commit das correções
+      - name: Criar branch, commitar e abrir PR
         if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          BRANCH="chore/fix-disclaimers-${{ github.run_id }}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
           git add src/content/blog/
           git commit -m "fix: corrige disclaimers de afiliado em massa [auto]"
-          git push
+          git push -u origin "$BRANCH"
+          gh label create "manutencao" --description "Manutenção editorial via PR" --color "0E8A16" --force || true
+          gh pr create --base main --head "$BRANCH" --title "fix: corrige disclaimers de afiliado em massa" --body "PR automático gerado por \`fix-disclaimer.yml\` para revisão humana antes do merge." --label "manutencao"
