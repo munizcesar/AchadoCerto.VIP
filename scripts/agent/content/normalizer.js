@@ -140,18 +140,27 @@ function extractTargetAudience(category, title) {
 }
 
 /**
- * Gera sugestões de FAQ baseadas no produto.
+ * Gera sugestões de FAQ fundamentadas apenas em fatos verificados (specs).
+ * Sem fatos verificados, omite perguntas genéricas para evitar respostas de template.
  */
-function generateSuggestedFAQ(title, category) {
+export function generateSuggestedFAQ(title, category, specs = []) {
+  const cleanSpecs = Array.isArray(specs) ? specs.filter(Boolean) : [];
+  if (cleanSpecs.length === 0) {
+    return [];
+  }
+
   const name = title ? title.split(' ').slice(0, 4).join(' ') : 'Este produto';
-  const faqs = [
-    { pergunta: `${name} é bom?`, resposta: `Depende do seu perfil e do que você busca, mas as características dele são consistentes com a proposta da categoria.` },
-    { pergunta: `Para que serve ${name}?`, resposta: `O produto foi desenvolvido para atender necessidades específicas dentro da categoria ${category}.` },
-    { pergunta: `Vale a pena comprar ${name}?`, resposta: `Faz sentido principalmente se as características dele se alinham com seu perfil de uso.` },
-    { pergunta: `Quanto tempo dura ${name}?`, resposta: `Isso depende da frequência de uso, mas a composição segue padrões de mercado.` },
-    { pergunta: `Qual a diferença entre ${name} e outras opções?`, resposta: `O diferencial está na combinação de características que poucos concorrentes oferecem juntas.` },
+  const resumoFatos = cleanSpecs
+    .slice(0, 5)
+    .map((s) => String(s).replace(/^-\s*/, '').replace(/\*\*/g, '').trim())
+    .join('; ');
+
+  return [
+    {
+      pergunta: `Quais especificações foram informadas para ${name}?`,
+      resposta: `De acordo com os dados extraídos do anúncio: ${resumoFatos}. Detalhes não listados não foram informados pelo anúncio.`,
+    },
   ];
-  return faqs;
 }
 
 /**
@@ -172,7 +181,7 @@ export function normalizeProductData(product) {
     beneficios: extractBenefits(product.title, product.specs, category),
     publico_alvo: extractTargetAudience(category, product.title),
     cuidados: [],  // Preenchido por dados da Amazon ou heurística
-    faq_sugerido: generateSuggestedFAQ(product.title, category),
+    faq_sugerido: generateSuggestedFAQ(product.title, category, product.specs),
     loja: product.store || 'Amazon',
     url_afiliado: product.affiliateUrl || '',
   };
