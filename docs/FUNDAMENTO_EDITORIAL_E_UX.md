@@ -38,6 +38,14 @@ Estes elementos existem por fundamento e não são removidos em limpezas, repagi
 - Manter link para canal morto (grupo, canal ou rede que não existe mais).
 - Visual de e-commerce: excesso de badges, gradientes chamativos, pop-ups intrusivos.
 
+## Disciplina de imagem e economia
+
+Regras operacionais decididas em 2026-12-16 para sustentar qualidade visual, velocidade e escala de longo prazo:
+
+1. **Imagem do anúncio.** Todo produto recomendado precisa ter a imagem do anúncio do marketplace. Shopee: automática via API. Mercado Livre: manual, a partir dos links fornecidos pelo César. Produto sem imagem do anúncio não entra em artigo novo; placeholder vale apenas como estado temporário registrado, nunca como padrão.
+2. **Padrão WebP leve local.** Imagem de produto e artigo em WebP, arquivo local em `public/`, com alvo máximo de 200 KB e lado maior até 1200px. SVG continua para vetor (ícones e logo). Imagem OG de compartilhamento mantém o contrato atual. Todo post novo — manual ou automático — nasce nesse padrão; o pipeline de produção converte antes de salvar.
+3. **Economia máxima e escala sem banco de dados.** A arquitetura é estática (Astro + Markdown no GitHub + Cloudflare Pages), sem banco de dados pago. Centenas de posts automáticos por ano precisam caber no repositório e no build — a disciplina de peso de imagem é o que garante essa escala ao longo de anos. Qualquer proposta que adicione custo fixo (banco, serviço pago ou armazenamento externo) exige justificativa explícita e decisão do César antes de entrar.
+
 ## Teste de decisão
 
 Antes de qualquer mudança de layout ou conteúdo, responder por escrito no PR:
