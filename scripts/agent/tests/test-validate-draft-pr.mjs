@@ -5,10 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 
+import { buildRapidApiListingRequest, extractFactsFromRapidApiResponse, fetchRapidApiMercadoLivre } from '../connectors/rapidapi-ml.js';
 import { buildKnowledge } from '../content/knowledge-builder.js';
 import { generateSuggestedFAQ } from '../content/normalizer.js';
 import { construirPrompt } from '../../groq-service.js';
-import { cleanTitle, extractMercadoLivreListingData, formatGenerationObservability, inspectHtmlDiagnostics, slugify } from '../../novo-post.js';
+import { assertMinimumPromptFacts, cleanTitle, extractMercadoLivreListingData, formatGenerationObservability, inspectHtmlDiagnostics, slugify } from '../../novo-post.js';
 import { buildManufacturerSpecQuery, buscarFichaFabricante } from '../../serper-service.js';
 import { validateAndPrepareDraft } from '../validate-draft-pr.js';
 
@@ -450,6 +451,39 @@ await runCase('FAQ fundamentado omite perguntas genéricas para ventilador sem s
     faq: [],
   });
   assert.deepEqual(knowledge.faq, []);
+});
+
+await runCase('RapidAPI: monta requisição mercado-libre7, extrai fatos da fixture e pula sem RAPIDAPI_KEY', async () => {
+  const req = buildRapidApiListingRequest({ itemId: 'MLB7691573592', apiKey: 'fake-key-test' });
+  assert.equal(req.host, 'mercado-libre7.p.rapidapi.com');
+  assert.match(req.endpoint, /^https:\/\/mercado-libre7\.p\.rapidapi\.com\/listing_data\?url=/);
+  assert.equal(req.headers['x-rapidapi-key'], 'fake-key-test');
+  assert.equal(req.headers['x-rapidapi-host'], 'mercado-libre7.p.rapidapi.com');
+
+  const extracted = extractFactsFromRapidApiResponse({
+    title: 'Ventilador Arno X-treme 9 Mesa 40cm Ve90',
+    pictures: [{ secure_url: 'https://http2.mlstatic.com/D_NQ_NP_123-F.webp' }],
+    attributes: [
+      { name: 'Marca', value_name: 'Arno' },
+      { name: 'Potência', value_name: '150 W' },
+      { name: 'Diâmetro', value_name: '40 cm' },
+    ],
+    description: { plain_text: 'Ventilador de mesa com 9 pás e grade removível.' },
+  });
+  assert.equal(extracted.title, 'Ventilador Arno X-treme 9 Mesa 40cm Ve90');
+  assert.equal(extracted.imageUrl, 'https://http2.mlstatic.com/D_NQ_NP_123-F.webp');
+  assert.equal(extracted.specs.length, 3);
+  assert.ok(extracted.listingDescription.includes('9 pás'));
+
+  const skipped = await fetchRapidApiMercadoLivre({ itemId: 'MLB7691573592', apiKey: '' });
+  assert.equal(skipped.attempted, false);
+  assert.equal(skipped.reason, 'RAPIDAPI_KEY ausente');
+});
+
+await runCase('Portão de fatos mínimos: reprova abaixo de 3 fatos e aprova com 3 ou mais', async () => {
+  assert.throws(() => assertMinimumPromptFacts(0, 3), /Portão de fatos mínimos/i);
+  assert.throws(() => assertMinimumPromptFacts(2, 3), /apenas 2 fato/i);
+  assert.doesNotThrow(() => assertMinimumPromptFacts(3, 3));
 });
 
 console.log('='.repeat(60));

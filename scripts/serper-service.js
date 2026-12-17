@@ -73,7 +73,8 @@ function serperRequest(query, apiKey) {
         } else if (res.statusCode === 403 || res.statusCode === 429) {
           reject(new Error('QUOTA_EXCEEDED'));
         } else {
-          reject(new Error(`Serper retornou ${res.statusCode}`));
+          const detail = String(data || '').replace(/\s+/g, ' ').trim().slice(0, 150);
+          reject(new Error(`Serper retornou ${res.statusCode}${detail ? `: ${detail}` : ''}`));
         }
       });
     });

@@ -46,6 +46,7 @@ import { buildCanonicalProduct } from './agent/content/canonical-product.js';
 import { buildKnowledge } from './agent/content/knowledge-builder.js';
 import { createEditorialPlan } from './agent/content/editorial-planner.js';
 import { acquireLock, releaseLock } from './agent/core/execution.js';
+import { fetchRapidApiMercadoLivre } from './agent/connectors/rapidapi-ml.js';
 import { convertToLightWebp } from './agent/media/webp-converter.js';
 import { validateImageBufferSignature } from './agent/validators/image-validator.js';
 
@@ -575,8 +576,17 @@ export function extractSpecKeys(specs = []) {
     .filter(Boolean);
 }
 
+export function assertMinimumPromptFacts(promptFactsCount, minFacts = 3) {
+  if (Number(promptFactsCount) < minFacts) {
+    throw new Error(
+      `Portão de fatos mínimos: apenas ${promptFactsCount} fato(s) verificado(s) disponível(is) para o prompt (mínimo exigido: ${minFacts}). Pipeline abortado antes de gerar artigo/abrir PR.`
+    );
+  }
+}
+
 export function formatGenerationObservability({
   specs = [],
+  rapidApiDiagnostics = null,
   mlDiagnostics = null,
   canonicalFallback = null,
   manufacturerEnrichment = null,
@@ -587,6 +597,16 @@ export function formatGenerationObservability({
   const lines = [
     `📊 [OBS] Specs extraídas do anúncio: ${specs.length}${keys.length ? ` (${keys.join(', ')})` : ' (nenhuma)'}`,
   ];
+
+  if (rapidApiDiagnostics?.attempted) {
+    lines.push(
+      `📊 [OBS] RapidAPI ML: disparado (HTTP ${rapidApiDiagnostics.status ?? 'N/A'}, specs=${rapidApiDiagnostics.data?.specs?.length ?? 0}${rapidApiDiagnostics.error ? `, erro=${rapidApiDiagnostics.error}` : ''})`
+    );
+  } else {
+    lines.push(
+      `📊 [OBS] RapidAPI ML: não disparado (${rapidApiDiagnostics?.reason || 'RAPIDAPI_KEY ausente'})`
+    );
+  }
 
   if (mlDiagnostics) {
     lines.push(
@@ -784,11 +804,38 @@ async function fetchML(inputUrl) {
   const itemId = 'MLB' + match[1];
   console.log('   ID:', itemId);
 
+  // Fonte principal: RapidAPI Mercado Livre (mercado-libre7) quando RAPIDAPI_KEY estiver presente
+  const rapidRes = await fetchRapidApiMercadoLivre({
+    itemId,
+    productUrl: res.url || inputUrl,
+    apiKey: process.env.RAPIDAPI_KEY,
+    apiHost: process.env.RAPIDAPI_HOST,
+  });
+
+  if (rapidRes.data && rapidRes.data.title) {
+    const rTitle = cleanTitle(rapidRes.data.title);
+    const category = mapCategory(rTitle);
+    return {
+      title: rTitle,
+      description: `Guia prático sobre ${rTitle}: características informadas, critérios de escolha e para quem faz sentido.`,
+      category,
+      tags: buildTags(rTitle, category),
+      imageUrl: rapidRes.data.imageUrl,
+      specs: rapidRes.data.specs,
+      listingDescription: rapidRes.data.listingDescription,
+      rapidApiDiagnostics: rapidRes,
+      store: 'Mercado Livre',
+      affiliateUrl: processarLinkAfiliado(inputUrl, 'mercado-livre'),
+    };
+  }
+
   const api = await get(`https://api.mercadolibre.com/items/${itemId}`);
   if (api.status !== 200) {
     console.log(`   ⚠️  API retornou ${api.status}, tentando scraping direto...`);
     // Fallback: scraping da página
-    return await fetchMLScraping(inputUrl, itemId);
+    const scraped = await fetchMLScraping(inputUrl, itemId);
+    scraped.rapidApiDiagnostics = rapidRes;
+    return scraped;
   }
   const item = JSON.parse(api.body);
 
@@ -985,6 +1032,7 @@ async function generateMarkdown(produto, imageFile, slug) {
 
   for (const obsLine of formatGenerationObservability({
     specs: produto.specs || [],
+    rapidApiDiagnostics: produto.rapidApiDiagnostics || null,
     mlDiagnostics: produto.mlDiagnostics || null,
     canonicalFallback: produto.canonicalFallback || null,
     manufacturerEnrichment,
@@ -993,6 +1041,8 @@ async function generateMarkdown(produto, imageFile, slug) {
   })) {
     console.log(obsLine);
   }
+
+  assertMinimumPromptFacts(promptFactsCount, 3);
   
   // 7. Gera conteúdo via Groq
   const groqKey = process.env.GROQ_API_KEY;
