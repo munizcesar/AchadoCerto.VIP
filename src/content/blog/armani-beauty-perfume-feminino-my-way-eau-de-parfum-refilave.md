@@ -88,8 +88,6 @@ Adquira sempre em revendedores autorizados para garantir a autenticidade. Confir
 
 O **Armani My Way EDP 30ml** é um perfume de alto padrão com excelente custo-benefício para quem busca uma fragrância feminina versátil, duradoura e com propósito. O sistema refilável é um diferencial real — tanto para o bolso quanto para o planeta.
 
-**Nota: ⭐⭐⭐⭐⭐ (5/5)**
-
 ---
 
 *Links deste post são afiliados. Você não paga nada a mais, mas nos ajuda a manter o site gratuito.*
