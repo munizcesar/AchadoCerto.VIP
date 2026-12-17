@@ -4,8 +4,15 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 
+import { detectCommercialPrices } from './validators/audit.js';
 import { assertMandatoryDraftFrontmatter } from './validators/draft-guard.js';
 import { extractFrontmatterImages, LIGHT_WEBP_MAX_BYTES, validateImages } from './validators/image-validator.js';
+
+const SLUG_PRICE_PATTERNS = [
+  /(?:^|-)r-\d+(?:-|$)/i,
+  /(?:^|-)\d+x-de(?:-|$)/i,
+  /(?:^|-)(?:por-apenas|reais)(?:-|$)/i,
+];
 
 const __filename = fileURLToPath(import.meta.url);
 const DEFAULT_ROOT = path.resolve(path.dirname(__filename), '..', '..');
@@ -40,12 +47,19 @@ export async function validateAndPrepareDraft({
 
   assertMandatoryDraftFrontmatter(markdown, path.basename(resolvedMdPath));
 
+  const slug = path.basename(resolvedMdPath, '.md');
+  const priceCheck = detectCommercialPrices(markdown);
+  const slugPriceMatches = SLUG_PRICE_PATTERNS.filter((re) => re.test(slug)).map((re) => `slug:${slug}`);
+  const allPriceIssues = [...priceCheck.matches, ...slugPriceMatches];
+  if (allPriceIssues.length > 0) {
+    throw new Error(`Rascunho reprovado por conter padrão de preço comercial: ${allPriceIssues.join(', ')}`);
+  }
+
   const fmImages = extractFrontmatterImages(markdown);
   if (fmImages.length === 0) {
     throw new Error('Nenhuma imagem declarada no frontmatter (image/productImage).');
   }
 
-  const slug = path.basename(resolvedMdPath, '.md');
   const imageFile = path.basename(fmImages[0].url);
   const titleMatch = markdown.match(/^title:\s*["']?([^"'\r\n]+)["']?\s*$/m);
   const productName = titleMatch ? titleMatch[1].trim() : slug;

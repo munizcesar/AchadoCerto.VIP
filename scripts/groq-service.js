@@ -13,7 +13,7 @@
 
 import https from 'https';
 
-function groqRequest(messages, apiKey, model = 'llama-3.3-70b-versatile') {
+function groqRequest(messages, apiKey, model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b') {
   return new Promise((resolve, reject) => {
     const postData = JSON.stringify({
       model,
