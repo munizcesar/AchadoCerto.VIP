@@ -453,12 +453,15 @@ await runCase('FAQ fundamentado omite perguntas genéricas para ventilador sem s
   assert.deepEqual(knowledge.faq, []);
 });
 
-await runCase('RapidAPI: monta requisição mercado-libre7, extrai fatos da fixture e pula sem RAPIDAPI_KEY', async () => {
+await runCase('RapidAPI: monta requisição POST listing_url mercado-libre7, extrai fatos da fixture e pula sem RAPIDAPI_KEY', async () => {
   const req = buildRapidApiListingRequest({ itemId: 'MLB7691573592', apiKey: 'fake-key-test' });
+  assert.equal(req.method, 'POST');
   assert.equal(req.host, 'mercado-libre7.p.rapidapi.com');
-  assert.match(req.endpoint, /^https:\/\/mercado-libre7\.p\.rapidapi\.com\/listing_data\?url=/);
+  assert.equal(req.endpoint, 'https://mercado-libre7.p.rapidapi.com/listing_data');
+  assert.deepEqual(JSON.parse(req.body), { listing_url: 'https://produto.mercadolivre.com.br/MLB-7691573592' });
   assert.equal(req.headers['x-rapidapi-key'], 'fake-key-test');
   assert.equal(req.headers['x-rapidapi-host'], 'mercado-libre7.p.rapidapi.com');
+  assert.equal(req.headers['Content-Type'], 'application/json');
 
   const extracted = extractFactsFromRapidApiResponse({
     title: 'Ventilador Arno X-treme 9 Mesa 40cm Ve90',

@@ -6,16 +6,20 @@ export function buildRapidApiListingRequest({ itemId = '', productUrl = '', apiK
   const host = String(apiHost || DEFAULT_RAPIDAPI_HOST).trim();
   const numId = String(itemId || '').replace(/^MLB-?/i, '').trim();
   const targetUrl = numId ? `https://produto.mercadolivre.com.br/MLB-${numId}` : String(productUrl || '').trim();
-  const endpoint = `https://${host}/listing_data?url=${encodeURIComponent(targetUrl)}`;
+  const endpoint = `https://${host}/listing_data`;
+  const body = JSON.stringify({ listing_url: targetUrl });
 
   return {
+    method: 'POST',
     endpoint,
     targetUrl,
     host,
+    body,
     headers: {
       'x-rapidapi-key': String(apiKey || ''),
       'x-rapidapi-host': host,
       'Content-Type': 'application/json',
+      'Content-Length': Buffer.byteLength(body),
     },
   };
 }
@@ -95,7 +99,7 @@ export function fetchRapidApiMercadoLivre({ itemId = '', productUrl = '', apiKey
   const reqInfo = buildRapidApiListingRequest({ itemId, productUrl, apiKey: key, apiHost });
 
   return new Promise((resolve) => {
-    const req = https.get(reqInfo.endpoint, { headers: reqInfo.headers }, (res) => {
+    const req = https.request(reqInfo.endpoint, { method: reqInfo.method, headers: reqInfo.headers }, (res) => {
       let body = '';
       res.on('data', (chunk) => {
         body += chunk;
@@ -151,5 +155,8 @@ export function fetchRapidApiMercadoLivre({ itemId = '', productUrl = '', apiKey
         error: 'Timeout RapidAPI',
       });
     });
+
+    req.write(reqInfo.body);
+    req.end();
   });
 }
