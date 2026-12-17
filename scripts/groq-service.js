@@ -125,6 +125,7 @@ export function construirPrompt(produto, arquetipo, variacoes, contextoSerper) {
     subcategoria: canonical.subcategory || '',
     loja: produto.store,
     fatos_verificados_anuncio: produto.specs || [],
+    fatos_fabricante_com_fonte: produto.fatosFabricante?.fatos || [],
     descricao_anuncio: produto.listingDescription || '',
     descricao_base: produto.description,
     ingredientes: normalized.ingredientes?.length ? normalized.ingredientes 
@@ -160,7 +161,8 @@ O artigo DEVE ter valor mesmo sem nenhum clique em link de afiliado.
 ════════════════════════════════════
 REGRAS DE GROUNDING (ZERO ALUCINACAO — OBRIGATORIO)
 ════════════════════════════════════
-- Use SOMENTE os fatos fornecidos em FATOS VERIFICADOS DO PRODUTO (e, quando houver, CONTEXTO EXTERNO).
+- Use SOMENTE os fatos fornecidos em FATOS VERIFICADOS DO PRODUTO (fatos_verificados_anuncio, fatos_fabricante_com_fonte e, quando houver, CONTEXTO EXTERNO).
+- Ao usar um dado de fatos_fabricante_com_fonte, atribua explicitamente à fonte informada (ex.: "segundo informações publicadas em [fonte_titulo]").
 - O que NAO estiver nos fatos fornecidos DEVE ser omitido ou marcado explicitamente como "nao informado pelo anuncio".
 - NUNCA invente ou presuma especificacoes tecnicas (potencia em W, numero de velocidades, angulo, material, dimensoes, garantia, voltagem) que nao estejam nos fatos.
 - NUNCA invente relatos de usuarios, testes praticos ou atribuicoes falsas ao fabricante (nao diga "segundo a fabricante" ou "usuarios relatam" sem fonte nos dados).
