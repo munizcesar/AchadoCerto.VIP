@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 
+import { buildKnowledge } from '../content/knowledge-builder.js';
 import { construirPrompt } from '../../groq-service.js';
 import { cleanTitle, extractMercadoLivreListingData, slugify } from '../../novo-post.js';
 import { validateAndPrepareDraft } from '../validate-draft-pr.js';
@@ -325,6 +326,58 @@ await runCase('Reprova trecho real do PR #97 com linguagem de faixa de preço no
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
+});
+
+await runCase('Extrai atributos ML de tabela ui-vpp-striped-specs, JSON com campos intermediários e lista de características', async () => {
+  const html = `
+    <table class="ui-vpp-striped-specs__table">
+      <tr class="ui-vpp-striped-specs__row"><th>Marca</th><td>Arno</td></tr>
+      <tr class="ui-vpp-striped-specs__row"><th>Diâmetro</th><td>40 cm</td></tr>
+    </table>
+    <script>{"attributes":[{"id":"POWER","name":"Potência","value_id":null,"value_name":"150 W"},{"id":"SPEEDS","name":"Quantidade de velocidades","value_id":"3","value_name":"3"}]}</script>
+    <ul><li class="ui-pdp-features__item">Quantidade de pás: 9</li></ul>
+    <div class="ui-pdp-description__content">Ventilador de mesa com 9 pás e grade removível para limpeza.</div>
+  `;
+  const data = extractMercadoLivreListingData(html);
+  assert.ok(data.specs.some((s) => s.includes('**Marca:** Arno')));
+  assert.ok(data.specs.some((s) => s.includes('**Diâmetro:** 40 cm')));
+  assert.ok(data.specs.some((s) => s.includes('**Potência:** 150 W')));
+  assert.ok(data.specs.some((s) => s.includes('**Quantidade de velocidades:** 3')));
+  assert.ok(data.specs.some((s) => s.includes('**Quantidade de pás:** 9')));
+  assert.ok(data.listingDescription.includes('Ventilador de mesa com 9 pás'));
+});
+
+await runCase('Não injeta benefícios genéricos (Economia de tempo) para produto sem fatos específicos', async () => {
+  const knowledge = await buildKnowledge({
+    product_name: 'Ventilador Arno X-treme 9 Mesa 40cm Ve90 Teste Offline',
+    category: 'casa',
+    active_ingredients: [],
+    benefits: [],
+    faq: [],
+  });
+  assert.deepEqual(knowledge.benefits, []);
+});
+
+await runCase('Prompt inclui fatos_fabricante_com_fonte e exige atribuição explícita', async () => {
+  const { systemPrompt, userPrompt } = construirPrompt(
+    {
+      title: 'Ventilador Arno X-treme 9 Mesa 40cm Ve90',
+      category: 'casa',
+      store: 'Mercado Livre',
+      specs: ['- **Diâmetro:** 40 cm'],
+      fatosFabricante: {
+        modelo_consultado: 'Ventilador Arno X-treme 9',
+        fatos: [{ fonte_titulo: 'Site Oficial Arno', fonte_url: 'https://www.arno.com.br/ve90', trecho: 'Potência de 150W e 9 pás.' }],
+      },
+      description: 'Guia prático sobre Ventilador Arno X-treme 9 Mesa 40cm Ve90.',
+    },
+    { nome: 'Guia de Decisão' },
+    { titulo: 'Ventilador Arno X-treme 9 Mesa 40cm Ve90' },
+    null
+  );
+  assert.match(systemPrompt, /fatos_fabricante_com_fonte/);
+  assert.match(systemPrompt, /atribua explicitamente/i);
+  assert.match(userPrompt, /Site Oficial Arno/);
 });
 
 console.log('='.repeat(60));

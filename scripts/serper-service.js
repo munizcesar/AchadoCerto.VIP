@@ -171,6 +171,43 @@ export async function buscarContextoProduto(produtoNome, categoria, apiKey) {
 }
 
 /**
+ * Busca ficha técnica / especificações com fonte identificável via Serper.
+ * Retorna apenas trechos com título e URL da fonte para atribuição explícita.
+ */
+export async function buscarFichaFabricante(produtoNome, marca, apiKey) {
+  const contador = carregarContador();
+  if (contador.total >= LIMITE_SEGURANCA || !apiKey || apiKey === 'sua-key-serper-aqui') {
+    return null;
+  }
+
+  try {
+    const query = [produtoNome, marca || '', 'especificações técnicas ficha técnica'].filter(Boolean).join(' ');
+    const res = await serperRequest(query, apiKey);
+    contador.total += 1;
+    contador.logs.push({
+      data: new Date().toISOString(),
+      produto: String(produtoNome || '').slice(0, 50),
+      consultas: 1,
+    });
+    salvarContador(contador);
+
+    const organic = Array.isArray(res?.organic) ? res.organic : [];
+    const fatos = organic
+      .filter((item) => item?.link && item?.snippet)
+      .slice(0, 3)
+      .map((item) => ({
+        fonte_titulo: String(item.title || '').trim(),
+        fonte_url: String(item.link || '').trim(),
+        trecho: String(item.snippet || '').trim(),
+      }));
+
+    return fatos.length > 0 ? { modelo_consultado: produtoNome, fatos } : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
  * Verifica status do contador
  */
 export function verificarStatusSerper() {

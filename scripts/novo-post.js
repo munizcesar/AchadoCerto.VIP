@@ -36,7 +36,7 @@ config({ path: path.join(__dirname, '..', 'backend', '.env') });
 
 // Importa módulos personalizados
 import { selecionarArquetipo, gerarContextoVariacoes, ARQUETIPOS } from './content-archetypos.js';
-import { buscarContextoProduto, verificarStatusSerper } from './serper-service.js';
+import { buscarContextoProduto, buscarFichaFabricante, verificarStatusSerper } from './serper-service.js';
 import { gerarConteudoPost } from './groq-service.js';
 import { validarConteudo, corrigirAutomatico, analisarDetalhado } from './content-validator.js';
 import { fetchAmazon as fetchAmazonHttp } from './amazon-service.js';
@@ -551,14 +551,21 @@ export function extractMercadoLivreListingData(html) {
     addSpec(m[1], m[2]);
   }
 
-  // 2. Tabelas andes-table do Mercado Livre (<th> / <td>)
-  for (const m of body.matchAll(/<tr[^>]*class="[^"]*andes-table__row[^"]*"[^>]*>[\s\S]*?<th[^>]*>([\s\S]*?)<\/th>[\s\S]*?<td[^>]*>([\s\S]*?)<\/td>/gi)) {
+  // 2. Tabelas de ficha técnica do Mercado Livre (andes-table / ui-vpp-striped-specs / <tr><th><td>)
+  for (const m of body.matchAll(/<tr[^>]*>[\s\S]*?<th[^>]*>([\s\S]*?)<\/th>[\s\S]*?<td[^>]*>([\s\S]*?)<\/td>[\s\S]*?<\/tr>/gi)) {
     addSpec(m[1], m[2]);
   }
 
-  // 3. JSON embutido ("name":"...","value_name":"...")
-  for (const m of body.matchAll(/"name"\s*:\s*"([^"]{2,50})"\s*,\s*"value_name"\s*:\s*"([^"]{1,100})"/g)) {
+  // 3. JSON embutido (objetos de atributo com ou sem campos intermediários entre name e value_name)
+  for (const m of body.matchAll(/\{[^{}]*"name"\s*:\s*"([^"]{2,50})"[^{}]*"value_name"\s*:\s*"([^"]{1,100})"[^{}]*\}/g)) {
     addSpec(m[1], m[2]);
+  }
+
+  // 4. Itens de lista com padrão "Chave: Valor" (ui-pdp-features / características destacadas)
+  for (const m of body.matchAll(/<li[^>]*class="[^"]*(?:ui-pdp-features__item|ui-vpp-highlighted-specs)[^"]*"[^>]*>([\s\S]*?)<\/li>/gi)) {
+    const line = decodeHtmlEntities(m[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const kv = line.match(/^([^:]{2,40}):\s*(.{1,100})$/);
+    if (kv) addSpec(kv[1], kv[2]);
   }
 
   // 4. Descrição do anúncio
@@ -630,7 +637,20 @@ async function fetchMLScraping(inputUrl, itemId) {
       .replace(/\.webp$/, '.webp');
   }
 
-  const { specs, listingDescription } = extractMercadoLivreListingData(body);
+  let { specs, listingDescription } = extractMercadoLivreListingData(body);
+
+  // Se a página inicial (ex.: link /social/) veio sem ficha técnica, tenta a página canônica do item apenas para leitura de specs
+  if (specs.length === 0 && itemId) {
+    try {
+      const numId = String(itemId).replace(/^MLB-?/i, '');
+      const itemPage = await get(`https://produto.mercadolivre.com.br/MLB-${numId}`);
+      if (itemPage.status === 200 && itemPage.body) {
+        const extra = extractMercadoLivreListingData(itemPage.body);
+        if (extra.specs.length > 0) specs = extra.specs;
+        if (!listingDescription && extra.listingDescription) listingDescription = extra.listingDescription;
+      }
+    } catch (_) {}
+  }
 
   const cleanedTitle = cleanTitle(title.replace(/\s+/g, ' ')).slice(0, 150);
   const category = mapCategory(title);
@@ -819,11 +839,18 @@ async function generateMarkdown(produto, imageFile, slug) {
   // 5. Gera variações de conteúdo
   const variacoes = gerarContextoVariacoes(produto, arquetipo);
   
-  // 6. Busca contexto via Serper (se knowledge não tiver)
+  // 6. Busca contexto e ficha do fabricante via Serper quando necessário
   let contextoSerper = null;
-  if (!knowledge || knowledge.sources.length === 0) {
-    const serperKey = process.env.SERPER_API_KEY;
-    if (serperKey && serperKey !== 'sua-key-serper-aqui') {
+  const serperKey = process.env.SERPER_API_KEY;
+  if (serperKey && serperKey !== 'sua-key-serper-aqui') {
+    if ((produto.specs || []).length < 4) {
+      try {
+        produto.fatosFabricante = await buscarFichaFabricante(title, canonical.brand, serperKey);
+      } catch (e) {
+        console.log('   ⚠️  Busca de ficha técnica indisponível');
+      }
+    }
+    if (!knowledge || knowledge.sources.length === 0) {
       try {
         contextoSerper = await buscarContextoProduto(title, category, serperKey);
       } catch (e) {

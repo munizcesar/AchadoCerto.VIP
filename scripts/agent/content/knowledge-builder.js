@@ -152,21 +152,11 @@ function lookupIngredient(title, category) {
     if (lower.includes(ingredient)) return data;
   }
 
-  // Fallback para categoria
-  const catData = CATEGORY_KNOWLEDGE[category];
-  if (catData) {
-    return {
-      scientific_names: [],
-      mechanisms: [],
-      benefits: catData.default_benefits,
-      contraindications: [],
-    };
-  }
-
+  // Sem match de ingrediente específico: não injeta benefícios genéricos de categoria
   return {
     scientific_names: [],
     mechanisms: [],
-    benefits: ['Produto de qualidade para uso diário'],
+    benefits: [],
     contraindications: [],
   };
 }
