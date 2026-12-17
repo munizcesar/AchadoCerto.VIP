@@ -3,11 +3,11 @@ title: "Colágeno Hidrolisado 1kg Soldiers Nutrition: Guia Completo para Pele, A
 description: "Descubra como o Colágeno Hidrolisado 1kg Soldiers Nutrition pode fortalecer suas articulações, melhorar a saúde da pele e elevar sua qualidade de vida. Veja benefícios, diferenciais, dúvidas respondidas e como escolher o melhor suplemento."
 date: 2026-03-22
 category: saude
-image: /images/posts/colageno-hidrolisado-1kg-tipo-1-100-puro-soldiers-nutrition-.jpg
+image: /images/posts/colageno-hidrolisado-1kg-tipo-1-100-puro-soldiers-nutrition-.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/2ScrQNN"
-productImage: /images/posts/colageno-hidrolisado-1kg-tipo-1-100-puro-soldiers-nutrition-.jpg
+productImage: /images/posts/colageno-hidrolisado-1kg-tipo-1-100-puro-soldiers-nutrition-.webp
 ---
 
 

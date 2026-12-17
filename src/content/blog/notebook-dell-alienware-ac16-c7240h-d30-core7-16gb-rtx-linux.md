@@ -3,11 +3,11 @@ title: "Notebook Dell Alienware Ac16-c7240h-d30 Core7 16gb Rtx Linux"
 description: "Conheça o Notebook Dell Alienware Ac16-c7240h-d30 Core7 16gb Rtx Linux. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-10
 category: tech
-image: /images/posts/notebook-dell-alienware-ac16-c7240h-d30-core7-16gb-rtx-linux.jpg
+image: /images/posts/notebook-dell-alienware-ac16-c7240h-d30-core7-16gb-rtx-linux.webp
 tags: [tech]
 draft: false
 affiliateUrl: "https://meli.la/2TEoZMa"
-productImage: /images/posts/notebook-dell-alienware-ac16-c7240h-d30-core7-16gb-rtx-linux.jpg
+productImage: /images/posts/notebook-dell-alienware-ac16-c7240h-d30-core7-16gb-rtx-linux.webp
 ---
 
 ## O que ninguém te conta antes de comprar tech

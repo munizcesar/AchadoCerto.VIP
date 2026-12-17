@@ -3,11 +3,11 @@ title: "Colágeno Hidrolisado Collagen Renew Nutrify Morango 300g: Guia Completo
 description: "Descubra tudo sobre o Colágeno Hidrolisado Collagen Renew Morango 300g Nutrify: benefícios, diferenciais, como escolher, dúvidas respondidas e dicas para potencializar seus resultados."
 date: 2026-03-23
 category: saude
-image: /images/posts/colageno-hidrolisado-collagen-renew-morango-300g-nutrify.jpg
+image: /images/posts/colageno-hidrolisado-collagen-renew-morango-300g-nutrify.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/2ZUKYJj"
-productImage: /images/posts/colageno-hidrolisado-collagen-renew-morango-300g-nutrify.jpg
+productImage: /images/posts/colageno-hidrolisado-collagen-renew-morango-300g-nutrify.webp
 ---
 
 ## Colágeno Hidrolisado Collagen Renew Nutrify Morango 300g: Vale a Pena? Guia Completo para Decidir com Segurança

@@ -3,11 +3,11 @@ title: "Perfume Jean Paul Gaultier Le Male Elixir Parfum 125 Ml Masculino"
 description: "Conheça o Perfume Jean Paul Gaultier Le Male Elixir Parfum 125 Ml Masculino. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-21
 category: beleza
-image: /images/posts/perfume-jean-paul-gaultier-le-male-elixir-parfum-125-ml-masc.jpg
+image: /images/posts/perfume-jean-paul-gaultier-le-male-elixir-parfum-125-ml-masc.webp
 tags: [beleza]
 draft: false
 affiliateUrl: "https://meli.la/2ZuNEJ5"
-productImage: /images/posts/perfume-jean-paul-gaultier-le-male-elixir-parfum-125-ml-masc.jpg
+productImage: /images/posts/perfume-jean-paul-gaultier-le-male-elixir-parfum-125-ml-masc.webp
 ---
 
 ## Jean Paul Gaultier Le Male Elixir Parfum 125ml vale a pena? Análise completa baseada em experiência real

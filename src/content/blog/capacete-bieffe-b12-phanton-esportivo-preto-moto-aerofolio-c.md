@@ -3,11 +3,11 @@ title: "Capacetes Bieffe: Proteção Homologada, Conforto e Estilo para Motocicl
 description: "Descubra por que os capacetes Bieffe são referencia de segurança e custo-beneficio no Brasil. Linhas esportivas, urbanas e infantis com homologação INMETRO — veja todas as opções no Mercado Livre."
 date: 2026-03-25
 category: automotivo
-image: /images/posts/capacete-bieffe-b12-phanton-esportivo-preto-moto-aerofolio-c.jpg
+image: /images/posts/capacete-bieffe-b12-phanton-esportivo-preto-moto-aerofolio-c.webp
 tags: [automotivo, capacetes, moto, seguranca, bieffe]
 draft: false
 affiliateUrl: "https://meli.la/1Rvxq5o"
-productImage: /images/posts/capacete-bieffe-b12-phanton-esportivo-preto-moto-aerofolio-c.jpg
+productImage: /images/posts/capacete-bieffe-b12-phanton-esportivo-preto-moto-aerofolio-c.webp
 ---
 
 Escolher um capacete não é só questão de estilo — é a decisão de segurança mais importante que um motociclista toma. A **Bieffe** é uma das marcas mais tradicionais do segmento no Brasil, com décadas de presença no mercado, homologações reconhecidas e uma linha completa que atende desde o motociclista urbano até quem busca proteção esportiva de alta performance.

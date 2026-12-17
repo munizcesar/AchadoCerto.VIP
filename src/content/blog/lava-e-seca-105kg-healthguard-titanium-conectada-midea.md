@@ -3,11 +3,11 @@ title: "Lava E Seca 10,5kg Healthguard Titanium Conectada Midea"
 description: "Conheça o Lava E Seca 10,5kg Healthguard Titanium Conectada Midea. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-19
 category: casa
-image: /images/posts/lava-e-seca-105kg-healthguard-titanium-conectada-midea.jpg
+image: /images/posts/lava-e-seca-105kg-healthguard-titanium-conectada-midea.webp
 tags: [casa]
 draft: false
 affiliateUrl: "https://meli.la/2toxSkV"
-productImage: /images/posts/lava-e-seca-105kg-healthguard-titanium-conectada-midea.jpg
+productImage: /images/posts/lava-e-seca-105kg-healthguard-titanium-conectada-midea.webp
 ---
 
 ## Lava e Seca 10,5kg vs alternativas: o guia definitivo para uma escolha inteligente

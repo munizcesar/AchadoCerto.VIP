@@ -3,11 +3,11 @@ title: "Nutri Whey Protein Morango 900g Integralmédica: vale a pena?"
 description: "Review completo do Nutri Whey Protein Morango 900g da Integralmédica: proteína por dose, sabor, custo por grama e para quem é indicado."
 date: 2026-03-27
 category: saude
-image: /images/posts/nutri-whey-protein-morango-pote-900g-integralmedica.jpg
+image: /images/posts/nutri-whey-protein-morango-pote-900g-integralmedica.webp
 tags: [saude, whey-protein, suplementos, integralmedica, proteina]
 draft: false
 affiliateUrl: "https://meli.la/1SP7Sgh"
-productImage: /images/posts/nutri-whey-protein-morango-pote-900g-integralmedica.jpg
+productImage: /images/posts/nutri-whey-protein-morango-pote-900g-integralmedica.webp
 ---
 
 Se você está pesquisando um whey protein de entrada sem abrir mão de uma marca conhecida, o **Nutri Whey Protein Morango 900g da Integralmédica** aparece com frequência nas buscas — e por boas razões. Mas será que ele entrega o que promete? Aqui vai uma análise direta.
