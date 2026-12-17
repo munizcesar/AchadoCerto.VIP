@@ -1,0 +1,139 @@
+name: "📝 Rascunho Sob Demanda (via PR)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Link do produto (Mercado Livre, Amazon ou Magalu)"
+        required: true
+        type: string
+      categoria:
+        description: "Categoria opcional (beleza | saude | casa | tech | esportes | automotivo | dicas)"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: rascunho-sob-demanda
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  gerar-rascunho:
+    name: "Gerar rascunho (draft: true) e abrir PR"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: "🛑 Verificar kill switch (AGENT_ENABLED)"
+        id: killswitch
+        run: |
+          if [ "${{ vars.AGENT_ENABLED }}" != "true" ]; then
+            echo "enabled=false" >> $GITHUB_OUTPUT
+            echo "🛑 Kill switch ativo: variável AGENT_ENABLED não está 'true'. Nenhum rascunho foi gerado."
+          else
+            echo "enabled=true" >> $GITHUB_OUTPUT
+            echo "✅ AGENT_ENABLED=true — prosseguindo com validações."
+          fi
+
+      - name: "Checkout"
+        if: steps.killswitch.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: "🔒 Trava de acúmulo (máximo 3 PRs rascunho-agente abertos)"
+        if: steps.killswitch.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OPEN_COUNT=$(gh pr list --state open --label "rascunho-agente" --json number --jq 'length')
+          echo "PRs abertos com label rascunho-agente: $OPEN_COUNT"
+          if [ "$OPEN_COUNT" -ge 3 ]; then
+            echo "🛑 Limite atingido: já existem $OPEN_COUNT PRs abertos com label 'rascunho-agente'. Revise/feche antes de gerar novos rascunhos."
+            exit 1
+          fi
+
+      - name: "Setup Node.js"
+        if: steps.killswitch.outputs.enabled == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: "Instalar dependências"
+        if: steps.killswitch.outputs.enabled == 'true'
+        run: npm ci
+
+      - name: "🤖 Gerar rascunho com novo-post.js"
+        if: steps.killswitch.outputs.enabled == 'true'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          AMAZON_AFFILIATE_TAG: ${{ secrets.AMAZON_AFFILIATE_TAG }}
+          INPUT_URL: ${{ inputs.url }}
+        run: |
+          node scripts/novo-post.js "$INPUT_URL"
+          NEW_MD=$(git status --porcelain -- src/content/blog/ | awk '{print $2}')
+          COUNT=$(echo "$NEW_MD" | grep -c '\.md$' || true)
+          if [ "$COUNT" -ne 1 ]; then
+            echo "❌ Esperado exatamente 1 arquivo .md gerado em src/content/blog/, encontrado: $COUNT"
+            exit 1
+          fi
+          echo "md_file=$NEW_MD" >> $GITHUB_OUTPUT
+        id: generate
+
+      - name: "🛡️ Portão de validação (draft: true + WebP leve)"
+        if: steps.killswitch.outputs.enabled == 'true'
+        id: validate
+        env:
+          INPUT_CATEGORY: ${{ inputs.categoria }}
+        run: |
+          node scripts/agent/validate-draft-pr.js --md "${{ steps.generate.outputs.md_file }}" --category "$INPUT_CATEGORY" --github-output
+
+      - name: "🧪 Testes unitários do agente (72/72)"
+        if: steps.killswitch.outputs.enabled == 'true'
+        run: |
+          node scripts/agent/tests/run-all.js
+          git checkout -- scripts/agent/logs/sec-test/sec-test.json 2>/dev/null || true
+
+      - name: "🏗️ Build completo do Astro (188+ páginas)"
+        if: steps.killswitch.outputs.enabled == 'true'
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+      - name: "📦 Criar branch rascunho/<slug>, commitar e abrir PR"
+        if: steps.killswitch.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_URL: ${{ inputs.url }}
+        run: |
+          SLUG="${{ steps.validate.outputs.slug }}"
+          MD_PATH="${{ steps.validate.outputs.md_path }}"
+          IMG_PATH="${{ steps.validate.outputs.img_path }}"
+          BRANCH="rascunho/$SLUG"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add "$MD_PATH" "$IMG_PATH"
+          git commit -m "draft: adiciona rascunho $SLUG (rascunho sob demanda)"
+          git push -u origin "$BRANCH"
+
+          gh label create "rascunho-agente" --description "Rascunho gerado pelo agente (draft: true, exige revisão humana)" --color "FBCA04" --force || true
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --label "rascunho-agente" \
+            --title "draft: $SLUG" \
+            --body "Rascunho gerado automaticamente sob demanda a partir de: $INPUT_URL
+
+          - **Status:** \`draft: true\` (não publicado)
+          - **Arquivo:** \`$MD_PATH\`
+          - **Imagem WebP leve:** \`$IMG_PATH\`
+
+          > ⚠️ A publicação exige revisão editorial e merge humanos após validação dos checks."
