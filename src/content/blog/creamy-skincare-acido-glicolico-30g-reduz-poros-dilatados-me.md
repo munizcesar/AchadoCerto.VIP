@@ -41,18 +41,16 @@ O **Creamy Skincare Ácido Glicólico 30g** é um esfoliante químico de alta pe
 
 O **ácido glicólico** é um AHA (alfa-hidroxiácido) derivado da cana-de-açúcar. Por ter a menor molécula entre os AHAs, penetra mais profundamente na pele e entrega resultados mais expressivos. Ele atua principalmente como **esfoliante químico**: dissolve a ligação entre as células mortas da superfície, revelando uma pele mais suave, uniforme e radiante.
 
-Com uso contínuo, também estimula a produção de colágeno, melhora a firmeza e reduz a aparência de linhas finas — o que o torna um dos ingredientes mais versáteis do skincare moderno.
+Com uso contínuo na rotina cosmética, ajuda a melhorar a textura e a aparência uniforme da pele, sendo um dos esfoliantes químicos mais populares do skincare.
 
 ---
 
-## Principais Benefícios
+## Principais Características
 
-- **Reduz poros dilatados** — a esfoliação química desoblita os poros e diminui sua aparência
-- **Controla o brilho excessivo** — regula a produção de sébum na pele oleosa
-- **Hidratação profunda** — a fórmula Creamy mantém o equilíbrio hídrico mesmo com o ácido
-- **Melhora a textura** — pele mais lisa, macia e uniforme com uso regular
-- **Previne e suaviza linhas finas** — estimula a renovação celular e a síntese de colágeno
-- **Uniformiza o tom** — reduz manchas e marcas de acne ao longo do tempo
+- **Aparência dos poros** — a esfoliação química remove células mortas da superfície e ajuda a suavizar a textura
+- **Controle de oleosidade superficial** — auxilia na redução do brilho excessivo em peles mistas e oleosas
+- **Hidratação integrada** — a fórmula Creamy combina o ácido com agentes hidratantes para reduzir o ressecamento
+- **Textura e uniformidade** — contribui para pele visualmente mais lisa e uniforme com uso regular
 
 ---
 
@@ -90,7 +88,7 @@ Com uso contínuo, também estimula a produção de colágeno, melhora a firmeza
 - **Pele oleosa ou mista** — controle de brilho e poros é um dos maiores benefícios
 - **Quem tem textura irregular ou manchas** — o glicólico uniformiza o tom ao longo do tempo
 - **Iniciantes em ácidos** — a fórmula Creamy é mais gentil do que versões puras concentradas
-- **Quem quer anti-aging acessível** — estimula colágeno e firma a pele com uso contínuo
+- **Quem busca esfoliação química acessível** — opção cosmética nacional com textura hidratante para uso gradual
 - **Quem já usa AHAs** e quer uma opção nacional de qualidade
 
 ---

@@ -1,5 +1,5 @@
 ---
-title: "Tapete de Yoga TPE 6mm Antiderrapante: O Fim das Dores Articulares e dos Escorregões"
+title: "Tapete de Yoga TPE 6mm Antiderrapante: conforto e estabilidade para a prática"
 description: "Entenda por que a escolha do material e da espessura do tapete de yoga determina não apenas o seu conforto, mas a segurança e evolução da sua prática."
 date: 2026-04-21
 category: esporte
