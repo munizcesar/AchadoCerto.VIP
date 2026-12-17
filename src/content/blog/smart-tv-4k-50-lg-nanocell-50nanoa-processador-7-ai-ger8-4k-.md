@@ -93,7 +93,7 @@ Antes de fechar a compra:
 2. Prefira vendedores com notas altas e política de devolução
 3. Ative garantia estendida se quiser segurança extra
 
-Comprar agora dá mais garantia de disponibilidade e entrega rápida — especialmente em épocas de promoção (Black Friday, Prime Day).
+Consultar a disponibilidade com antecedência ajuda a evitar ruptura de estoque — especialmente em datas sazonais de maior demanda.
 
 ---
 
