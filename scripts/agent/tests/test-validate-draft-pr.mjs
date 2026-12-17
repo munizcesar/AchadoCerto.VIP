@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 
+import { cleanTitle, slugify } from '../../novo-post.js';
 import { validateAndPrepareDraft } from '../validate-draft-pr.js';
 
 let passed = 0;
@@ -136,6 +137,92 @@ await runCase('Rejeita imagem ausente no disco', async () => {
     await assert.rejects(
       () => validateAndPrepareDraft({ mdPath, rootDir: tmpRoot }),
       /Validação de imagem falhou/i
+    );
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+await runCase('Sanitiza preço do título antes de gerar título final e slug (caso real ventilador)', async () => {
+  const tituloLimpo = cleanTitle('Ventilador Arno X-treme 9 Mesa 40cm Ve90 - R$ 377,11');
+  assert.equal(tituloLimpo, 'Ventilador Arno X-treme 9 Mesa 40cm Ve90');
+  assert.equal(slugify(tituloLimpo), 'ventilador-arno-x-treme-9-mesa-40cm-ve90');
+
+  assert.equal(cleanTitle('Produto Exemplo R$377'), 'Produto Exemplo');
+  assert.equal(cleanTitle('Liquidificador 1200W 127V (R$ 199,90)'), 'Liquidificador 1200W 127V');
+  assert.equal(cleanTitle('Ventilador 40cm 127V 9 Pás'), 'Ventilador 40cm 127V 9 Pás');
+});
+
+await runCase('Reprova rascunho com preço comercial no título', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-draft-pricetitle-'));
+  try {
+    const blogDir = path.join(tmpRoot, 'src', 'content', 'blog');
+    const imgDir = path.join(tmpRoot, 'public', 'images', 'posts');
+    fs.mkdirSync(blogDir, { recursive: true });
+    fs.mkdirSync(imgDir, { recursive: true });
+
+    const mdPath = path.join(blogDir, 'ventilador-arno.md');
+    fs.writeFileSync(path.join(imgDir, 'ventilador-arno.webp'), validWebp);
+    fs.writeFileSync(
+      mdPath,
+      `---\ntitle: "Ventilador Arno - R$ 377,11"\ncategory: casa\nimage: /images/posts/ventilador-arno.webp\ndraft: true\n---\n\nConteúdo sem preço.\n`,
+      'utf8'
+    );
+
+    await assert.rejects(
+      () => validateAndPrepareDraft({ mdPath, rootDir: tmpRoot }),
+      /preço comercial/i
+    );
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+await runCase('Reprova rascunho com artefato de preço no slug', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-draft-priceslug-'));
+  try {
+    const blogDir = path.join(tmpRoot, 'src', 'content', 'blog');
+    const imgDir = path.join(tmpRoot, 'public', 'images', 'posts');
+    fs.mkdirSync(blogDir, { recursive: true });
+    fs.mkdirSync(imgDir, { recursive: true });
+
+    const slug = 'ventilador-arno-x-treme-9-mesa-40cm-ve90-r-37711';
+    const mdPath = path.join(blogDir, `${slug}.md`);
+    fs.writeFileSync(path.join(imgDir, `${slug}.webp`), validWebp);
+    fs.writeFileSync(
+      mdPath,
+      `---\ntitle: "Ventilador Arno X-treme 9"\ncategory: casa\nimage: /images/posts/${slug}.webp\ndraft: true\n---\n\nConteúdo sem preço.\n`,
+      'utf8'
+    );
+
+    await assert.rejects(
+      () => validateAndPrepareDraft({ mdPath, rootDir: tmpRoot }),
+      /preço comercial/i
+    );
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+await runCase('Reprova rascunho com preço comercial no corpo', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-draft-pricebody-'));
+  try {
+    const blogDir = path.join(tmpRoot, 'src', 'content', 'blog');
+    const imgDir = path.join(tmpRoot, 'public', 'images', 'posts');
+    fs.mkdirSync(blogDir, { recursive: true });
+    fs.mkdirSync(imgDir, { recursive: true });
+
+    const mdPath = path.join(blogDir, 'ventilador-limpo.md');
+    fs.writeFileSync(path.join(imgDir, 'ventilador-limpo.webp'), validWebp);
+    fs.writeFileSync(
+      mdPath,
+      `---\ntitle: "Ventilador Limpo"\ncategory: casa\nimage: /images/posts/ventilador-limpo.webp\ndraft: true\n---\n\nDisponível por R$ 377,11 no marketplace.\n`,
+      'utf8'
+    );
+
+    await assert.rejects(
+      () => validateAndPrepareDraft({ mdPath, rootDir: tmpRoot }),
+      /preço comercial/i
     );
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });

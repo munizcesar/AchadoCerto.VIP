@@ -180,7 +180,7 @@ function decodeHtmlEntities(text) {
     .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 }
 
-function slugify(text) {
+export function slugify(text) {
   return text
     .toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -500,9 +500,21 @@ function buildTags(title, category) {
   return [...tags];
 }
 
-function cleanTitle(title) {
+export function cleanTitle(title) {
   // Decodifica entidades HTML primeiro (ex: &#x27; → ')
-  let cleaned = decodeHtmlEntities(title);
+  let cleaned = decodeHtmlEntities(String(title || ''));
+
+  // Remove padrões de preço comercial extraídos no título (ex: " - R$ 377,11", "R$377", "12x de R$ 35,00")
+  cleaned = cleaned
+    .replace(/\(\s*\)/g, ' ')
+    .replace(/\s*[-–|/:(]*\s*\b\d{1,2}\s*x\s*(?:de\s*)?R\$\s*[\d.,]+\s*\)?/gi, ' ')
+    .replace(/\s*[-–|/:(]*\s*\bpor\s+(?:apenas\s+)?R\$\s*[\d.,]+\s*\)?/gi, ' ')
+    .replace(/\s*[-–|/:(]*\s*R\$\s*\d+(?:[.,]\d{1,3})*(?:[.,]\d{1,2})?\s*\)?/gi, ' ')
+    .replace(/\s*[-–|/:(]*\s*\b\d+(?:[.,]\d{1,2})?\s*reais\b\s*\)?/gi, ' ')
+    .replace(/\(\s*\)/g, ' ')
+    .replace(/\s*[-–|/:]+\s*$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
   
   // Remove cores comuns (no final da string)
   const colors = [
