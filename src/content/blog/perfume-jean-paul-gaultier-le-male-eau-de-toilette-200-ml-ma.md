@@ -79,8 +79,6 @@ O **EDT** é o ponto de entrada e o mais versátil da família — ideal para qu
 
 O **Jean Paul Gaultier Le Male EDT 200ml** é a prova de que alguns clássicos envelhecem muito bem. Uma fragrância com personalidade própria, versatilidade real e uma história que pouquíssimos perfumes têm. Se você ainda não experimentou — está na hora.
 
-**Nota: ⭐⭐⭐⭐⭐ (5/5)**
-
 ---
 
 *Links deste post são afiliados. Você não paga nada a mais, mas nos ajuda a manter o site gratuito.*

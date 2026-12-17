@@ -80,8 +80,6 @@ Se você já conhece e ama o Bad Boy Le Parfum, o **frasco de 150ml** é a escol
 
 O **Bad Boy Le Parfum 150ml** é para homens que não querem passar despercebidos. Fixação longa, sillage marcante e uma composição que equilibra poder e elegância. Um dos melhores perfumes masculinos disponíveis no mercado atualmente.
 
-**Nota: ⭐⭐⭐⭐⭐ (5/5)**
-
 ---
 
 *Links deste post são afiliados. Você não paga nada a mais, mas nos ajuda a manter o site gratuito.*
