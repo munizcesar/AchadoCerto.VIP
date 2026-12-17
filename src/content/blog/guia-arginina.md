@@ -26,38 +26,31 @@ A L-Arginina é um aminoácido semi-essencial que atua como precursor direto do 
   </div>
 </div>
 
-## Benefícios Comprovados
+## O Que Faz no Organismo (Visão Geral)
 
-- **Pump muscular:** vasodilatação aumenta o volume de sangue nos músculos
-- **Performance aeróbica:** melhora a eficiência do transporte de oxigênio
-- **Recuperação:** maior fluxo sanguíneo acelera remoção de metabólitos
-- **Saúde cardiovascular:** suporte à pressão arterial
-- **Síntese proteica:** participa da produção de creatina endógena
+- **Vasodilatação (óxido nítrico):** participa da síntese de NO, mecanismo associado ao fluxo sanguíneo durante o exercício
+- **Metabolismo proteico:** aminoácido envolvido em processos metabólicos e na síntese de creatina endógena
+- **Sem estimulantes:** por não conter cafeína, costuma ser escolhida por quem prefere pré-treinos sem estimulantes
 
-## Dosagem Recomendada
+## Como Usar com Segurança
 
-| Objetivo | Dose | Momento |
-|---|---|---|
-| Pump / pré-treino | 3 a 6g | 30-45min antes do treino |
-| Saúde cardiovascular | 2 a 3g | Em qualquer hora |
-| Máxima performance | 6 a 8g | Dividido (pré + pós treino) |
+Siga a porção recomendada no rótulo do fabricante e ajuste apenas com orientação de médico ou nutricionista, especialmente se você possui condições cardiovasculares, pressão alterada ou utiliza medicamentos contínuos.
 
 ## L-Arginina vs AAKG vs Citrulina
 
-A **Citrulina Malato** tem biodisponibilidade superior e é mais eficiente para pump. Porém a L-Arginina tem custo muito menor e funciona bem para quem está começando. O **AAKG** (arginina + alfa-cetoglutarato) tem absorção intermediária.
+A **Citrulina Malato** costuma ser apontada na literatura esportiva como alternativa com maior biodisponibilidade para elevação de arginina plasmática, enquanto a **L-Arginina** pura geralmente tem custo menor por porção. O **AAKG** (arginina + alfa-cetoglutarato) é outra variação comercializada em pré-treinos.
 
 ## Prós e Contras
 
 **Positivos:**
-- Custo baixo por dose
-- Efeito de pump visível após 2 semanas
-- Sem estimulantes (pode usar à noite)
-- Segura para longo prazo
+- Custo geralmente baixo por porção
+- Sem estimulantes (não contém cafeína)
+- Opção simples de ingrediente único
 
 **Negativos:**
-- Biodisponibilidade inferior à Citrulina
-- Doses altas podem causar desconforto gástrico
+- Biodisponibilidade oral inferior à da Citrulina
+- Doses elevadas podem causar desconforto gastrointestinal em pessoas sensíveis
 
 ## Vale a Pena?
 
-Sim, especialmente pela relação custo-benefício. Para quem quer pump e vascularização sem pagar por fórmulas pré-treino complexas, a L-Arginina pura é o caminho mais econômico e eficiente.
+Para quem busca um suplemento de aminoácido isolado e sem estimulantes, a L-Arginina pura é uma opção econômica para comparar rótulos e custo por porção — sempre respeitando a orientação profissional e as instruções da embalagem.
