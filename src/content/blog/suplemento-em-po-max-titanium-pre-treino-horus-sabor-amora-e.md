@@ -22,17 +22,17 @@ Existe uma fadiga que não é falta de força — é falta de energia e foco men
 
 ## 🔬 O que está por trás da fórmula
 
-Cada dose de 10g do Horus concentra cinco ativos com funções distintas e complementares:
+Segundo o rótulo, cada porção de 10g do Horus concentra cinco ingredientes principais:
 
-**Cafeína anidra (150mg)** — a forma desidratada da cafeína tem absorção mais rápida que a cafeína do café. Bloqueia os receptores de adenosina no cérebro, reduzindo a percepção de esforço e aumentando o estado de alerta. 150mg é uma dose equilibrada — energia real sem palpítação.
+**Cafeína anidra (150mg)** — estimulante usado para aumento temporário do estado de alerta e redução da percepção de esforço. 150mg é uma dose moderada em comparação com pré-treinos mais carregados.
 
-**Beta-alanina (2g)** — aumenta a concentração de carnosina nos músculos, que atua como tampão de ácido lático. Na prática: você consegue mais repetições antes de sentir a queimação. O leve formigamento na pele é normal e sinal de que o ativo está funcionando.
+**Beta-alanina (2g)** — aminoácido precursor de carnosina muscular. O leve formigamento na pele é uma reação comum e temporária desse ingrediente.
 
-**L-Arginina (1g)** — precursor do óxido nítrico, que dilata os vasos sanguíneos e melhora o fluxo de nutrientes para o músculo durante o treino, favorecendo o pump e a oxigenação muscular.
+**L-Arginina (1g)** — aminoácido incluído em pré-treinos, precursor do óxido nítrico (NO).
 
-**Taurina (1g)** — atua na contração muscular e na redução da fadiga neuromuscular. Trabalha em sinergia com a cafeína tornando o Horus mais limpo e equilibrado que pré-treinos com fórmulas empilhadas de estimulantes.
+**Taurina (1g)** — aminoácido frequentemente combinado com cafeína em bebidas e suplementos energéticos.
 
-**L-Tirosina (500mg)** — precursor de dopamina e noradrenalina. Melhora foco, humor e motivação, especialmente em situações de estresse ou privação de sono — ingrediente que muitos pré-treinos de entrada simplesmente ignoram.
+**L-Tirosina (500mg)** — aminoácido precursor de catecolaminas presente na fórmula.
 
 Vale checar disponibilidade e estoque [aqui](https://meli.la/2kBN1dm).
 
@@ -41,7 +41,7 @@ Vale checar disponibilidade e estoque [aqui](https://meli.la/2kBN1dm).
 - ⚡ **Energia progressiva e consistente** — não um pico explosivo que cai em 30 minutos, mas energia distribuída ao longo do treino inteiro
 - 🧠 **Foco mental perceptível** — a combinação de cafeína com tirosina faz diferença real na concentração, especialmente em treinos técnicos de força
 - 💪 **Resistência nas últimas séries** — com 2g de beta-alanina em dose funcional, você sente o músculo aguentando mais nas repetições finais
-- 😴 **Não atrapalha o sono** — 150mg de cafeína metaboliza em 5–6 horas; tomado até 17h raramente interfere em quem dorme após as 22h
+- 😴 **Dose moderada de cafeína (150mg por porção de rótulo)** — ainda assim, evite consumir próximo ao horário de dormir caso tenha sensibilidade a estimulantes (consulte um médico se tiver condições cardíacas)
 - 🍇 **Sabor amora acima da média** — não enjoativo, não artificial; um dos sabores mais elogiados da categoria de pré-treino nacional
 - 🇧🇷 **Fórmula transparente** — doses de cada ingrediente declaradas no rótulo, sem proprietary blend
 

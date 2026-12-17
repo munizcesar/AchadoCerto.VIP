@@ -24,12 +24,12 @@ Além disso, com 90%+ de proteína por peso, cada caloria do Isofort está essen
 
 O Isofort usa WPI como única fonte proteíca — sem mistura com concentrado ou outras proteínas mais baratas para inflar o rótulo, prática comum em produtos que se vendem como "isolado" mas entregam uma blend encoberta. A Vitafor declara isso com transparência, e é um dos motivos pelos quais o produto é amplamente recomendado por nutricionistas esportivos.
 
-**Destaques da composição por dose (30g):**
+**Destaques da composição por porção de 30g (segundo o rótulo):**
 
-- **27g de proteína isolada (WPI)** — concentração de ~90%, com todos os aminoácidos essenciais em proporções ótimas para síntese proteíca pós-treino
-- **BCAAs natívos** — leucina, isoleucina e valina presentes naturalmente em alta concentração; a leucina em especial ativa a via mTOR, o principal gatilho da hipertrofia muscular
-- **L-glutamina natural** — aminoácido fundamental para recuperação e saúde intestinal, presente em quantidade significativa sem necessidade de suplementá-la à parte
-- **L-arginina e L-prolina** — suporte à produção de óxido nítrico e à integridade do tec. conjuntivo, respectivamente
+- **27g de proteína isolada (WPI)** — concentração de ~90%, fornecendo todos os aminoácidos essenciais
+- **BCAAs nativos** — leucina, isoleucina e valina presentes naturalmente na proteína do soro do leite
+- **L-glutamina natural** — aminoácido presente naturalmente na matriz proteica do soro do leite
+- **L-arginina e L-prolina** — aminoácidos constituintes da proteína isolada
 - **Baixo carboidrato e gordura** — menos de 1,5g de cada por dose; encaixa em dietas low carb, cutting e qualquer protocolo de controle calórico
 - **Sem lactose** — o processo de isolação remove praticamente toda a lactose, tornando o produto adequado para intolerantes
 
@@ -42,7 +42,7 @@ Vale checar disponibilidade e estoque [aqui](https://meli.la/2aMZbkp).
 - 💨 **Absorção rápida** — o WPI tem perfil de absorção mais veloz que o concentrado, entregando aminoácidos na corrente sanguínea mais rapidamente após o treino
 - 🌿 **Sem lactose e leve na digestão** — ideal para quem tem sensibilidade ao concentrado ou precisa de um whey que não cause desconforto gastrointestinal
 - ⚖️ **Macro quase zero além da proteína** — menos de 3g de carb + gordura por dose; perfeito para quem controla calórico ou está em definição
-- 🇧🇷 **Vitafor: marca com credibilidade científica** — laboratório brasileiro com linha clínica consolidada e recomendado por profissionais de saúde
+- 🇧🇷 **Vitafor: marca nacional consolidada** — laboratório brasileiro tradicional no segmento de suplementação esportiva e clínica
 
 ## 🎯 Para quem vale
 
@@ -52,7 +52,7 @@ Vale checar disponibilidade e estoque [aqui](https://meli.la/2aMZbkp).
 - Está em fase de definição ou controla macros com precisão e precisa de uma fonte proteíca quase pura
 - Já treina há algum tempo e quer subir o nível do suplemento sem migrar para importados caros
 - Prefere sabores mais leves e frutais no dia a dia, fugindo do chocolate e baunilha
-- Busca uma marca com transparência de fórmula e respaldo científico
+- Busca uma marca nacional conhecida com transparência na rotulagem
 
 ## 💬 O que quem usa diz na prática
 

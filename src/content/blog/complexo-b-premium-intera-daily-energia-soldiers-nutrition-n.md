@@ -35,7 +35,7 @@ As vitaminas do Complexo B são oito nutrientes hidrossolúveis essenciais que o
 | **Vitaminas incluídas** | B1, B2, B3, B5, B6, B7, B9, B12 |
 | **Diferencial da fórmula** | Formas metiladas + Colina |
 | **Forma farmacêutica** | Cápsulas |
-| **Sugestão de uso** | 1 cápsula ao dia |
+| **Sugestão de uso (rótulo)** | 1 cápsula ao dia (conforme embalagem) |
 | **Indicação** | Adultos em geral, veganos, atletas, estresse crônico |
 
 ## As 8 vitaminas e o que cada uma faz
@@ -84,7 +84,7 @@ Este suplemento é especialmente útil para:
 
 **✅ Marca Soldiers Nutrition** — linha com histórico de controle de qualidade e ampla aceitação entre praticantes de esporte e saúde.
 
-**✅ Praticidade** — 1 cápsula ao dia elimina a necessidade de gerenciar múltiplos suplementos individuais.
+**✅ Praticidade** — segundo o rótulo, 1 cápsula ao dia reúne as oito vitaminas em uma única porção.
 
 ## Pontos de Atenção
 
@@ -98,8 +98,8 @@ Este suplemento é especialmente útil para:
 
 ## Como Usar
 
-1. **Tome 1 cápsula ao dia**, de preferência pela manhã com a primeira refeição
-2. **Não tome com estômago vazio** — vitaminas B são hidrossolúveis e bem toleradas, mas alimento melhora a absorção e reduz náuseas pontuais
+1. **Siga a orientação do rótulo:** a embalagem indica geralmente 1 cápsula ao dia, ou conforme prescrição de médico/nutricionista
+2. **Consuma com alimento:** vitaminas B são hidrossolúveis, e a ingestão junto a uma refeição costuma oferecer melhor conforto gástrico
 3. **Mantenha o uso regular** — o efeito é cumulativo; pular dias reduz a consistência do resultado
 4. **Armazene em local fresco e seco** — longe de umidade e luz solar direta, que degradam vitaminas B hidrossolúveis
 

@@ -21,7 +21,7 @@ Abaixo, desconstruímos o que realmente faz esse suplemento de proteína ultrapa
 O grande trunfo do Dymatize Elite é não ser apenas um whey concentrado básico. Ele é um blend (uma matriz proteica) formulado cientificamente que cruza o melhor de três mundos:
 
 1. **Whey Protein Isolado (WPI):** A forma mais pura existente. Ao passar por microfiltração de fluxo cruzado, a gordura e a lactose são drasticamente reduzidas. O resultado é proteína de altíssimo valor biológico que entra na corrente sanguínea quase imediatamente.
-2. **Whey Protein Concentrado (WPC):** Retém frações benéficas do soro do leite (como lactoferrina e imunoglobulinas) cruciais para a imunidade de atletas expostos a estresse oxidativo constante.
+2. **Whey Protein Concentrado (WPC):** Mantém frações proteicas naturais do soro do leite e contribui para a textura e o perfil nutricional do blend.
 3. **Peptídeos de Soro de Leite:** Proteínas pré-digeridas que não exigem esforço violento do trato gastrointestinal. Elas são sequestradas pelas células musculares rapidamente, estancando o catabolismo logo no minuto em que você solta o peso no chão.
 
 Cada dosador (scoop) entrega absurdos **25g de proteína íntegra** de rápida absorção, sem maquiagem nutricional.
@@ -30,8 +30,7 @@ Cada dosador (scoop) entrega absurdos **25g de proteína íntegra** de rápida a
 
 O músculo não cresce durante o treino; ele rompe. Ele cresce durante o descanso, desde que existam "tijolos" suficientes disponíveis. A síntese proteica muscular (MPS) precisa de uma faísca química para engatar, e essa faísca chama-se *Leucina*.
 
-O Elite 100% Whey da Dymatize brilha no aminograma: são **5,5 gramas de BCAAs totais**, sendo **2,7 gramas exclusivos de L-Leucina** por dose.  
-Isso ultrapassa o limite necessário (o *leucine threshold*) para "ligar" os sensores mTOR do corpo, comandando o organismo a parar de desfazer músculo (catabolismo) e começar a construí-lo (anabolismo). Em termos práticos? Recuperação acelerada e menos dor no dia seguinte após um leg day severo.
+O Elite 100% Whey da Dymatize informa no rótulo **5,5 gramas de BCAAs totais**, sendo **2,7 gramas de L-Leucina** por porção. Essa quantidade fornece os aminoácidos essenciais envolvidos na síntese proteica muscular dentro de um plano alimentar adequado — sem promessas milagrosas, servindo como complemento prático pós-treino.
 
 ## Sabor e Digestibilidade: O Fim do "Estômago Pesado"
 

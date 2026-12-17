@@ -79,14 +79,14 @@ Para a grande maioria das pessoas, o **concentrado entrega 95% dos benefícios a
 
 **Pós-treino (uso principal):**
 - Misture 1 dose (conforme rótulo, geralmente 30g) em 200–250ml de água ou leite
-- Consuma em até 30–60 minutos após o treino para aproveitar a janela anabolólica
+- Pode ser consumido após o treino ou conforme orientação de nutricionista
 
 **Outros momentos eficazes:**
 - **Café da manhã** — para iniciar o dia já batendo parte da meta proteica
 - **Entre refeições** — quando não houver uma fonte proteica sólida disponível
 - **Antes de dormir** — combinado com uma fonte de caseina ou apenas para completar a meta diária
 
-> **Dica:** calcule sua necessidade diária de proteína entre **1,6g e 2,2g por kg de peso corporal** para otimizar a hipertrofia.
+> **Dica:** a necessidade diária de proteína varia conforme peso corporal, rotina de treinos e objetivo — consulte um nutricionista para definir a quantidade adequada ao seu caso.
 
 ## 🧑 Para Quem é Indicado
 

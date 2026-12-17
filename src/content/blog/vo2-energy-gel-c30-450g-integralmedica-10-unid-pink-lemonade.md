@@ -17,16 +17,15 @@ O **VO2 Energy Gel C30 da Integralmédica** é um gel energético com carboidrat
 Durante atividades com mais de 60 minutos de duração, os estoques de glicogênio muscular se esgotam e o desempenho cai. O VO2 Energy Gel C30 oferece **30g de carboidratos de rápida absorção** por sachê, projetados para restabelecer os níveis de energia de forma eficiente, sem sobrecarregar o sistema digestivo. A combinação de diferentes fontes de carboidratos na fórmula potencializa a velocidade de absorção em comparação com géis de fonte única.
 
 ### Cafeína + eletrólitos: a dupla que mantém o foco e o ritmo
-Além dos carboidratos, a fórmula inclui **cafeína** — um dos compostos mais estudados para performance esportiva — que contribui para reduzir a percepção de fadiga e manter o foco mental durante treinos longos e competições. Os **eletrólitos** presentes na composição auxiliam na hidratação e na prevenção de câimbras, tornando o VO2 Energy Gel C30 uma solução completa para o atleta em movimento.
+Além dos carboidratos, a fórmula inclui **cafeína**, frequentemente usada em suplementos esportivos para estado de alerta, e **eletrólitos** para reposição de sais em treinos longos.
 
 ## Como usar o VO2 Energy Gel C30 no ciclismo?
-Para ciclistas, a praticidade do sachê é um diferencial importante: o formato compacto cabe facilmente no bolso do jersey ou na bolsa de quadro, permitindo o consumo **sem precisar parar o pedal**. O ideal é ingerir **um sachê a cada 45–60 minutos** de atividade, sempre acompanhado de água para otimizar a absorção dos carboidratos e evitar desconforto gástrico. Em saídas longas acima de 2 horas, o kit com 10 unidades garante energia suficiente para toda a pedalada sem necessidade de reabastecimento externo.
+Para ciclistas, a praticidade do sachê é um diferencial importante: o formato compacto cabe facilmente no bolso do jersey ou na bolsa de quadro, permitindo o consumo **sem precisar parar o pedal**. Siga sempre a recomendação de uso do rótulo do fabricante ou a estratégia definida por um nutricionista esportivo, acompanhando o consumo com água.
 
-### Dica de uso na bike: quando e como consumir
-- **Antes da saída:** consuma 1 sachê nos últimos 15 minutos antes de pedalar para já iniciar com glicogênio elevado.
-- **Durante o percurso:** 1 sachê a cada hora de pedal, preferencialmente em subidas ou trechos de alta intensidade.
-- **Final da etapa:** use o último sachê nos últimos 20 minutos para garantir o sprint final com energia.
-- **Hidratação:** beba 200–300ml de água após cada sachê para maximizar a absorção e manter o ritmo cardac.
+### Cuidados práticos na bike
+- **Porção e intervalo:** ajuste a frequência de sachês conforme orientação do rótulo e duração da atividade física.
+- **Hidratação:** acompanhe o gel com água para facilitar a ingestão e evitar desconforto gástrico.
+- **Atenção à cafeína:** verifique a tolerância individual à cafeína antes de usar em treinos longos ou competições.
 
 ## O que compradores relatam sobre o VO2 Energy Gel C30?
 Entre as avaliações de quem já usou o produto, os pontos mais destacados são a **viscosidade ideal** — fácil de consumir sem parar durante o treino — e o **sabor agradável do Pink Lemonade**, que não enjoa mesmo em uso frequente. Ciclistas e corredores elogiam especialmente o custo-benefício do kit com 10 unidades em comparação com géis importados de mesmo perfil nutricional.

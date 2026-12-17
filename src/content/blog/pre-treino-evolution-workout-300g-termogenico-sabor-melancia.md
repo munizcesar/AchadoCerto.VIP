@@ -22,41 +22,36 @@ Há um tipo específico de cansaço que antecede o treino e que não é fífico:
 
 ## 🔬 O que está por trás da fórmula
 
-Cada dose de 5g do Evolution reúne ativos com funções complementares, formando uma das fórmulas mais completas da categoria de entrada:
+Cada porção de 5g informada no rótulo do Evolution reúne ingredientes com funções complementares:
 
-**Cafeína anidra (200mg)** — dose relevante e bem calibrada: acima dos 150mg da maioria dos pré-treinos de entrada, entrega energia e estado de alerta imediatos bloqueando os receptores de adenosina. Suficiente para quem está começando ou tem tolerância moderada.
+**Cafeína anidra (200mg)** — estimulante usado para aumento temporário de estado de alerta e redução da percepção de esforço.
 
-**Beta-alanina (2g)** — dose funcional que aumenta a carnosina muscular, retardando a fadiga ácida nas séries longas. O formigamento na pele é normal, inofensivo e sinal de que o ativo está presente em quantidade real.
+**Beta-alanina (2g)** — aminoácido precursor de carnosina muscular. O leve formigamento na pele (parestesia) é uma reação comum e temporária desse aminoácido.
 
-**L-Arginina (1g) + Taurina (2g)** — a arginina como precursora de óxido nítrico melhora o fluxo sanguíneo e o pump; a taurina complementa a contração muscular e hidratação celular, além de suavizar o efeito estimulante da cafeína para uma energia mais estável.
+**L-Arginina (1g) + Taurina (2g)** — aminoácidos frequentemente combinados em fórmulas pré-treino; a taurina é comumente associada a fórmulas com cafeína.
 
-**L-Tirosina (1g)** — precursora de dopamina e noradrenalina, melhora foco, motivação e tolerância ao esforço mental. Ingrediente frequentemente ausente em pré-treinos baratos.
+**L-Tirosina (1g)** — aminoácido precursor de catecolaminas utilizado em fórmulas voltadas ao foco durante o treino.
 
-**L-Cisteína (250mg)** — precursora de glutationa, o principal antioxidante intracelular. Ajuda a reduzir o estresse oxidativo gerado pelo exercício intenso — um diferencial raro nessa categoria de produto.
+**L-Cisteína (250mg)** — aminoácido precursor de glutationa.
 
-**Vitaminas B3, B6, B12 + Magnésio, Zinco, Boro** — o premix de micronutrientes é o grande diferencial do Evolution. As vitaminas do complexo B participam diretamente do metabolismo energético (conversão de carboidratos em ATP); o magnésio é cofator essencial para mais de 300 reações enzimáticas incluindo síntese proteíca; o boro e o zinco dão suporte hormonal e imunológico.
+**Vitaminas B3, B6, B12 + Magnésio, Zinco, Boro** — premix de micronutrientes que participam do metabolismo energético normal e da função muscular (o uso deve respeitar a porção do rótulo e orientação profissional).
 
 Vale checar disponibilidade e estoque [aqui](https://meli.la/2DDYt16).
 
 ## ⚡ O que ele entrega
 
-- ⚡ **Energia real com 200mg de cafeína** — dose superior à média dos pré-treinos nacionais de entrada, com efeito perceptivo rápido e sustentado
-- 🧠 **Foco mental com tirosina e taurina** — combinação que melhora concentração e motivação sem o nervosismo que cafeína pura pode causar
-- 💪 **Resistência muscular com beta-alanina em dose funcional** — mais repetições nas séries finais, especialmente em treinos de volume alto
-- 🔥 **Efeito termogênico leve** — a combinação de cafeína com vitaminas B potencializa o metabolismo energético, favorecendo o uso de gordura como combustível
-- 🧀 **Suporte metabólico completo** — premix de vitaminas e minerais que a maioria dos concorrentes na faixa de preço simplesmente não inclui
-- 🍉 **Sabor melancia refrescante** — leve, não enjoativo e com dissolubilidade boa; um dos sabores mais aprovados da linha
-- 🗓️ **60 doses por pote** — rendência de 2 meses, tornando o custo por dose um dos mais baixos do segmento
+- ⚡ **200mg de cafeína por porção (5g, segundo o rótulo)** — concentração de estímulo para treinos intensos
+- 🧠 **Fórmula combinada** — reúne cafeína, beta-alanina, arginina, taurina, tirosina, cisteína e micronutrientes
+- 🍉 **Sabor melancia refrescante** — leve, não enjoativo e com boa solubilidade
+- 🗓️ **60 porções por pote** — bom rendimento conforme a porção indicada na embalagem
 
 ## 🎯 Para quem vale
 
-**Vale a pena se você:**
+**Faz sentido considerar se você:**
 
-- Está começando com pré-treinos ou tem tolerância moderada a estimulantes
-- Quer um produto com fórmula completa — incluindo vitaminas e minerais — sem pagar preço premium
-- Treina musculação ou atividades de alta intensidade e precisa de energia, foco e resistência sustentados
-- Valoriza sabores refrescantes e leves no dia a dia de treino
-- Quer um pré-treino com efeito termogênico discreto para apoiar a queima calórica durante o exercício
+- Já tolera bem cafeína e busca um pré-treino nacional em pó (consulte um médico se tiver sensibilidade a estimulantes ou condições cardíacas)
+- Quer um produto com fórmula combinada de aminoácidos e micronutrientes
+- Treina musculação ou atividades de alta intensidade e prefere sabor frutado leve
 
 ## 💬 O que quem usa diz na prática
 

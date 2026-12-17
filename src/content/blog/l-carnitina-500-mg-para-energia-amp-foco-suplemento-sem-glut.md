@@ -43,7 +43,7 @@ O rótulo "desenvolvido na Holanda" também não deve ser lido como garantia de 
 **Prós:**
 - 500mg por cápsula — dosagem prática para uso diário sem fracionamento
 - Sem glúten certificado e não transgênico — relevante para perfis restritos
-- 90 cápsulas por frasco — duração de 3 meses com dose diária padrão
+- 90 cápsulas por frasco — rendimento conforme a porção indicada no rótulo
 - Cápsulas sem sabor residual — adesão facilitada no longo prazo
 - Padrão de desenvolvimento europeu
 
@@ -74,13 +74,13 @@ Não de forma isolada. A carnitina otimiza o uso de gordura como combustível �
 Sim, não há interação direta. Mas fique atento à carga estimulante total se o pré-treino já contiver doses altas de cafeína.
 
 **Funciona para quem tem hipotireoidismo?**
-Estudos indicam que a L-carnitina pode inibir parcialmente a ação dos hormônios da tireoide nos tecidos. Pessoas com hipotireoidismo devem consultar o endocrinologista antes de usar.
+Pessoas com hipotireoidismo devem consultar o endocrinologista antes de usar suplementos de L-carnitina, para avaliar compatibilidade com a condição e eventual medicação.
 
 **Gestantes podem usar?**
 Não há dados de segurança suficientes para gestantes e lactantes. A recomendação padrão é evitar sem prescrição médica.
 
 **Quanto tempo para sentir resultado?**
-Os estudos com resultados consistentes usaram períodos de 4 a 12 semanas. Efeitos em menos de 2 semanas são improvável de ser percebidos de forma objetiva.
+A resposta varia conforme dieta, rotina de treinos e características individuais; não há prazo garantido de resultado.
 
 **Esse produto tem glúten?**
 Não. A formulação é certificada sem glúten e sem transgênicos — adequada para celíacos e quem segue dietas restritivas.
