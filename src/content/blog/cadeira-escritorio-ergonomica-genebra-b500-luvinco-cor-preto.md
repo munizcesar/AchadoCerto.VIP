@@ -3,11 +3,11 @@ title: "Cadeira Ergonômica Genebra B500 Luvinco: Conforto Real Para Quem Trabal
 description: "A Cadeira Ergonômica Genebra B500 Luvinco tem suporte lombar dinâmico, encosto mesh respirável e ajuste de reclinação. Veja por que ela é uma das melhores escolhas para home office."
 date: 2026-03-29
 category: casa
-image: /images/posts/cadeira-escritorio-ergonomica-genebra-b500-luvinco-cor-preto.jpg
+image: /images/posts/cadeira-escritorio-ergonomica-genebra-b500-luvinco-cor-preto.webp
 tags: [casa]
 draft: false
 affiliateUrl: "https://meli.la/1F3Z9V4"
-productImage: /images/posts/cadeira-escritorio-ergonomica-genebra-b500-luvinco-cor-preto.jpg
+productImage: /images/posts/cadeira-escritorio-ergonomica-genebra-b500-luvinco-cor-preto.webp
 ---
 
 A **Cadeira Ergonômica Genebra B500 Luvinco** é uma das opções mais completas da categoria para quem passa horas sentado trabalhando em casa. Com suporte lombar dinâmico, encosto em malha respirável e reclinação ajustável, ela entrega o que promete: conforto real no dia a dia sem pesar no bolso.

@@ -3,11 +3,11 @@ title: "Vitamina C em Pó 100% Puro Soldiers Nutrition: Guia Completo para Imuni
 description: "Descubra como a Vitamina C em Pó 100% Puro Soldiers Nutrition pode fortalecer sua imunidade, aumentar energia e melhorar o bem-estar. Veja benefícios, diferenciais, dúvidas respondidas e como escolher o melhor suplemento."
 date: 2026-03-22
 category: saude
-image: /images/posts/vitamina-c-em-po-acido-ascobico-500g-100-puro-soldiers-nutri.jpg
+image: /images/posts/vitamina-c-em-po-acido-ascobico-500g-100-puro-soldiers-nutri.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/2pHAeSC"
-productImage: /images/posts/vitamina-c-em-po-acido-ascobico-500g-100-puro-soldiers-nutri.jpg
+productImage: /images/posts/vitamina-c-em-po-acido-ascobico-500g-100-puro-soldiers-nutri.webp
 ---
 
 

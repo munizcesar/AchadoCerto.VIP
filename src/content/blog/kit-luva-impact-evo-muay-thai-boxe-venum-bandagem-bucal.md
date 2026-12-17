@@ -3,11 +3,11 @@ title: "Kit Luva Venum Impact EVO Muay Thai e Boxe + Bandagem + Bucal"
 description: "Review completo do kit Venum Impact EVO: luva de Muay Thai e Boxe com bandagem e protetor bucal incluso. Ficha técnica, para quem é indicado, pontos fortes e de atenção."
 date: 2026-03-26
 category: esportes
-image: /images/posts/kit-luva-impact-evo-muay-thai-boxe-venum-bandagem-bucal.jpg
+image: /images/posts/kit-luva-impact-evo-muay-thai-boxe-venum-bandagem-bucal.webp
 tags: ["muay thai", "boxe", "luva de boxe", "venum", "artes marciais", "luta"]
 draft: false
 affiliateUrl: "https://meli.la/1cjZ48M"
-productImage: /images/posts/kit-luva-impact-evo-muay-thai-boxe-venum-bandagem-bucal.jpg
+productImage: /images/posts/kit-luva-impact-evo-muay-thai-boxe-venum-bandagem-bucal.webp
 ---
 
 > **🥊 Nota do Editor:** Este conteúdo é informativo e independente. Os links são de afiliado — você não paga nada a mais, e isso nos ajuda a manter o site gratuito.
@@ -17,7 +17,7 @@ productImage: /images/posts/kit-luva-impact-evo-muay-thai-boxe-venum-bandagem-bu
 Fundada em 2005, a Venum se tornou uma das marcas mais reconhecidas no universo das artes marciais mistas. Com patrocínio de atletas do UFC, Bellator e campeões mundiais de Muay Thai, a Venum desenvolveu uma engenharia de produtos voltada para quem treina de verdade — e a linha **Impact EVO** é o ponto de entrada dessa filosofia para praticantes que buscam qualidade profissional sem custo de competição.
 
 <div style="display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#fff5f5,#ffeaea);border:2px solid var(--c-brand);border-radius:12px;padding:20px 24px;margin:24px 0;box-shadow:0 4px 20px rgba(200,0,0,.10);">
-  <img src="/images/posts/kit-luva-impact-evo-muay-thai-boxe-venum-bandagem-bucal.jpg" alt="Kit Luva Venum Impact EVO com Bandagem e Bucal" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
+  <img src="/images/posts/kit-luva-impact-evo-muay-thai-boxe-venum-bandagem-bucal.webp" alt="Kit Luva Venum Impact EVO com Bandagem e Bucal" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
   <div style="flex:1;min-width:0;">
     <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--c-brand);margin-bottom:4px;">🏆 Destaque em Artes Marciais</p>
     <p style="font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:12px;line-height:1.3;">Kit Venum Impact EVO — Luva + Bandagem + Protetor Bucal</p>

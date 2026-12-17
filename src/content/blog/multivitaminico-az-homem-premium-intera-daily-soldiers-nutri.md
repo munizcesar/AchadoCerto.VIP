@@ -3,11 +3,11 @@ title: "Multivitamínico Az Homem Premium Íntera Daily Soldiers Nutrition: Guia
 description: "Descubra como o Multivitamínico Az Homem Premium Íntera Daily Soldiers Nutrition pode transformar sua saúde, energia e imunidade. Veja benefícios, diferenciais, dúvidas respondidas e como escolher o melhor suplemento."
 date: 2026-03-22
 category: saude
-image: /images/posts/multivitaminico-az-homem-premium-intera-daily-soldiers-nutri.jpg
+image: /images/posts/multivitaminico-az-homem-premium-intera-daily-soldiers-nutri.webp
 tags: [saude]
 draft: false
 affiliateUrl: "https://meli.la/1LSHzVM"
-productImage: /images/posts/multivitaminico-az-homem-premium-intera-daily-soldiers-nutri.jpg
+productImage: /images/posts/multivitaminico-az-homem-premium-intera-daily-soldiers-nutri.webp
 ---
 
 

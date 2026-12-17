@@ -3,11 +3,11 @@ title: "Sofá Retrátil Reclinável King House Verona 2,00m Velut Cinza C/ Molas
 description: "Conheça o Sofá Retrátil Reclinável King House Verona 2,00m Velut Cinza C/ Molas. Disponível no Mercado Livre com entrega rápida para todo o Brasil."
 date: 2026-03-29
 category: casa
-image: /images/posts/sofa-retratil-reclinavel-king-house-verona-200m-velut-cinza-.jpg
+image: /images/posts/sofa-retratil-reclinavel-king-house-verona-200m-velut-cinza-.webp
 tags: [casa]
 draft: false
 affiliateUrl: "https://meli.la/318kvfw"
-productImage: /images/posts/sofa-retratil-reclinavel-king-house-verona-200m-velut-cinza-.jpg
+productImage: /images/posts/sofa-retratil-reclinavel-king-house-verona-200m-velut-cinza-.webp
 ---
 
 ## Abertura: Variacao Qualidade

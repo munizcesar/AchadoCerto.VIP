@@ -3,11 +3,11 @@ title: "Raquete Beach Tennis Total Pro Carbono 12k: Vale a Pena?"
 description: "Review completo da Raquete Beach Tennis Total Pro em Carbono 12k + Capa Azul. Leve, equilibrada e com excelente custo-benefício. Confira ficha técnica, pontos fortes e para quem é indicada."
 date: 2026-03-26
 category: esportes
-image: /images/posts/raquete-beach-tennis-total-pro-produzida-em-carbono-12k-capa.jpg
+image: /images/posts/raquete-beach-tennis-total-pro-produzida-em-carbono-12k-capa.webp
 tags: ["beach tennis", "raquete", "carbono", "esporte", "total pro"]
 draft: false
 affiliateUrl: "https://meli.la/21JT7fK"
-productImage: /images/posts/raquete-beach-tennis-total-pro-produzida-em-carbono-12k-capa.jpg
+productImage: /images/posts/raquete-beach-tennis-total-pro-produzida-em-carbono-12k-capa.webp
 ---
 
 > **🎾 Nota do Editor:** Este conteúdo é informativo e independente. Os links são de afiliado — você não paga nada a mais, e isso nos ajuda a manter o site gratuito.
@@ -17,7 +17,7 @@ productImage: /images/posts/raquete-beach-tennis-total-pro-produzida-em-carbono-
 O Brasil é hoje o maior mercado de Beach Tennis do mundo. Com mais de **6 milhões de praticantes ativos** e quadras espalhadas por todo o litoral e interior, o esporte deixou de ser nicho e virou rotina em academias, clubes e condomínios. E com essa explosão de praticantes, a escolha da raquete certa deixou de ser detalhe — ela define diretamente a evolução do jogador.
 
 <div style="display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#f0f8ff,#e8f4fd);border:2px solid var(--c-brand);border-radius:12px;padding:20px 24px;margin:24px 0;box-shadow:0 4px 20px rgba(0,100,200,.10);">
-  <img src="/images/posts/raquete-beach-tennis-total-pro-produzida-em-carbono-12k-capa.jpg" alt="Raquete Beach Tennis Total Pro Carbono 12k Azul" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
+  <img src="/images/posts/raquete-beach-tennis-total-pro-produzida-em-carbono-12k-capa.webp" alt="Raquete Beach Tennis Total Pro Carbono 12k Azul" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
   <div style="flex:1;min-width:0;">
     <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--c-brand);margin-bottom:4px;">🏆 Destaque em Esportes de Praia</p>
     <p style="font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:12px;line-height:1.3;">Raquete Beach Tennis Total Pro — Carbono 12k + Capa Azul</p>

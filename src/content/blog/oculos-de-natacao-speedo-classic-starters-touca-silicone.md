@@ -3,11 +3,11 @@ title: "Kit Óculos de Natação Speedo Classic Starters + Touca de Silicone"
 description: "Review completo do kit Speedo Classic Starters: óculos de natação com lente antifog + touca de silicone. Descubra ficha técnica, para quem é indicado e se o kit compensa."
 date: 2026-03-26
 category: esportes
-image: /images/posts/oculos-de-natacao-speedo-classic-starters-touca-silicone.jpg
+image: /images/posts/oculos-de-natacao-speedo-classic-starters-touca-silicone.webp
 tags: ["natação", "óculos de natação", "speedo", "touca silicone", "esporte aquático"]
 draft: false
 affiliateUrl: "https://meli.la/1bmPhSB"
-productImage: /images/posts/oculos-de-natacao-speedo-classic-starters-touca-silicone.jpg
+productImage: /images/posts/oculos-de-natacao-speedo-classic-starters-touca-silicone.webp
 ---
 
 > **🏊 Nota do Editor:** Este conteúdo é informativo e independente. Os links são de afiliado — você não paga nada a mais, e isso nos ajuda a manter o site gratuito.
@@ -17,7 +17,7 @@ productImage: /images/posts/oculos-de-natacao-speedo-classic-starters-touca-sili
 Fundada em 1914, a Speedo é hoje a marca de natação mais reconhecida do mundo, presente em olimpíadas e campeonatos mundiais há décadas. Quando um produto leva o nome Speedo, carrega junto toda a engenharia desenvolvida com atletas de alto rendimento — e o **Classic Starters** é a porta de entrada dessa linha para quem quer nadar com qualidade real.
 
 <div style="display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#f0f8ff,#e8f4fd);border:2px solid var(--c-brand);border-radius:12px;padding:20px 24px;margin:24px 0;box-shadow:0 4px 20px rgba(0,100,200,.10);">
-  <img src="/images/posts/oculos-de-natacao-speedo-classic-starters-touca-silicone.jpg" alt="Kit Óculos Speedo Classic Starters e Touca de Silicone" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
+  <img src="/images/posts/oculos-de-natacao-speedo-classic-starters-touca-silicone.webp" alt="Kit Óculos Speedo Classic Starters e Touca de Silicone" style="width:90px;height:90px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;flex-shrink:0;" />
   <div style="flex:1;min-width:0;">
     <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--c-brand);margin-bottom:4px;">🏆 Destaque em Esportes Aquáticos</p>
     <p style="font-size:15px;font-weight:800;color:#1a1a1a;margin-bottom:12px;line-height:1.3;">Kit Speedo Classic Starters — Óculos + Touca de Silicone</p>

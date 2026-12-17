@@ -3,11 +3,11 @@ title: "Notebook Gamer Acer Nitro V15 Anv15-52-737p Intel® Core I7-13620h 13ªg
 description: "Conheça o Notebook Gamer Acer Nitro V15 Anv15-52-737p Intel® Core I7-13620h 13ªg 16gb Ram 512gb Ssd Rtx4050 Fhd 15.6. Disponível no Mercado Livre com entre"
 date: 2026-03-10
 category: tech
-image: /images/posts/notebook-gamer-acer-nitro-v15-anv15-52-737p-intel-core-i7-13.jpg
+image: /images/posts/notebook-gamer-acer-nitro-v15-anv15-52-737p-intel-core-i7-13.webp
 tags: [tech]
 draft: false
 affiliateUrl: "https://meli.la/1kpN4h5"
-productImage: /images/posts/notebook-gamer-acer-nitro-v15-anv15-52-737p-intel-core-i7-13.jpg
+productImage: /images/posts/notebook-gamer-acer-nitro-v15-anv15-52-737p-intel-core-i7-13.webp
 ---
 
 Como Escolher um Notebook Gamer Sem se Arrepender Depois
