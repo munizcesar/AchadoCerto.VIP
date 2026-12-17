@@ -56,21 +56,19 @@ A pele do corpo resseca com frequência — especialmente nos braços, cotovelos
 
 ## 3. Sérum com Vitamina C (Ácido Ascórbico)
 
-O sérum de vitamina C é um dos ativos mais estudados e validados da dermatologia. Ele age em múltiplas frentes: **clareia, uniformiza, antioxida e estimula colágeno** — tudo ao mesmo tempo.
+O sérum de vitamina C é um dos ativos cosméticos mais populares em rotinas de skincare voltadas à luminosidade e uniformidade da pele.
 
-**Por que é essencial:**
-- Neutraliza radicais livres gerados pela exposição solar e poluição
-- Clareia manchas escuras e uniformiza o tom da pele
-- Estimula a síntese de colágeno (mais firmeza e menos rugas finas)
-- Potencializa a ação do protetor solar quando usado em conjunto
+**Por que costuma ser usado:**
+- Auxilia na proteção antioxidante diária da pele contra agressões externas
+- Contribui para uniformizar visualmente o tom e a luminosidade da pele
+- Costuma ser combinado com o protetor solar na rotina matinal
 
 **O que observar ao comprar:**
-- Concentração: 10–20% de vitamina C (ácido L-ascórbico) para resultados efetivos
-- Embalagem: frasco escuro ou opaco, pois vitamina C oxida com luz e calor
-- pH ácido (abaixo de 3,5) para máxima absorção
-- Aplicar de manhã, antes do protetor solar
+- Verifique a concentração informada pelo fabricante e a tolerância da sua pele
+- Embalagem: frasco escuro ou opaco ajuda a proteger a fórmula contra luz e calor
+- Confira o modo de uso indicado na embalagem, geralmente pela manhã antes do protetor solar
 
-> 💡 **Dica:** Se a vitamina C causar ardência, comece com concentração menor (10%) e aumente gradualmente.
+> 💡 **Dica:** Se a vitamina C causar ardência, suspenda o uso ou consulte um dermatologista para escolher uma concentração adequada à sua pele.
 
 ---
 

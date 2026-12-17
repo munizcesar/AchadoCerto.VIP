@@ -36,7 +36,7 @@ A fórmula do sérum usa um **complexo com 4 tipos de ácido hialurônico** em d
 
 O **alfa-arbutin** é um despigmentante derivado da hidroquinona, porém muito mais gentil e seguro para uso diário. Ele age inibindo a enzima **tirosinase**, responsável pela produção de melanina, reduzindo manchas, hiperpigmentação pós-inflamatória e tornando o tom da pele mais uniforme ao longo do tempo.
 
-O sérum combina **alfa-arbutin 2%** — concentração eficaz e bem tolerada — com **ácido hialurônico 10%** para garantir que o tratamento de manchas não resseque ou irrite a pele durante o processo.
+O sérum combina **alfa-arbutin 2%** com **ácido hialurônico 10%** para ajudar a manter a hidratação e o conforto da pele durante a rotina de cuidado cosmético.
 
 ---
 
@@ -74,7 +74,7 @@ O sérum combina **alfa-arbutin 2%** — concentração eficaz e bem tolerada �
 
 **Sérum de alfa-arbutin:**
 1. Aplique no rosto limpo, preferencialmente à noite
-2. Se usar de dia, **protetor solar FPS 30+ é obrigatório** para não reverter o tratamento
+2. Se usar de dia, **protetor solar FPS 30+ é obrigatório** para proteger a pele e não comprometer a rotina de cuidados
 3. Resultados visíveis a partir de 4 a 6 semanas de uso regular
 
 > 💡 **Dica:** Os dois séruns são comparíveis — use o de hialurônico pela manhã e o de alfa-arbutin à noite para maximizar os resultados sem sobrecarregar a pele.

@@ -57,19 +57,12 @@ A hipertensão arterial afeta **cerca de 36 milhões de brasileiros** (dados da 
 
 ## 3. Vitamina D3 + K2 (Suplemento)
 
-A deficiência de vitamina D é um problema de saúde pública global — e o Brasil não é exceção, mesmo sendo um país tropical. Estudos mostram que **mais de 70% dos brasileiros têm níveis insuficientes de vitamina D**, independentemente da exposição solar.
+A deficiência de vitamina D é um tema frequente em consultórios médicos — inclusive em países ensolarados, dependendo da rotina de exposição solar, alimentação e fatores individuais.
 
-**Por que é essencial:**
-- Vitamina D regula o sistema imunológico, a saúde óssea e o humor
-- Deficiência está associada a fadiga crônica, depressão, osteoporose e maior suscetibilidade a infecções
-- A vitamina K2 é parceira da D3: direciona o cálcio para os ossos (evitando calcificação arterial)
-- Suplementação segura e de baixo custo com impacto significativo
-
-**O que observar ao comprar:**
-- Forma D3 (colecalciferol) — mais biodisponível que D2
-- Combinação com K2 (MK-7) para melhor aproveitamento
+**O que observar antes de suplementar:**
+- Forma D3 (colecalciferol) e eventual combinação com K2 (MK-7) conforme orientação profissional
 - Dosagem conforme orientação médica (exame de sangue define a dose ideal)
-- Cápsulas oleosas (com óleo de coco ou azeite) têm melhor absorção
+- Cápsulas oleosas (com óleo de coco ou azeite) costumam ser escolhidas por se tratar de vitamina lipossolúvel
 
 > ⚠️ **Importante:** Faça o exame 25(OH)D antes de suplementar para saber a dose correta. Excesso de vitamina D também é prejudicial.
 
