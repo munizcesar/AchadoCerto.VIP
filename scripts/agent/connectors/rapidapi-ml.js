@@ -80,29 +80,33 @@ export function extractFactsFromRapidApiResponse(payload = {}) {
   };
 }
 
-export function fetchRapidApiMercadoLivre({ itemId = '', productUrl = '', apiKey = '', apiHost = '' } = {}) {
-  const key = String(apiKey || '').trim();
-  if (!key) {
-    return Promise.resolve({
-      attempted: false,
-      reason: 'RAPIDAPI_KEY ausente',
-      status: null,
-      data: null,
-      error: null,
-    });
-  }
+export const DEFAULT_RAPIDAPI_TIMEOUT_MS = 60000;
+export const MAX_RAPIDAPI_ATTEMPTS = 2;
 
-  const reqInfo = buildRapidApiListingRequest({ itemId, productUrl, apiKey: key, apiHost });
+export function shouldRetryRapidApi(result = {}) {
+  if (!result || typeof result !== 'object') return false;
+  if (result.reason === 'timeout' || result.reason === 'erro de rede') return true;
+  const status = Number(result.status);
+  return Number.isFinite(status) && status >= 500 && status < 600;
+}
 
+function executeRapidApiOnce(reqInfo, timeoutMs, requestFn) {
   return new Promise((resolve) => {
-    const req = https.request(reqInfo.endpoint, { method: reqInfo.method, headers: reqInfo.headers }, (res) => {
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+
+    const req = requestFn(reqInfo.endpoint, { method: reqInfo.method, headers: reqInfo.headers }, (res) => {
       let body = '';
       res.on('data', (chunk) => {
         body += chunk;
       });
       res.on('end', () => {
         if (res.statusCode !== 200) {
-          return resolve({
+          return finish({
             attempted: true,
             reason: `HTTP ${res.statusCode}`,
             status: res.statusCode,
@@ -113,7 +117,7 @@ export function fetchRapidApiMercadoLivre({ itemId = '', productUrl = '', apiKey
         try {
           const parsed = JSON.parse(body);
           const extracted = extractFactsFromRapidApiResponse(parsed);
-          return resolve({
+          return finish({
             attempted: true,
             reason: 'ok',
             status: res.statusCode,
@@ -121,7 +125,7 @@ export function fetchRapidApiMercadoLivre({ itemId = '', productUrl = '', apiKey
             error: null,
           });
         } catch (err) {
-          return resolve({
+          return finish({
             attempted: true,
             reason: 'JSON inválido',
             status: res.statusCode,
@@ -133,7 +137,7 @@ export function fetchRapidApiMercadoLivre({ itemId = '', productUrl = '', apiKey
     });
 
     req.on('error', (err) => {
-      resolve({
+      finish({
         attempted: true,
         reason: 'erro de rede',
         status: null,
@@ -141,17 +145,65 @@ export function fetchRapidApiMercadoLivre({ itemId = '', productUrl = '', apiKey
         error: err.message,
       });
     });
-    req.setTimeout(12000, () => {
+    req.setTimeout(timeoutMs, () => {
       req.destroy();
-      resolve({
+      finish({
         attempted: true,
         reason: 'timeout',
         status: null,
         data: null,
-        error: 'Timeout RapidAPI',
+        error: `Timeout RapidAPI (${timeoutMs}ms)`,
       });
     });
 
     req.end();
   });
+}
+
+export async function fetchRapidApiMercadoLivre({
+  itemId = '',
+  productUrl = '',
+  apiKey = '',
+  apiHost = '',
+  timeoutMs = DEFAULT_RAPIDAPI_TIMEOUT_MS,
+  maxAttempts = MAX_RAPIDAPI_ATTEMPTS,
+  requestFn = https.request,
+  nowFn = Date.now,
+} = {}) {
+  const key = String(apiKey || '').trim();
+  if (!key) {
+    return {
+      attempted: false,
+      reason: 'RAPIDAPI_KEY ausente',
+      status: null,
+      data: null,
+      error: null,
+      attempts: 0,
+      elapsedMs: 0,
+    };
+  }
+
+  const reqInfo = buildRapidApiListingRequest({ itemId, productUrl, apiKey: key, apiHost });
+  const startedAt = nowFn();
+  let attempts = 0;
+  let lastResult = null;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    attempts = attempt;
+    lastResult = await executeRapidApiOnce(reqInfo, timeoutMs, requestFn);
+    if (lastResult.reason === 'ok' || attempt >= maxAttempts || !shouldRetryRapidApi(lastResult)) {
+      break;
+    }
+    console.log(`   🔄 Retry RapidAPI (${attempt}/${maxAttempts}) após ${lastResult.reason}...`);
+  }
+
+  const elapsedMs = Math.max(0, nowFn() - startedAt);
+  console.log(`📊 [OBS] RapidAPI ML detalhe: tentativas=${attempts}, tempo_ms=${elapsedMs}, status=${lastResult.status ?? 'N/A'}`);
+
+  return {
+    ...lastResult,
+    attempts,
+    elapsedMs,
+    error: lastResult.error ? `${lastResult.error} (tentativas=${attempts}, tempo=${elapsedMs}ms)` : null,
+  };
 }

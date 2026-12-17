@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 
-import { buildRapidApiListingRequest, extractFactsFromRapidApiResponse, fetchRapidApiMercadoLivre } from '../connectors/rapidapi-ml.js';
+import { EventEmitter } from 'node:events';
+import { buildRapidApiListingRequest, DEFAULT_RAPIDAPI_TIMEOUT_MS, extractFactsFromRapidApiResponse, fetchRapidApiMercadoLivre, shouldRetryRapidApi } from '../connectors/rapidapi-ml.js';
 import { buildKnowledge } from '../content/knowledge-builder.js';
 import { generateSuggestedFAQ } from '../content/normalizer.js';
 import { construirPrompt } from '../../groq-service.js';
@@ -489,6 +490,75 @@ await runCase('Portão de fatos mínimos: reprova abaixo de 3 fatos e aprova com
   assert.throws(() => assertMinimumPromptFacts(0, 3), /Portão de fatos mínimos/i);
   assert.throws(() => assertMinimumPromptFacts(2, 3), /apenas 2 fato/i);
   assert.doesNotThrow(() => assertMinimumPromptFacts(3, 3));
+});
+
+await runCase('RapidAPI timeout/retry: 60s padrão, retenta 1x em timeout/5xx/rede e não retenta 4xx', async () => {
+  assert.equal(DEFAULT_RAPIDAPI_TIMEOUT_MS, 60000);
+  assert.equal(shouldRetryRapidApi({ reason: 'timeout', status: null }), true);
+  assert.equal(shouldRetryRapidApi({ reason: 'erro de rede', status: null }), true);
+  assert.equal(shouldRetryRapidApi({ reason: 'HTTP 503', status: 503 }), true);
+  assert.equal(shouldRetryRapidApi({ reason: 'HTTP 404', status: 404 }), false);
+  assert.equal(shouldRetryRapidApi({ reason: 'HTTP 415', status: 415 }), false);
+  assert.equal(shouldRetryRapidApi({ reason: 'ok', status: 200 }), false);
+
+  let callCount = 0;
+  let tick = 1000;
+  const retryTransport = (_url, _opts, cb) => {
+    callCount++;
+    const req = new EventEmitter();
+    let timeoutFn = null;
+    req.setTimeout = (_ms, fn) => { timeoutFn = fn; };
+    req.destroy = () => {};
+    req.end = () => {
+      if (callCount === 1) {
+        timeoutFn();
+      } else {
+        const res = new EventEmitter();
+        res.statusCode = 200;
+        cb(res);
+        res.emit('data', JSON.stringify({ title: 'Ventilador Arno X-treme 9', attributes: [{ name: 'Marca', value_name: 'Arno' }] }));
+        res.emit('end');
+      }
+    };
+    return req;
+  };
+
+  const okAfterRetry = await fetchRapidApiMercadoLivre({
+    itemId: 'MLB7691573592',
+    apiKey: 'fake-key-test',
+    requestFn: retryTransport,
+    nowFn: () => (tick += 250),
+  });
+  assert.equal(okAfterRetry.attempts, 2);
+  assert.equal(okAfterRetry.status, 200);
+  assert.equal(okAfterRetry.elapsedMs > 0, true);
+  assert.equal(okAfterRetry.data.title, 'Ventilador Arno X-treme 9');
+
+  let calls415 = 0;
+  const noRetry4xxTransport = (_url, _opts, cb) => {
+    calls415++;
+    const req = new EventEmitter();
+    req.setTimeout = () => {};
+    req.destroy = () => {};
+    req.end = () => {
+      const res = new EventEmitter();
+      res.statusCode = 415;
+      cb(res);
+      res.emit('data', '{"error":"bad"}');
+      res.emit('end');
+    };
+    return req;
+  };
+
+  const noRetryRes = await fetchRapidApiMercadoLivre({
+    itemId: 'MLB7691573592',
+    apiKey: 'fake-key-test',
+    requestFn: noRetry4xxTransport,
+  });
+  assert.equal(calls415, 1);
+  assert.equal(noRetryRes.attempts, 1);
+  assert.equal(noRetryRes.status, 415);
+  assert.match(noRetryRes.error, /tentativas=1/);
 });
 
 console.log('='.repeat(60));
